@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guild Clicker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 46%27%3E%3Cpath d=%27M4,3 L36,3 L36,34 L20,44 L4,34 Z%27 fill=%27%238e2b2b%27 stroke=%27%232b1d12%27 stroke-width=%273%27/%3E%3C/svg%3E">
+<meta name="description" content="Build a guild from a crumbling plot into a legendary institution. An idle clicker with heroes, expeditions and co-op.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,600;0,700;1,400&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<section id="scene-menu" class="scene">
+  <div class="menu">
+    <div class="menu-hero">
+      <div id="menu-art"></div>
+      <h1>Guild Clicker</h1>
+      <p class="tagline">Raise a guild from a crumbling plot into a legendary institution.</p>
+      <div class="row gap wrap">
+        <button class="btn gold big" data-act="menuJoin">Join a friend’s guild</button>
+        <button class="btn ghost" data-act="menuHelp">How to play</button>
+      </div>
+    </div>
+    <div class="menu-slots">
+      <h2>Your guilds</h2>
+      <div id="menu-slots"></div>
+      <p class="small muted">Saves live in this browser. Export them from Settings to move between devices.</p>
+    </div>
+  </div>
+</section>
+
+<section id="scene-game" class="scene" hidden>
+  <header id="resbar">
+    <div class="rb-guild"><span class="rb-sign" data-livehtml="sign"></span><div><b data-live="guildName"></b><span class="small" data-live="tier"></span></div></div>
+    <div class="rb-item" data-tip="Time of day::One day passes every 5 minutes. Salaries are paid at the start of each day."><span class="rb-ic" data-livehtml="clockIcon"></span><b data-live="clock"></b><span class="small" data-live="day"></span></div>
+    <div class="rb-item gold" data-tip="Gold::Earned from clicks, classes, jobs, expeditions and passive income."><span class="rb-ic" data-icon="gold"></span><b data-live="gold"></b><span class="small" data-live="gps"></span></div>
+    <div class="rb-item" data-tip="Renown::Permanent renown from deeds plus dynamic renown from lifetime gold (logarithmic). Needed to rank up."><span class="rb-ic" data-icon="renown"></span><b data-live="renown"></b></div>
+    <span id="coop-badge" hidden data-act="toggleWindow" data-key="multiplayer"></span>
+  </header>
+  <div id="guest-banner" hidden></div>
+  <main id="stage">
+    <aside id="ledger">
+      <h3>Underway</h3>
+      <div id="ledger-activity"></div>
+      <div id="ledger-players" hidden></div>
+      <h3>Chronicle</h3>
+      <ul id="ledger-feed"></ul>
+    </aside>
+    <div id="guildview">
+      <svg id="guild-svg" viewBox="0 0 400 290" preserveAspectRatio="xMidYMax meet" data-act="clickGuild" aria-label="Your guild. Click to earn gold." role="button">
+        <defs><linearGradient id="g-sky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="290"><stop id="g-sky-top" offset="0" stop-color="#a8c8d8"/><stop id="g-sky-bot" offset="1" stop-color="#e8e0c8"/></linearGradient></defs>
+        <rect x="-400" y="-200" width="1200" height="700" fill="url(#g-sky)"/>
+        <g id="g-celestial"></g>
+        <g id="g-building"></g>
+      </svg>
+      <div id="floaters"></div>
+      <div class="click-hint">Click the guild · <b data-live="clickVal"></b> per click</div>
+    </div>
+    <div id="window-host"></div>
+  </main>
+  <nav id="hotbar"></nav>
+</section>
+
+<div id="popup-host"></div>
+<div id="hint-host"></div>
+<div id="toast-host" aria-live="polite"></div>
+<div id="tooltip" role="tooltip"></div>
+<div id="fade"></div>
+
+<script src="js/util.js"></script>
+<script src="js/data.js"></script>
+<script src="js/state.js"></script>
+<script src="js/heroes.js"></script>
+<script src="js/inventory.js"></script>
+<script src="js/systems.js"></script>
+<script src="js/actions.js"></script>
+<script src="js/art.js"></script>
+<script src="js/net.js"></script>
+<script src="js/ui-core.js"></script>
+<script src="js/ui-win-a.js"></script>
+<script src="js/ui-win-b.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
