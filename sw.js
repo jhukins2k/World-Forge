@@ -1,7 +1,7 @@
 // World Forge — offline support. Each version's files are saved together as one set, and the app is
 // always served from a complete set, so old and new files never mix. A new version arrives only when
 // this file changes: bump CACHE (and APP_VERSION in config.js) with every release.
-const CACHE = 'world-forge-v0.3.3';
+const CACHE = 'world-forge-v0.3.4';
 const FONTS = 'world-forge-fonts';
 const APP_FILES = [
   './',
@@ -54,7 +54,7 @@ self.addEventListener('fetch', e => {
     // World Forge itself is only used as a stand-in when you're offline.
     try { return await fetch(req); }
     catch (err) {
-      if (req.mode === 'navigate' && url.pathname.endsWith('/')) return (await c.match('index.html')) || Response.error();
+      if (req.mode === 'navigate' && url.pathname === new URL('./', self.location).pathname) return (await c.match('index.html')) || Response.error();
       throw err;
     }
   }));
