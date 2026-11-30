@@ -93,7 +93,7 @@ button.sk{cursor:pointer}button.sk.on{background:#f8e070}
 textarea{width:100%;height:90px;font-family:monospace;font-size:12px;border:2px solid #484860;border-radius:6px}
 #fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .4s}
 #help{position:absolute;left:50%;top:14px;transform:translateX(-50%);font-size:13px;color:#fff;text-shadow:1px 1px 0 #303040;white-space:nowrap;pointer-events:none}
-.ttile{display:inline-flex;align-items:center;justify-content:center;border:2px solid #303040;border-radius:8px;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}.ttile canvas{image-rendering:pixelated}.ttile.on{box-shadow:0 0 0 3px #f8d030}.slot .ttile{border-width:2px}.slot .cdt{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-style:normal;font-weight:700;font-size:15px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none}#ttip{position:absolute;display:none;width:260px;background:#23233a;color:#f0f0f8;border:2px solid #6a6a90;border-radius:8px;padding:8px 10px;font-size:13px;line-height:16px;z-index:50;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.4)}#ttip b{font-size:15px}#fbar{position:absolute;left:50%;transform:translateX(-50%);bottom:84px;display:flex;gap:4px;padding:4px;border-width:2px}#fbar.hide{display:none}.fslot{width:44px;height:44px;padding:2px;background:rgba(255,255,255,.75);border:2px solid #484860;border-radius:6px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;cursor:pointer}.fslot:hover{background:#fff4c8}.fslot b{position:absolute;left:2px;top:0;font-size:10px;color:#7040a0;z-index:2}.fslot .cd{position:absolute;left:0;bottom:0;width:100%;background:rgba(48,48,64,.45);height:0}.fslot .cdt{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-style:normal;font-weight:700;font-size:14px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none}</style>
+.ttile{display:inline-flex;align-items:center;justify-content:center;border:2px solid #303040;border-radius:8px;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}.ttile canvas{image-rendering:pixelated}.ttile.on{box-shadow:0 0 0 3px #f8d030}.slot .ttile{border-width:2px}.slot .cdt{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-style:normal;font-weight:700;font-size:15px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none}#ttip{position:absolute;display:none;width:260px;background:#23233a;color:#f0f0f8;border:2px solid #6a6a90;border-radius:8px;padding:8px 10px;font-size:13px;line-height:16px;z-index:50;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.4)}#ttip b{font-size:15px}#fbar{position:absolute;left:50%;transform:translateX(-50%);bottom:84px;display:flex;gap:4px;padding:4px;border-width:2px}#fbar.hide{display:none}.fslot{width:44px;height:44px;padding:2px;background:rgba(255,255,255,.75);border:2px solid #484860;border-radius:6px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;cursor:pointer}.fslot:hover{background:#fff4c8}.fslot b{position:absolute;left:2px;top:0;font-size:10px;color:#7040a0;z-index:2}.fslot .cd{position:absolute;left:0;bottom:0;width:100%;background:rgba(48,48,64,.45);height:0}.fslot .cdt{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-style:normal;font-weight:700;font-size:14px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none}#txtfx{position:absolute;left:0;top:0;width:960px;height:540px;pointer-events:none}#status,#where{transition:opacity .25s}#status{background:rgba(248,248,240,.82)}#where{background:rgba(200,144,80,.84)}#status.peek,#where.peek{opacity:.28}#help{top:auto!important;bottom:118px;font-size:11px!important;background:rgba(30,30,48,.72);padding:4px 12px;border-radius:8px;white-space:normal!important;width:max-content;max-width:940px;text-align:center;line-height:1.5;transition:opacity .6s}#help b{color:#f8d030;font-weight:normal}#help.faded{opacity:0}</style>
 </head>
 <body>
 <div id="wrap"><div id="stage">
@@ -113,7 +113,7 @@ textarea{width:100%;height:90px;font-family:monospace;font-size:12px;border:2px 
   <div id="hotbar" class="box"></div>
   <div id="feed"></div>
   <div id="boss" class="box hide"><span id="bossN"></span><div class="bar"><i id="bossHp" style="background:#e04848;width:100%"></i></div></div>
-  <div id="help">WASD move · mouse aim · left click attack · right click dodge · 1-0 hotbar · H Armament · E interact · C skills · K techniques · I bag · B fruit book · N fruit tree · T territory · G pickpocket · Y style · V fly · M map · L log</div>
+  <div id="help" data-v="2"><b>WASD</b> move · <b>Click</b> attack · <b>Right click</b>/<b>Space</b> dodge · <b>1–0</b> hotbar · <b>Shift+1–6</b>/<b>R F C</b> fruit bar · <b>E</b> interact · <b>Tab</b> skills · <b>K</b> techniques<br><b>I</b> bag · <b>B</b> fruit book · <b>N</b> fruit tree · <b>H</b> Armament · <b>T</b> territory · <b>G</b> pickpocket · <b>Y</b> style · <b>V</b> fly · <b>M</b> map · <b>L</b> log · <b>?</b> hide</div>
 </div>
 <div id="toast" class="box hide"></div>
 <div id="dialog" class="box hide"><span id="dText"></span> <span class="more" id="dMore">▼</span><div id="choices"></div></div>
@@ -122,7 +122,7 @@ textarea{width:100%;height:90px;font-family:monospace;font-size:12px;border:2px 
   <h1>One Piece<small>The Fan Line</small></h1>
   <div class="menu" id="tMenu"></div>
   <div class="box legends hide" id="tLegends"></div>
-  <p style="margin:0;font-size:13px;color:#303040">A free, non-commercial fan game · v0.18 · mouse and keyboard</p>
+  <p style="margin:0;font-size:13px;color:#303040">A free, non-commercial fan game · v0.18.1 · mouse and keyboard</p>
 </div>
 <div id="create" class="screen hide"></div>
 <div id="fade"></div>
@@ -1779,6 +1779,7 @@ const iconCache = {};
 function iconImg(id) { if (!iconCache[id]) { const [c, x] = mk(16, 16); drawIcon(x, id, 1); iconCache[id] = c; } return iconCache[id]; }
 function ring(x, y, r, col, w) { ctx.strokeStyle = col; ctx.lineWidth = w || 1; ctx.beginPath(); ctx.ellipse(x, y, r, r * .6, 0, 0, Math.PI * 2); ctx.stroke(); }
 function render() {
+  txtBegin();
   ctx.fillStyle = '#5898e8'; ctx.fillRect(0, 0, VW, VH);
   if (!world || mode === 'title' || mode === 'create') return;
   if (mode === 'battle') { renderBattle(); return; }
@@ -5636,8 +5637,52 @@ function hunterLogHTML() {
 }
 function trophyBoardHTML() { const tv = trophyValue(); return tv ? '<div class="sk" style="margin-bottom:6px"><div class="top"><span>Trophy buyer</span><span>฿' + tv.toLocaleString('en-US') + '</span></div><div style="font-size:13px">"I\'ll take hides, badges and tokens off your hands."</div><button class="btn mini" data-trsell="1">Sell all trophies</button></div>' : ''; }
 function bindTrophies(mn) { mn.querySelectorAll('[data-trsell]').forEach(b => b.onclick = () => { sellTrophies(); renderMenu(); }); }
+// ===================== v0.18.1: crisp text, readable controls, see-through panels =====================
+// All canvas text is redrawn on a full-resolution overlay, so it stays sharp instead of being stretched 2x.
+const TXT = (() => {
+  try {
+    if (typeof document === 'undefined' || !ctx.getTransform || !cv.parentNode || !cv.parentNode.insertBefore) return null;
+    const c = document.createElement('canvas'); c.id = 'txtfx';
+    cv.parentNode.insertBefore(c, cv.nextSibling);
+    const x = c.getContext('2d'); if (!x || !x.setTransform || !x.fillText) return null;
+    const T = { c, x, k: 2, ft: ctx.fillText.bind(ctx), st: ctx.strokeText.bind(ctx) };
+    const copy = () => { for (const p of ['font', 'fillStyle', 'strokeStyle', 'lineWidth', 'textAlign', 'textBaseline', 'globalAlpha', 'lineJoin']) x[p] = ctx[p]; };
+    const place = () => { const t = ctx.getTransform(), k = T.k; x.setTransform(t.a * k, t.b * k, t.c * k, t.d * k, t.e * k, t.f * k); copy(); };
+    ctx.fillText = (s, a, b, mw) => { place(); mw == null ? x.fillText(s, a, b) : x.fillText(s, a, b, mw); };
+    ctx.strokeText = (s, a, b, mw) => { place(); mw == null ? x.strokeText(s, a, b) : x.strokeText(s, a, b, mw); };
+    return T;
+  } catch (e) { return null; }
+})();
+let helpUntil = 0, helpPinned = false;
+function txtBegin() {
+  if (TXT) {
+    let s = 1; try { s = stage.getBoundingClientRect().width / 960 || 1; } catch (e) {}
+    const dpr = (typeof devicePixelRatio === 'number' && devicePixelRatio) || 1, w = Math.round(960 * s * dpr), h = Math.round(540 * s * dpr);
+    if (TXT.c.width !== w || TXT.c.height !== h) { TXT.c.width = w; TXT.c.height = h; }
+    TXT.k = w / VW; TXT.x.setTransform(1, 0, 0, 1, 0, 0); TXT.x.clearRect(0, 0, w, h);
+  }
+  hudPeek();
+}
+// The two big panels go see-through, and nearly vanish when you walk behind them.
+function hudPeek() {
+  try {
+    const now = performance.now(), help = $('#help');
+    if (world && S && !helpUntil) helpUntil = now + 15000;
+    if (help) help.classList.toggle('faded', !(helpPinned || now < helpUntil));
+    if (!world || !S || (mode !== 'play' && mode !== 'dialog')) return;
+    const sx = (P.x - cam.x) * 2, sy = (P.y - cam.y) * 2;
+    for (const id of ['#status', '#where']) {
+      const el = $(id); if (!el || el.offsetWidth == null) continue;
+      const l = el.offsetLeft, t = el.offsetTop, r = l + el.offsetWidth, b = t + el.offsetHeight;
+      const hit = sx + 22 > l - 8 && sx - 22 < r + 8 && sy > t - 8 && sy - 80 < b + 8;
+      el.classList.toggle('peek', hit);
+    }
+  } catch (e) {}
+}
+function toggleHelp() { helpPinned = !helpPinned; if (!helpPinned) helpUntil = 1; }
+try { addEventListener('keydown', e => { if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return; if (e.code === 'Slash' || e.code === 'F1') { e.preventDefault(); toggleHelp(); } }); } catch (e) {}
 
-Object.assign(window.__fl, { brewAll, BOOK, CREW, FRUITS, SEAS, BREW, forgeMenu, smeltAll, forge, RECIPES, excavate, readPG, openBox, steal, knockUp, cloudFall, SPOTS, hurtPlayer, buyPart, J_PRESETS, SHIPPARTS, drawJolly, drawShipCustom, refreshPlayerSprite, defaultLook, customLook, shipCanvas, atYard, setStyleSub: v => { styleSub = v; }, commission, launchShip, setSpec: v => { buildSpec = v; }, getSpec: () => buildSpec, shipMax, shipSpeed, crewCap, shipName, seaHostile, SIZES, WOODS, specMax, specSpeed, dayNow, battleOpts, turn, startBattle, FOES, rollRare, foundRare, offerRare, rareDay, pickRare, RARE, RARE_CH, useTechFx, takeFruit, treeInspect, fruitBagSection, fruitDetail, placeFruit, setFruitSel: v => { fruitSel = v; }, bagEat, bagStore, bagSell, plotMenu, searchChest: () => searchChest(), startFly, stopFly, flyInfo, canFly, pSolidAt, makeIcon, iconMotif, techTile, techPane, lockReason, renderHotbar, ICONS, setTechTab: v => { techTab = v; }, buildProps, spawnTownsfolk, TOWNS, skyWalkSecs, boardPane, waterFx, free, boardShip, leaveShip, galleyMenu, cookMeal, eatMeal, MEALS, assignJob, finishJobs, jobTick, gymMenu, gymBank, offlineGym, ORDERS, currentGoal, logPane, instructorTalk, makeShipMap, buffMul, GL_ORDER, maxHP, reverseMountain, enterSea, fm, fmBuy, fmFree, fmPointsTotal, fmSpent, buildTC, syncFruitBar, useFSlot, sigEditor, sigSave, setSigDraft: v => { sigDraft = v; }, getSigDraft: () => sigDraft, registerSigs, natureFx, fmRespec, VARIANTS, MODS, shapeOf, fruitTreePane2, genJobs, acceptJob, activeJobs, jobReward, turnInHere, jobsPaneHTML, abandonJob, boardIslands, turnInJob, groundsEnsure, GCFG, HFAM, BEAST, sellTrophies, trophyValue, hunterLogHTML, slayerMul, cbLv, makeBeast, killEnemy });
+Object.assign(window.__fl, { brewAll, BOOK, CREW, FRUITS, SEAS, BREW, forgeMenu, smeltAll, forge, RECIPES, excavate, readPG, openBox, steal, knockUp, cloudFall, SPOTS, hurtPlayer, buyPart, J_PRESETS, SHIPPARTS, drawJolly, drawShipCustom, refreshPlayerSprite, defaultLook, customLook, shipCanvas, atYard, setStyleSub: v => { styleSub = v; }, commission, launchShip, setSpec: v => { buildSpec = v; }, getSpec: () => buildSpec, shipMax, shipSpeed, crewCap, shipName, seaHostile, SIZES, WOODS, specMax, specSpeed, dayNow, battleOpts, turn, startBattle, FOES, rollRare, foundRare, offerRare, rareDay, pickRare, RARE, RARE_CH, useTechFx, takeFruit, treeInspect, fruitBagSection, fruitDetail, placeFruit, setFruitSel: v => { fruitSel = v; }, bagEat, bagStore, bagSell, plotMenu, searchChest: () => searchChest(), startFly, stopFly, flyInfo, canFly, pSolidAt, makeIcon, iconMotif, techTile, techPane, lockReason, renderHotbar, ICONS, setTechTab: v => { techTab = v; }, buildProps, spawnTownsfolk, TOWNS, skyWalkSecs, boardPane, waterFx, free, boardShip, leaveShip, galleyMenu, cookMeal, eatMeal, MEALS, assignJob, finishJobs, jobTick, gymMenu, gymBank, offlineGym, ORDERS, currentGoal, logPane, instructorTalk, makeShipMap, buffMul, GL_ORDER, maxHP, reverseMountain, enterSea, fm, fmBuy, fmFree, fmPointsTotal, fmSpent, buildTC, syncFruitBar, useFSlot, sigEditor, sigSave, setSigDraft: v => { sigDraft = v; }, getSigDraft: () => sigDraft, registerSigs, natureFx, fmRespec, VARIANTS, MODS, shapeOf, fruitTreePane2, genJobs, acceptJob, activeJobs, jobReward, turnInHere, jobsPaneHTML, abandonJob, boardIslands, turnInJob, groundsEnsure, GCFG, HFAM, BEAST, sellTrophies, trophyValue, hunterLogHTML, slayerMul, cbLv, makeBeast, killEnemy, txtBegin, hudPeek, toggleHelp, TXT });
 }
 
 </script>
