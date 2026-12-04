@@ -114,7 +114,7 @@ textarea{width:100%;height:90px;font-family:monospace;font-size:12px;border:2px 
   <div id="hotbar" class="box"></div>
   <div id="feed"></div>
   <div id="boss" class="box hide"><span id="bossN"></span><div class="bar"><i id="bossHp" style="background:#e04848;width:100%"></i></div></div>
-  <div id="help" data-v="2"><b>WASD</b> move · <b>Click</b> attack · <b>Right click</b>/<b>Space</b> dodge · <b>1–0</b> hotbar · <b>Shift+1–6</b>/<b>R F C</b> fruit bar · <b>E</b> interact · <b>Tab</b> skills · <b>K</b> techniques<br><b>I</b> bag · <b>B</b> fruit book · <b>N</b> fruit tree · <b>H</b> Armament · <b>T</b> territory · <b>G</b> pickpocket · <b>Y</b> style · <b>V</b> fly · <b>M</b> map · <b>L</b> log · <b>Q</b> Zoan form / Oshi burrow · <b>?</b> hide</div>
+  <div id="help" data-v="2"><b>WASD</b> move · <b>Click</b> attack · <b>Right click</b>/<b>Space</b> dodge · <b>1–0</b> hotbar · <b>Shift+1–6</b>/<b>R F C</b> fruit bar · <b>E</b> interact · <b>Tab</b> skills · <b>K</b> techniques<br><b>I</b> bag · <b>B</b> fruit book · <b>N</b> fruit tree · <b>H</b> Armament · <b>T</b> territory · <b>G</b> pickpocket · <b>Y</b> style · <b>V</b> fly · <b>M</b> map · <b>L</b> log · <b>Q</b> Zoan form · Oshi burrow · Kilo lighter (Shift+Q heavier) · <b>P</b> pet orders · <b>?</b> hide</div>
 </div>
 <div id="toast" class="box hide"></div>
 <div id="dialog" class="box hide"><span id="dText"></span> <span class="more" id="dMore">▼</span><div id="choices"></div></div>
@@ -123,7 +123,7 @@ textarea{width:100%;height:90px;font-family:monospace;font-size:12px;border:2px 
   <h1>One Piece<small>The Fan Line</small></h1>
   <div class="menu" id="tMenu"></div>
   <div class="box legends hide" id="tLegends"></div>
-  <p style="margin:0;font-size:13px;color:#303040">A free, non-commercial fan game · v0.29.1 · mouse and keyboard</p>
+  <p style="margin:0;font-size:13px;color:#303040">A free, non-commercial fan game · v0.31 · mouse and keyboard</p>
 </div>
 <div id="create" class="screen hide"></div>
 <div id="fade"></div>
@@ -768,7 +768,7 @@ const CREW = {
   sanji: { name: 'Sanji', role: 'Cook', bonus: 'Food heals 50% more' },
   nami: { name: 'Nami', role: 'Navigator', bonus: '+20% Sailing and Treasure Hunting XP' },
 };
-function drawIcon(c, id, s) {
+function drawIcon0(c, id, s) {
   const it = ITEMS[id] || {}; const col = rgb(it.col || [200, 200, 200]), dk = rgb(sh(it.col || [200, 200, 200], .65));
   const P2 = (x, y, w, h, cc) => R(c, x * s, y * s, w * s, h * s, cc);
   switch (it.icon) {
@@ -872,7 +872,7 @@ function facLine() {
 const invCount = id => (S.inv.find(i => i.id === id) || { n: 0 }).n;
 function addItem(id, n = 1) { const it = S.inv.find(i => i.id === id); if (it) it.n += n; else { if (S.inv.length >= 24) { toast('Your bag is full!'); return false; } S.inv.push({ id, n }); } return true; }
 function takeItem(id, n = 1) { const it = S.inv.find(i => i.id === id); if (!it || it.n < n) return false; it.n -= n; if (it.n <= 0) S.inv = S.inv.filter(i => i !== it); return true; }
-const fruitElsewhere = f => S.fruit === f || S.fruit2 === f || wfOwned(f) || (S.fruitBag || []).includes(f) || Object.values(S.trees).includes(f) || fruitOwnedTree(f);
+const fruitElsewhere = f => S.fruit === f || S.fruit2 === f || crewHasFruit(f) || wfOwned(f) || (S.fruitBag || []).includes(f) || Object.values(S.trees).includes(f) || fruitOwnedTree(f);
 
 // ===================== world setup =====================
 function enterMap(id, x, y) {
@@ -1001,7 +1001,7 @@ function damageEnemy(e, dmgMax, skill, kb, o = {}) {
   if (e.dead || (e.tame && !o.petHit)) return 0;
   if (skill === 'kibi') { if (kibiTame(e)) return 0; skill = 'mastery'; }
   const t = e.t, haki = P.arm || o.haki;
-  dmgMax = dmgMax * slayerMul(e);
+  dmgMax = dmgMax * slayerMul(e) * bondDmgMul(skill);
   if (skill === 'mastery') dmgMax = dmgMax * fmHitMul(e);
   dmgMax = dmgMax * zoanDmgMul() * recDmg(skill);
   e.engaged = true; P.ooc = 0;
@@ -1024,6 +1024,7 @@ function damageEnemy(e, dmgMax, skill, kb, o = {}) {
   e.kx = Math.cos(a) * 140 * kk; e.ky = Math.sin(a) * 140 * kk;
   const st = Math.max(o.stun || 0, P.infuse > 0 ? .3 : 0);
   if (st) e.stun = Math.max(e.stun, t.boss ? st * .4 : st);
+  bondHit(skill, dmg, e);
   if (skill === 'mastery') masteryXP(dmg * .6);
   else if (skill === 'marks') gainXP('marks', dmg * .55);
   else if (skill === 'strength') gainXP('strength', dmg * .5);
@@ -1055,6 +1056,7 @@ function killEnemy(e) {
     if (it.type === 'weapon' && (invCount(id) || S.equip === id) && ch < 1) return;
     if (Math.random() < ch) world.pickups.push({ type: 'item', id, x: e.x + rnd(-12, 12), y: e.y + rnd(-8, 8) });
   });
+  crewGearDrop(e, t, m);
   if (!t.boss) return;
   S.defeated[e.type] = true; $('#boss').classList.add('hide');
   const lines = BOSSLINES[e.type] ? BOSSLINES[e.type].slice() : [];
@@ -1102,12 +1104,13 @@ function hurtPlayer(from, maxOverride, o = {}) {
   if (d && P.steel > 0) { d = Math.max(1, Math.round(d * .4)); damageEnemy(from, 6 + Math.floor(L('mastery') * .5), 'mastery', .5, { sure: true }); }
   if (d) d = Math.max(1, Math.round(d * dmgTakenMod()));
   if (d && from && from.t && !from.dead && S.fruit && natureFx('thorns')) damageEnemy(from, Math.round(d * natureFx('thorns')) + 1, 'defense', .3);
+  if (d) d = kiloAbsorb(d);
   if (d && P.arm) { d = Math.max(1, Math.round(d * .85)); gainXP('armament', d * .3); }
   splat(P.x, P.y - 34, d, d ? '#e83a3a' : '#3a78e8');
   P.ooc = 0;
   if (!d) return;
   S.hp -= d; P.hurt = .25; P.inv = .5;
-  if (o.stun) { P.stun = o.stun; splat(P.x, P.y - 44, 'Bound!', '#d0d0e0'); }
+  if (o.stun && !kiloUnmovable()) { P.stun = o.stun; splat(P.x, P.y - 44, 'Bound!', '#d0d0e0'); }
   gainXP('defense', d * .4);
   if (P.fishing) { P.fishing = null; toast('You were attacked! Fishing interrupted.'); }
   const a = Math.atan2(P.y - from.y, P.x - from.x); moveEnt(P, Math.cos(a) * 8, Math.sin(a) * 8);
@@ -1137,14 +1140,14 @@ function basicAttack() {
   updateAim(); faceAim();
   const wt = wtype(), w = weapon();
   if (wt === 'gun') {
-    P.atk = .55 * (w && w.slow ? w.slow : 1); P.atkN = 0;
+    P.atk = .55 * (w && w.slow ? w.slow : 1) * bondSpeedMul(); P.atkN = 0;
     shoot({ vx: aim.x * 300, vy: aim.y * 300, life: S.equip === 'rifle' ? .95 : S.equip === 'musket' ? .8 : .55, dmg: maxHit('marks'), skill: 'marks', kind: 'bullet' });
     world.fx.push({ type: 'flash', x: P.x + aim.x * 14, y: P.y - 14 + aim.y * 14, t: 0, dur: .1 });
     return;
   }
   P.combo = (P.atkN > 0 && P.combo < 3) ? P.combo + 1 : 1;
   const slow = w && w.slow ? w.slow : 1;
-  P.atk = (wt === 'fist' ? .2 : .26) * slow; P.atkN = .55 * slow;
+  P.atk = (wt === 'fist' ? .2 : .26) * slow * bondSpeedMul(); P.atkN = .55 * slow;
   const sk = styleSkill();
   world.fx.push({ type: 'slash', x: P.x, y: P.y - 12, ang: Math.atan2(aim.y, aim.x), t: 0, dur: .2, big: P.combo === 3, fist: wt === 'fist', haki: P.arm });
   meleeArc((wt === 'fist' ? 20 : 24) + reachBonus(), 120, maxHit(sk) + (P.combo === 3 ? 3 : 0), sk, P.combo === 3 ? 1.8 : 1);
@@ -1208,8 +1211,8 @@ function useTechCore(id) {
     case 'sube2': P.counter = 3; toast('Slip Counter ready!'); break;
     case 'sube3': world.fx.push({ type: 'slam', x: P.x, y: P.y, t: 0, dur: .5 }); aoe(P.x, P.y, 50, Math.round(fm * .6), 'mastery', .5, { stun: 1.6 }); break;
     case 'kilo1': P.jump = .55; break;
-    case 'kilo2': P.haste = 4; toast('Featherweight!'); break;
-    case 'kilo3': world.fx.push({ type: 'slam', x: P.x + aim.x * 20, y: P.y + aim.y * 20, t: 0, dur: .4 }); meleeArc(28 + reachBonus(), 100, fm, 'mastery', 3, { mult: 3 }); break;
+    case 'kilo2': P.haste = 4; kiloSet(kiloUnlocked(0) ? 0 : 1, true); toast('Featherweight!'); break;
+    case 'kilo3': if (kiloW() <= 1) { P.dash = { t: .55, vx: aim.x, vy: aim.y, sp: 250, hit: new Set(), dmg: Math.round(fm * 1.2), skill: 'mastery', inv: true }; P.leap = .45; splat(P.x, P.y - 34, 'Umbrella Drift!', '#e0f0ff'); } else { world.fx.push({ type: 'slam', x: P.x + aim.x * 20, y: P.y + aim.y * 20, t: 0, dur: .4 }); meleeArc((28 + reachBonus()) * kiloSlamR(), 100, fm, 'mastery', 3, { mult: 3 }); } break;
     case 'moku1': shoot({ vx: aim.x * 230, vy: aim.y * 230, life: .65, dmg: fm, skill: 'mastery', kind: 'smoke', stun: .4 }); break;
     case 'moku2': shoot({ vx: aim.x * 260, vy: aim.y * 260, life: .7, dmg: Math.round(fm * .9), skill: 'mastery', kind: 'smoke', pierce: true, stun: 1.4, big: true }); break;
     case 'moku3': P.inv = 3; P.haste = 3; toast('Smoke Body!'); break;
@@ -1612,7 +1615,7 @@ function update(dt) {
       if (pressed.atk) basicAttack();
       if ((pressed.roll || pressed.rclick) && P.roll <= 0 && (P.sta >= 25 || P.haste > 0) && P.jump <= 0 && !P.dash) {
         if (P.haste <= 0) P.sta -= 25;
-        P.roll = S.race === 'skypiean' ? .34 : .26;
+        P.roll = S.race === 'skypiean' ? .34 : .26; kiloLeapStart();
         let dx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0), dy = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
         if (pressed.rclick || (!dx && !dy)) { dx = aim.x; dy = aim.y; }
         const l = Math.hypot(dx, dy) || 1; P.rollDx = dx / l; P.rollDy = dy / l;
@@ -1635,7 +1638,7 @@ function update(dt) {
   // movement
   if (mode === 'play' && !P.fishing && P.stun <= 0) {
     let dx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0), dy = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
-    if (P.roll > 0) { P.roll -= dt; const sp = speed() * (S.race === 'skypiean' ? 3 : 2.6); moveEnt(P, P.rollDx * sp * dt, P.rollDy * sp * dt); }
+    if (P.roll > 0) { P.roll -= dt; const sp = P.leap > 0 ? 260 : speed() * (S.race === 'skypiean' ? 3 : 2.6); moveEnt(P, P.rollDx * sp * dt, P.rollDy * sp * dt); }
     else if (P.dash) {
       const d = P.dash; d.t -= dt; moveEnt(P, d.vx * d.sp * dt, d.vy * d.sp * dt);
       world.enemies.forEach(e => { if (!e.dead && !d.hit.has(e) && Math.hypot(e.x - P.x, e.y - P.y) < 20) { d.hit.add(e); dashHit(d, e); } });
@@ -1643,7 +1646,7 @@ function update(dt) {
       if (d.t <= 0) { P.dash = null; dashEnd(d); }
     } else if (P.jump > 0) {
       P.jump -= dt; if (dx || dy) { const l = Math.hypot(dx, dy); moveEnt(P, dx / l * speed() * .6 * dt, dy / l * speed() * .6 * dt); }
-      if (P.jump <= 0) { world.fx.push({ type: 'slam', x: P.x, y: P.y, t: 0, dur: .4 }); TC = P.jumpTC || null; aoe(P.x, P.y, 40, Math.round(maxHit('mastery') * 1.4), 'mastery', 2.2); TC = null; P.jumpTC = null; if (P.jumpSmash) { P.jumpSmash = false; smashAt(P.x, P.y, 44); } }
+      if (P.jump <= 0) { world.fx.push({ type: 'slam', x: P.x, y: P.y, t: 0, dur: .4 }); TC = P.jumpTC || null; aoe(P.x, P.y, 40 * kiloSlamR(), Math.round(maxHit('mastery') * 1.4), 'mastery', 2.2); TC = null; P.jumpTC = null; if (P.jumpSmash) { P.jumpSmash = false; smashAt(P.x, P.y, 44); } }
     } else if (dx || dy) {
       const l = Math.hypot(dx, dy); const sp = speed() * (P.atk > 0 ? .5 : 1);
       moveEnt(P, dx / l * sp * dt, dy / l * sp * dt);
@@ -1688,6 +1691,7 @@ function update(dt) {
     e.hurt = Math.max(0, e.hurt - dt); e.stun = Math.max(0, e.stun - dt);
     if (e.tame) { petUpdate(e, dt); return; }
     for (const k of ['rcd', 'bcd', 'gcd', 'kcd', 'dcd', 'scd']) e[k] -= dt;
+    if (e.slowT > 0) e.slowT -= dt;
     if (e.t.dummy) { e.kx = e.ky = 0; if (e.hx0 == null) { e.hx0 = e.x; e.hy0 = e.y; } e.x = e.hx0; e.y = e.hy0; }
     if (e.kx || e.ky) { moveEnt(e, e.kx * dt, e.ky * dt); e.kx *= .82; e.ky *= .82; if (Math.abs(e.kx) < 2) e.kx = 0; if (Math.abs(e.ky) < 2) e.ky = 0; }
     if (e.stun > 0 || mode !== 'play') return;
@@ -1712,7 +1716,7 @@ function update(dt) {
       }
       if (t.dashAtk && e.dcd <= 0 && dist < 170 && dist > 40) { e.state = 'charge'; e.timer = .55; e.cv = { x: (P.x - e.x) / dist, y: (P.y - e.y) / dist }; e.dcd = t.dashAtk.cd; setDir(e, e.cv.x, e.cv.y); return; }
       if (dist < t.range + 4) { e.state = 'wind'; e.timer = t.wind; }
-      else { const a = Math.atan2(P.y - e.y, P.x - e.x); moveEnt(e, Math.cos(a) * t.speed * dt, Math.sin(a) * t.speed * dt); setDir(e, Math.cos(a), Math.sin(a)); e.anim += dt * 7; }
+      else { const a = Math.atan2(P.y - e.y, P.x - e.x), slw = e.slowT > 0 ? .45 : 1; moveEnt(e, Math.cos(a) * t.speed * slw * dt, Math.sin(a) * t.speed * slw * dt); setDir(e, Math.cos(a), Math.sin(a)); e.anim += dt * 7; }
     } else if (e.state === 'charge') { e.timer -= dt; if (e.timer <= 0) { e.state = 'dashing'; e.timer = .4; e.hitP = false; } }
     else if (e.state === 'dashing') {
       e.timer -= dt; moveEnt(e, e.cv.x * 320 * dt, e.cv.y * 320 * dt); e.anim += dt * 14;
@@ -1732,7 +1736,7 @@ function update(dt) {
   if (world.scene && mode === 'play') { world.scene.t += dt; if (world.scene.t > 14 || S.hp < maxHP() * .45) endSmokerScene(); }
   // pickups
   world.pickups = world.pickups.filter(p => {
-    if (Math.hypot(p.x - P.x, p.y - P.y) >= 14) return true;
+    if (Math.hypot(p.x - P.x, p.y - P.y) >= 14 && !petGrab(p)) return true;
     if (p.type === 'meat') { S.hp = Math.min(maxHP(), S.hp + 25); feed('+25 HP', '#7ef07e'); }
     else if (p.type === 'berry') { S.berries += p.n; feed('+฿' + p.n, '#f8d030'); }
     else if (TROPHY[p.id]) addTrophy(p.id);
@@ -1759,7 +1763,7 @@ function drawHud() {
   $('#hSub').textContent = facLine() + ' · ฿' + S.berries.toLocaleString('en-US');
   $('#hWep').textContent = (weapon() ? weapon().name : 'Bare fists') + ' · ' + SKN[styleSkill()] + (P.arm ? ' · Armament ON' : '');
   const h = Math.floor(S.time), mm = Math.floor((S.time - h) * 60);
-  $('#wTime').textContent = world.m.sub.split(' · ')[1] + ' · ' + String(h).padStart(2, '0') + ':' + String(mm - mm % 10).padStart(2, '0');
+  $('#wTime').textContent = (world.m.sub.split(' · ')[1] || world.m.sub) + ' · ' + String(h).padStart(2, '0') + ':' + String(mm - mm % 10).padStart(2, '0');
   S.hotbar.forEach((id, i) => {
     const el = document.querySelector('[data-cd="' + i + '"]'); if (!el) return;
     let p = 0; if (ABIL[id]) p = (P.cd[id] || 0) / ABIL[id].cd; else if (id && id.startsWith('i:')) p = P.foodcd / 1.2;
@@ -2032,14 +2036,14 @@ function renderMenu() {
       '<div><b>Holder</b> &nbsp;' + esc(holder) + '</div><div class="hint">' + esc(hint) + '</div></div></div>';
   } else if (menuTab === 'crew') {
     const rivals = Object.keys(CREW).filter(k => S.flags[k + 'Rival']);
-    pane = '<p style="margin:0 0 8px"><b>Ship:</b> ' + esc(shipName()) + ' · Crew ' + S.crew.length + ' / ' + crewCap() + '</p>' + (S.crew.length ? S.crew.map(crewCard).join('') : '<p>No crew yet. Some people you meet may join you, depending on how the world sees you. Look for townsfolk with a yellow ! above their heads: they want to join.</p>') + (rivals.length ? '<p><b>Rivals:</b> ' + rivals.map(r => CREW[r].name).join(', ') + '. They refused to sail with a Marine.</p>' : '');
+    pane = '<p style="margin:0 0 8px"><b>Ship:</b> ' + esc(shipName()) + ' · Crew ' + S.crew.length + ' / ' + crewCap() + '</p>' + crewHeader() + (S.crew.length ? S.crew.map(crewCard).join('') : '<p>No crew yet. Some people you meet may join you, depending on how the world sees you. Look for townsfolk with a yellow ! above their heads: they want to join.</p>') + (rivals.length ? '<p><b>Rivals:</b> ' + rivals.map(r => CREW[r].name).join(', ') + '. They refused to sail with a Marine.</p>' : '');
   } else if (menuTab === 'fruit') { pane = fruitTreePane2();
   } else if (menuTab === 'terr') { pane = territoryPane();
   } else if (menuTab === 'style') { pane = stylePane();
   } else if (menuTab === 'save') {
     pane = '<p>The game saves automatically to this browser when you change islands and every 30 seconds. Browser storage can be cleared, so copy a save code to keep a backup.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn" id="mSave">Save now</button><button class="btn" id="mCopy">Copy save code</button><button class="btn" id="mLoad">Load code below</button><button class="btn" id="mQuit">Save and quit to title</button></div><textarea id="mCode" placeholder="Paste a save code here to load it"></textarea><p id="mMsg" style="font-size:14px;color:#2f8a4a"></p>';
   } else {
-    pane = uiScaleRow() + '<div class="skills" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + [['WASD', 'Move'], ['Mouse', 'Aim attacks and techniques'], ['Left click (hold)', 'Attack toward the cursor. Click a person or object to interact'], ['Right click, Space or X', 'Dodge roll toward the cursor (stamina)'], ['1 to 0', 'Hotbar: techniques and food'], ['Shift+1 to 6, R, F, C', 'Devil Fruit bar (9 slots)'], ['H', 'Toggle Armament Haki'], ['E', 'Talk, read, fish, cook, dig, shop'], ['Tab', 'Skills and unlocks'], ['K', 'Techniques'], ['I', 'Bag and weapon'], ['B', 'Devil Fruit Book'], ['N', 'Fruit mastery tree'], ['T', 'Territory and fruit trees'], ['G', 'Pick a pocket (Thievery)'], ['Y', 'Style: outfit, Jolly Roger, ship'], ['V', 'Fly or Sky Walk (some fruits, Lunarians, Martial Arts 55)'], ['M', 'Show or hide the minimap'], ['Q', 'Zoan form, or burrow (Oshi Oshi)'], ['Z', 'Collapse or open the fruit bar'], ['L', 'Log: orders, goals, crew jobs, meal'], ['Esc', 'Menu']].map(([k, d]) => '<div class="sk"><div class="top"><span>' + k + '</span></div><div style="font-size:14px">' + d + '</div></div>').join('') + '</div>';
+    pane = uiScaleRow() + '<div class="skills" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + [['WASD', 'Move'], ['Mouse', 'Aim attacks and techniques'], ['Left click (hold)', 'Attack toward the cursor. Click a person or object to interact'], ['Right click, Space or X', 'Dodge roll toward the cursor (stamina)'], ['1 to 0', 'Hotbar: techniques and food'], ['Shift+1 to 6, R, F, C', 'Devil Fruit bar (9 slots)'], ['H', 'Toggle Armament Haki'], ['E', 'Talk, read, fish, cook, dig, shop'], ['Tab', 'Skills and unlocks'], ['K', 'Techniques'], ['I', 'Bag and weapon'], ['B', 'Devil Fruit Book'], ['N', 'Fruit mastery tree'], ['T', 'Territory and fruit trees'], ['G', 'Pick a pocket (Thievery)'], ['Y', 'Style: outfit, Jolly Roger, ship'], ['V', 'Fly or Sky Walk (some fruits, Lunarians, Martial Arts 55)'], ['M', 'Show or hide the minimap'], ['Q / Shift+Q', 'Zoan form, Oshi burrow, or Kilo lighter / heavier'], ['P', 'Pet orders: Assist, Aggressive, Passive'], ['Z', 'Collapse or open the fruit bar'], ['L', 'Log: orders, goals, crew jobs, meal'], ['Esc', 'Menu']].map(([k, d]) => '<div class="sk"><div class="top"><span>' + k + '</span></div><div style="font-size:14px">' + d + '</div></div>').join('') + '</div>';
   }
   const mn = $('#menu');
   mn.innerHTML = '<div class="tabs">' + tabs.map(([k, n]) => '<button class="btn' + (k === menuTab ? ' sel' : '') + '" data-tab="' + k + '">' + esc(n) + '</button>').join('') + '<button class="btn" data-close="1" style="margin-left:auto">Close (Esc)</button></div><div class="pane">' + pane + '</div>';
@@ -2299,6 +2303,7 @@ function seaMenu() {
   const visited = ROUTE.filter(r => r[0] !== here && S.visited[r[0]] && (SEA_OF[r[0]] === SEA_OF[here] || S.flags.grandLine));
   const opts = [{ label: 'Sail the open sea', fn: () => leaveToSea() }];
   if (visited.length) opts.push({ label: 'Fast travel', fn: () => ask('Fast travel to which island? (No sea battles on the way.)', visited.map(([id, name, lv]) => ({ label: name + ' · Lv ' + lv + '+', fn: () => sail(id) })).concat([{ label: 'Back', fn: seaMenu }])) });
+  if (S.flags.logPose || (S.eposes || []).length) opts.push({ label: 'Set your pose (now: ' + poseLabel() + ')', fn: poseMenu });
   opts.push({ label: 'Stay', fn: null });
   ask('The ' + shipName() + ' is ready, captain. Hull ' + Math.ceil(S.shipHp) + ' / ' + shipMax() + '.', opts);
 }
@@ -2445,6 +2450,7 @@ function renderSea() {
   const t = S.time; let a = 0;
   if (t >= 19 && t < 21) a = (t - 19) / 2 * .4; else if (t >= 21 || t < 5) a = .4; else if (t >= 5 && t < 7) a = (7 - t) / 2 * .4;
   if (a > 0) { ctx.fillStyle = 'rgba(20,30,90,' + a + ')'; ctx.fillRect(0, 0, VW, VH); }
+  drawLogPose(cx, cy, now);
 }
 
 // ===================== ship battles (turn-based) =====================
@@ -2618,7 +2624,7 @@ function winBattle(captured) {
     if (S.faction === 'pirate') S.bounty += F.bounty; if (S.faction === 'marine') S.merit += F.merit; if (S.faction === 'rev') S.influence += F.inf;
   });
 }
-function loseBattle() { battle.over = 'lose'; bq('Your ship is sinking!'); bq('You cling to the wreckage until a passing ship tows you back to port...'); }
+function loseBattle() { battle.over = 'lose'; bq('Your ship is sinking!'); bq('You cling to the wreckage until a passing ship tows you back to port...'); crewShipwreck(); }
 function endBattle() {
   const b = battle; battle = null; $('#battle').classList.add('hide'); $('#hud').classList.remove('hide');
   if (b.over === 'lose') {
@@ -4307,7 +4313,7 @@ function flyInfo() {
   const f = (S.fruit && FLY[S.fruit]) || (S.fruit2 && FLY[S.fruit2]), lun = S.race === 'lunarian', sky = skyWalkSecs();
   if (!f && !lun && !sky) return null;
   const fs = f ? (3 + L('mastery') * .11) * f[0] : 0, ls = lun ? 3 + totalLevel() / 150 : 0;
-  const best = Math.max(fs, ls, sky), secs = best * (P.awake > 0 ? 1.5 : 1);
+  const best = Math.max(fs, ls, sky), secs = best * (P.awake > 0 ? 1.5 : 1) * (kiloW() === 0 ? 2 : 1);
   return { secs, name: best === fs ? f[1] : best === ls ? 'Lunarian wings' : 'Sky Walk' };
 }
 const canFly = () => !!flyInfo();
@@ -4331,7 +4337,7 @@ function flyTick(dt) {
   if (P.fly) { P.flyT -= dt; if (P.moving) { P.flyDist = (P.flyDist || 0) + speed() * dt; while (P.flyDist > 60) { P.flyDist -= 60; if (S.fruit && FLY[S.fruit]) gainXP('mastery', 2); } } if (P.flyT <= 0) { P.flyT = 0; toast('Out of breath! You come back down.'); stopFly(); } }
   else P.flyT = Math.min(fi.secs, P.flyT + dt * .6);
 }
-const flyLift = now => P.fly ? 12 + Math.sin(now * 3) * 2 : 0;
+const flyLift = now => (P.fly ? 12 + Math.sin(now * 3) * 2 : 0) + (P.leap > 0 ? Math.sin((1 - P.leap / .45) * Math.PI) * 24 : 0);
 function flyUnder(now) {
   if (!P.fly) return;
   E(ctx, P.x - 8, P.y - 2, P.x + 8, P.y + 3, 'rgba(20,40,30,.35)');
@@ -4873,8 +4879,9 @@ const islandHere = () => world && (world.m.dockOf || (ROUTE.some(r => r[0] === w
 function crewJobOptions(c) {
   const isl = islandHere(); if (!isl) return [];
   const cur = S.jobs[c];
-  const opts = Object.keys(JOBS).map(k => ({ label: JOBS[k].name + ((JOBS[k].best[c] || recJobMul(c, k)) > 1 ? ' ★' : '') + (k === 'treasure' ? ' (uses your treasure maps: ' + invCount('tmap') + ')' : '') + (cur && cur.job === k ? ' · working' : ''), fn: () => assignJob(c, k) }));
-  if (cur) opts.push({ label: 'Call them back now', fn: () => { finishJobs([c]); } });
+  const opts = Object.keys(JOBS).map(k => ({ label: JOBS[k].name + (crewJobMul(c, k) > 1 ? ' ★' : '') + (k === 'treasure' ? ' (uses your treasure maps: ' + invCount('tmap') + ')' : '') + (cur && cur.job === k ? ' · working' : ''), fn: () => assignJob(c, k) }));
+  if (cur) opts.push({ label: 'Call them back now', fn: () => { finishJobs([c, c + '#2'].filter(k => S.jobs[k])); } });
+  if (crewLv(c) >= 75) { const j2 = S.jobs[c + '#2']; opts.push({ label: j2 ? 'Second job: ' + JOBS[j2.job].name + ' · working' : 'Start a second job (Lv 75 perk)', fn: () => ask('Second job for ' + CREW[c].name + '?', Object.keys(JOBS).map(k => ({ label: JOBS[k].name, fn: () => assignJob(c + '#2', k) })).concat([{ label: 'Back', fn: null }])) }); }
   return opts;
 }
 function assignJob(c, k) {
@@ -4882,10 +4889,10 @@ function assignJob(c, k) {
   if (k === 'treasure' && !invCount('tmap')) { toast('You have no treasure maps for them to follow.'); return; }
   if (S.jobs[c]) finishJobs([c], true);
   S.jobs[c] = { job: k, island: isl, start: S.hours, done: 0 };
-  say([[CREW[c].name, { fish: 'Leave the fishing to me.', hunt: 'I\'ll bring back something big.', forage: 'I know which plants are useful. Leave it to me!', treasure: 'Give me those maps. I\'ll find it.' }[k]], CREW[c].name + ' starts ' + JOBS[k].name.toLowerCase() + ' on ' + nm(isl) + '. They work while you stay on this island (up to ' + JOB_MAX * JOB_HOURS + ' in-game hours), and report back when you call them or set sail.']); saveGame();
+  say([[CREW[baseC(c)].name, { fish: 'Leave the fishing to me.', hunt: 'I\'ll bring back something big.', forage: 'I know which plants are useful. Leave it to me!', treasure: 'Give me those maps. I\'ll find it.' }[k]], CREW[baseC(c)].name + ' starts ' + JOBS[k].name.toLowerCase() + ' on ' + nm(isl) + '. They work while you stay on this island (up to ' + JOB_MAX * JOB_HOURS + ' in-game hours), and report back when you call them or set sail.']); saveGame();
 }
 function jobYield(c, j) {
-  const isl = j.island, lvl = (ROUTE.find(r => r[0] === isl) || [0, 0, 1])[2], mul = JOBS[j.job].best[c] || recJobMul(c, j.job), loot = [];
+  const isl = j.island, lvl = (ROUTE.find(r => r[0] === isl) || [0, 0, 1])[2], mul = crewJobMul(baseC(c), j.job), loot = [];
   const add = (id, n) => { n = Math.max(0, Math.round(n)); if (!n) return; loot.push([id, n]); };
   if (j.job === 'fish') { const pool = FISH.filter(f => !f[3] || DEEP.includes(isl) || lvl >= 30).map(f => f[0]); const best = pool[Math.min(pool.length - 1, Math.floor(lvl / 15))]; add(best, (1 + Math.random() * 2) * mul); if (Math.random() < .3) add(pool[0], 1); }
   if (j.job === 'hunt') { add(isl === 'garden' ? 'dino_meat' : 'game_meat', (1 + Math.random() * 1.5) * mul); if (Math.random() < .2 * mul) add('meat_bone', 1); }
@@ -4894,8 +4901,8 @@ function jobYield(c, j) {
   return { loot, cash: 0 };
 }
 function jobTick() {
-  for (const c in S.jobs) { const j = S.jobs[c]; if (!S.crew.includes(c)) { delete S.jobs[c]; continue; } if (islandHere() !== j.island) { finishJobs([c]); continue; }
-    while (j.done < JOB_MAX && S.hours - j.start >= (j.done + 1) * JOB_HOURS) { j.done++; const y = jobYield(c, j); j.loot = (j.loot || []).concat(y.loot); j.cash = (j.cash || 0) + (y.cash || 0); if (y.rare) j.rare = 1; if (y.note) { j.note = y.note; j.done = JOB_MAX; } }
+  for (const c in S.jobs) { const j = S.jobs[c]; if (!S.crew.includes(baseC(c))) { delete S.jobs[c]; continue; } if (islandHere() !== j.island) { finishJobs([c]); continue; }
+    while (S.jobs[c] && j.done < JOB_MAX && S.hours - j.start >= (j.done + 1) * jobHrs(c)) { j.done++; if (crewJobRisk(c, j)) break; const y = jobYield(c, j); j.loot = (j.loot || []).concat(y.loot); j.cash = (j.cash || 0) + (y.cash || 0); if (y.rare) j.rare = 1; if (y.note) { j.note = y.note; j.done = JOB_MAX; } }
   }
 }
 function finishJobs(list, quiet) {
@@ -4904,13 +4911,13 @@ function finishJobs(list, quiet) {
     const sum = {}; (j.loot || []).forEach(([id, n]) => { sum[id] = (sum[id] || 0) + n; }); Object.entries(sum).forEach(([id, n]) => addItem(id, n)); if (j.cash) S.berries += j.cash;
     gainXP(JOBS[j.job].skill === 'medicine' && !skillOn('medicine') ? 'treasure' : JOBS[j.job].skill, 15 * (j.done || 0));
     const got = Object.entries(sum).map(([id, n]) => n + ' ' + ITEMS[id].name).concat(j.cash ? ['฿' + j.cash.toLocaleString('en-US')] : []);
-    recXP(c, (j.done || 0) * JOB_HOURS);
-    lines.push(CREW[c].name + ' (' + JOBS[j.job].name.toLowerCase() + ', ' + (j.done || 0) * JOB_HOURS + 'h): ' + (got.length ? got.join(', ') : 'nothing yet') + (j.note ? ' (' + j.note + ')' : '') + '.');
+    recXP(baseC(c), (j.done || 0) * JOB_HOURS);
+    lines.push(CREW[baseC(c)].name + ' (' + JOBS[j.job].name.toLowerCase() + ', ' + (j.done || 0) * JOB_HOURS + 'h): ' + (got.length ? got.join(', ') : 'nothing yet') + (j.note ? ' (' + j.note + ')' : '') + '.');
     if (j.rare) rare = true; }
   if (!lines.length || quiet) return;
   say(['Crew report:'].concat(lines), () => { if (rare) { const f = pickRare(); if (f) foundRare(f, 'dig'); } saveGame(); });
 }
-function jobsSummary() { return Object.entries(S.jobs).map(([c, j]) => CREW[c].name + ': ' + JOBS[j.job].name + ' on ' + nm(j.island) + ' (' + (j.done || 0) * JOB_HOURS + '/' + JOB_MAX * JOB_HOURS + 'h)'); }
+function jobsSummary() { return Object.entries(S.jobs).map(([c, j]) => CREW[baseC(c)].name + ': ' + JOBS[j.job].name + ' on ' + nm(j.island) + ' (' + (j.done || 0) * JOB_HOURS + '/' + JOB_MAX * JOB_HOURS + 'h)'); }
 // ---- away training (training room) ----
 const GYM = [null, { rate: 8, off: 2, cost: 10000, req: 10, planks: 5 }, { rate: 16, off: 4, cost: 25000, req: 20, planks: 10 }, { rate: 28, off: 7, cost: 60000, req: 35, planks: 20 }];
 const GYM_SKILLS = ['sword', 'martial', 'marks', 'strength', 'defense', 'vitality', 'mastery'];
@@ -4955,6 +4962,7 @@ function makeShipMap() {
   st('maptable', 'Map table (crew jobs)', x0 + Lx * .62, cy + 36, c => { E(c, 2, 27, 30, 32, 'rgba(20,20,30,.3)'); BX(c, 2, 12, 28, 14, '#8a5a34'); R(c, 4, 13, 24, 10, '#f0e4c4'); R(c, 8, 15, 6, 4, '#7ab0e0'); R(c, 18, 17, 6, 3, '#80c070'); R(c, 15, 18, 2, 2, '#e04848'); }, () => jobsBoard());
   if (S.ship !== 'dinghy') st('gym', S.gym ? 'Training room' : 'Build a training room', cx + Lx * .38, cy + 34, c => { E(c, 4, 27, 28, 32, 'rgba(20,20,30,.3)'); if (S.gym) { BX(c, 13, 0, 6, 28, '#c84848'); R(c, 14, 2, 2, 24, '#e87070'); R(c, 4, 22, 24, 3, '#505060'); E(c, 0, 20, 7, 27, '#404050'); E(c, 25, 20, 32, 27, '#404050'); } else { BX(c, 6, 14, 20, 14, '#c8a070'); R(c, 8, 18, 16, 1, '#a07a50'); } }, () => gymMenu());
   if (S.shipUp.garden) st('garden', S.shipTree ? 'Ship garden (' + FRUITS[S.shipTree].name + ')' : 'Ship garden', cx + Lx * .45, cy - 30, c => { R(c, 0, 18, 32, 12, '#5cbc5c'); drawTree(c, 0, -12); if (S.shipTree) fruitIcon(c, 10, 2, FRUITS[S.shipTree]); }, () => { if (!S.shipTree) { say(['A fruit tree grows in the garden. It can catch reborn Devil Fruits from anywhere.']); return; } const f = S.shipTree; ask('The ' + FRUITS[f].name + ' grows in your ship garden.', fruitChoice(f, () => { S.shipTree = null; })); });
+  if ((S.fallen || []).length) st('memorial', 'Memorial plaque (' + S.fallen.length + ')', cx - Lx * .42, cy - 30, c => drawPlaque(c), () => memorialMenu());
   // gangplank
   let gy = cy; while (inHull(cx - 40, gy + 1)) gy++;
   m.stations.push({ id: 'plank', label: 'Go ashore', x: cx - 40, y: gy - 10, fn: () => leaveShip() });
@@ -5175,15 +5183,15 @@ function meleeArc(reach, arcDeg, dmgMax, skill, kb, o = {}) {
 function dashHit(d, e) { const c = d.tc; const o = c ? { stun: c.stun * c.stunMul || undefined, haki: c.haki ? true : undefined } : undefined; const dmg = damageEnemy(e, d.dmg, d.skill, 1.2, o) || 0; if (c && c.drain) healDrain(dmg, c.drain); }
 function dashEnd(d) { const c = d.tc; if (!c) return; if (c.crash) { world.fx.push({ type: 'slam', x: P.x, y: P.y, t: 0, dur: .4 }); TC = c; aoe(P.x, P.y, 38, Math.round(d.dmg * .8), d.skill, 1.8); TC = null; } else if (c.linger) addPZone(P.x, P.y, 26, Math.round(d.dmg * .2), d.skill); }
 // ---- player zones & homing ----
-function addPZone(x, y, r, dmg, skill) { (world.pzones = world.pzones || []).push({ x, y, r, dmg: Math.max(1, dmg), skill: skill || 'mastery', t: 2.5, tick: 0 }); }
+function addPZone(x, y, r, dmg, skill) { (world.pzones = world.pzones || []).push({ x, y, r, dmg: Math.max(1, dmg), skill: skill || 'mastery', t: 2.5, tick: 0, rubble: S.fruit === 'kilo', seed: Math.random() * 99 }); }
 function pzoneTick(dt) {
-  world.pzones = (world.pzones || []).filter(z => { z.t -= dt; z.tick -= dt; if (z.tick <= 0) { z.tick = .5; world.enemies.forEach(e => { if (!e.dead && Math.hypot(e.x - z.x, e.y - z.y) < z.r) damageEnemy(e, z.dmg, z.skill, .2); }); } return z.t > 0; });
+  world.pzones = (world.pzones || []).filter(z => { z.t -= dt; z.tick -= dt; if (z.tick <= 0) { z.tick = .5; world.enemies.forEach(e => { if (!e.dead && Math.hypot(e.x - z.x, e.y - z.y) < z.r) { damageEnemy(e, z.dmg, z.skill, .2); if (z.rubble && !e.tame) e.slowT = .7; } }); } return z.t > 0; });
   if (P.orbit) { P.orbit.t -= dt; P.orbit.tick -= dt; if (P.orbit.tick <= 0) { P.orbit.tick = .35; const c = P.orbit.tc; world.enemies.forEach(e => { if (!e.dead && Math.hypot(e.x - P.x, e.y - P.y) < P.orbit.r) { const d = damageEnemy(e, P.orbit.dmg, 'mastery', .4, c ? { stun: c.stun || undefined, haki: c.haki ? true : undefined } : undefined) || 0; if (c && c.drain) healDrain(d, c.drain); } }); } if (P.orbit.t <= 0) P.orbit = null; }
   for (const p of world.proj) { if (!p.home) continue; let best = null, bd = 150; for (const e of world.enemies) { if (e.dead || p.hit.has(e) || !e.t.hostile()) continue; const d = Math.hypot(e.x - p.x, e.y - 12 - p.y); if (d < bd) { bd = d; best = e; } } if (best) { const sp = Math.hypot(p.vx, p.vy), a0 = Math.atan2(p.vy, p.vx), a1 = Math.atan2(best.y - 12 - p.y, best.x - p.x); let da = Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0)); da = clamp(da, -5 * dt, 5 * dt); p.vx = Math.cos(a0 + da) * sp; p.vy = Math.sin(a0 + da) * sp; } }
 }
 function projGone(p) { if (p.linger && !p.lingered) { p.lingered = 1; addPZone(p.x, p.y + 12, 22, Math.round(p.dmg * .25), p.skill); } }
 function drawPZones(now) {
-  for (const z of world.pzones || []) { const c = S.fruit ? FRUITS[S.fruit].hi : [255, 220, 140], a = Math.min(1, z.t) * .35; E(ctx, z.x - z.r, z.y - z.r * .55, z.x + z.r, z.y + z.r * .55, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'); ring(z.x, z.y, z.r * (.8 + Math.sin(now * 6) * .05), 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (a + .2) + ')', 1); }
+  for (const z of world.pzones || []) { if (z.rubble) { drawRubble(z, now); continue; } const c = S.fruit ? FRUITS[S.fruit].hi : [255, 220, 140], a = Math.min(1, z.t) * .35; E(ctx, z.x - z.r, z.y - z.r * .55, z.x + z.r, z.y + z.r * .55, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'); ring(z.x, z.y, z.r * (.8 + Math.sin(now * 6) * .05), 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (a + .2) + ')', 1); }
   if (P.orbit) { const c = S.fruit ? FRUITS[S.fruit].col : [255, 255, 255]; for (let i = 0; i < 5; i++) { const t = now * 4 + i * 1.256; const x = P.x + Math.cos(t) * P.orbit.r * .8, y = P.y - 10 + Math.sin(t) * P.orbit.r * .45; E(ctx, x - 4, y - 4, x + 4, y + 4, OS); E(ctx, x - 3, y - 3, x + 3, y + 3, rgb(c)); } }
 }
 // ---- signature techniques ----
@@ -5472,7 +5480,7 @@ function makeBeast(kind, pal) {
   const f0 = frame(0), f1 = frame(1), f2 = frame(2), right = [f0, f1, f0, f2];
   return { right, left: right.map(mirror), down: right, up: right.map(mirror) };
 }
-function spr(key, look) {
+function spr0(key, look) {
   if (!SPR[key]) SPR[key] = key === 'dino' ? makeDino() : key === 'dummy' ? makeDummySprite() : key === 'sandora' ? makeDino(SANDORA) : key.startsWith('bst:') ? makeBeast(key.split(':')[1], key.split(':')[2].split('|')) : makeSprites(look || LOOKS[key]);
   return SPR[key];
 }
@@ -5957,11 +5965,11 @@ function fmTrees(f) {
   if (TREE_CACHE[f]) return TREE_CACHE[f];
   const sp = FSPEC[f] || defaultSpec(f), F = FRUITS[f], tn = n => FTECH[f][n - 1][0];
   const fill = (s, n, extra) => s.replace(/\{noun\}/g, sp.noun).replace(/\{adj\}/g, sp.adj).replace(/\{tech\}/g, n ? tn(n) : '').replace(/\{skill\}/g, extra || '');
-  const stat = (tree, id, k, max, n) => ({ id, tree, kind: 'stat', stat: k, n, max, name: fill(STAT[k][0], n), desc: fill(STAT[k][1], n), icon: STAT[k][2] || ICONS[f + n] || 'star' });
+  const stat = (tree, id, k, max, n) => ({ id, tree, kind: 'stat', stat: k, n, max, name: fill(flav(f, k, STAT)[0], n), desc: fill(flav(f, k, STAT)[1], n), icon: STAT[k][2] || ICONS[f + n] || 'star' });
   const key = (tree, id, eff, want) => { if (!KEY[eff] || KEY[eff][3] !== want) eff = want === 3 ? 'execute' : 'overcharge'; return { id, tree, kind: 'key', eff, max: KEY[eff][3], name: fill(KEY[eff][0]), desc: KEY[eff][1], icon: KEY[eff][2] }; };
   const learn = (tree, n, lvl) => ({ id: 'L' + n, tree, kind: 'learn', n, max: 1, lvl, name: 'Learn ' + tn(n), desc: FTECH[f][n - 1][1] + ' (needs Fruit Mastery ' + lvl + ')', icon: ICONS[f + n] || 'star' });
   const sh = n => shapeOf(f + n), vars = (tree, n) => (VARIANTS[sh(n)] || VARIANTS.proj).map((v, i) => ({ id: 'V' + n + i, tree, kind: 'var', n, vi: i, excl: 'V' + n, max: 1, name: tn(n) + ': ' + v[0], desc: v[1] + ' (pick one of the two)', icon: ICONS[f + n] || 'star', needLearn: n > 1 ? n : 0 }));
-  const usedMods = {}, mod = (tree, n, j) => { const ok = MOD_OK[sh(n)] || MOD_OK.proj; usedMods[n] = usedMods[n] || []; const k = MODPREF[tree].concat(ok).find(m => ok.includes(m) && !usedMods[n].includes(m)); usedMods[n].push(k); return { id: 'M' + n + j, tree, kind: 'mod', n, mod: k, max: 1, name: tn(n) + ': ' + MODS[k][0], desc: MODS[k][1], icon: MODICON[k] || 'star', needLearn: n > 1 ? n : 0 }; };
+  const usedMods = {}, mod = (tree, n, j) => { const ok = MOD_OK[sh(n)] || MOD_OK.proj; usedMods[n] = usedMods[n] || []; const k = MODPREF[tree].concat(ok).find(m => ok.includes(m) && !usedMods[n].includes(m)); usedMods[n].push(k); return { id: 'M' + n + j, tree, kind: 'mod', n, mod: k, max: 1, name: tn(n) + ': ' + flav(f, k, MODS)[0], desc: flav(f, k, MODS)[1], icon: MODICON[k] || 'star', needLearn: n > 1 ? n : 0 }; };
   const env = (id, e) => { const [k, sk] = e.split(':'); const E = ENV[k] || ENV.magnet; return { id, tree: 2, kind: 'env', env: k, skill: sk, max: 3, name: fill(E[0], 0, SKNAME[sk] || ''), desc: fill(E[1], 0, SKNAME[sk] || ''), icon: E[2] }; };
   const cap = (tree, c, eff) => ({ id: 'CAP' + tree, tree, kind: 'cap', eff, max: 1, name: c, desc: CAP[eff][0], icon: CAP[eff][1] });
   const wt = n => WT[f] && WT[f][n - 1];
@@ -6057,7 +6065,7 @@ function natureFx(k) {
   for (const f of [S && S.fruit, (S && !FMSW) ? S.fruit2 : null]) { if (!f) continue; const sf = f === S.fruit ? s : fm0(f); if (sf && sf.nature) { const n = NATURE[f]; const x = n && n[2][k]; if (x != null) v = add ? v + x : v * x; } } // with Yami, both fruits' traits count
   if (!s) return v;
   if (k === 'dodge') v += fmSt('dodge') * .02 + (fmC('element') ? .15 : 0);
-  if (k === 'thorns') v += fmSt('thorns') * .06 + (fmC('colossus') ? .3 : 0);
+  if (k === 'thorns') v = (v + fmSt('thorns') * .06 + (fmC('colossus') ? .3 : 0)) * kiloThornMul();
   if (k === 'drain') v += fmSt('drain') * .02 + (fmK('vampire') ? (S.hp < maxHP() * .4 ? .08 : .04) : 0);
   if (k === 'stun') v += fmSt('stun') * .1;
   if (k === 'def') v *= (1 - fmSt('def') * .03) * zoanFx('def');
@@ -6893,23 +6901,26 @@ function markHopefuls(id) {
   for (let i = 0; i < n && folk.length; i++) {
     const k = Math.floor(r() * folk.length), f = folk.splice(k, 1)[0], key = id + ':' + day + ':' + i;
     if ((S.hopeDone || []).includes(key)) continue;
-    const g = genRecruit(key); f.hopeful = Object.assign(g, { key }); f.name = g.name;
+    if (r() > repInfo().spawn) continue; // a bad reputation scares people off
+    const g = genRecruit(key); g.refuse = r() < repInfo().refuse; g.fee = repInfo().fee; f.hopeful = Object.assign(g, { key }); f.name = g.name;
     const lid = 'hope_' + key.replace(/[^a-z0-9]/gi, '_'); LOOKS[lid] = LK(g.look.skin, g.look.hair, g.look.cloth, g.look.pants, []); f.look = lid; f.spr = null;
   }
 }
 function hopefulTalk(n) {
   const g = n.hopeful, line = PITCH[S.faction][Math.floor(Math.random() * PITCH[S.faction].length)];
   const full = S.crew.length >= crewCap();
+  if (g.refuse) { say([[g.name, ['I heard what happened to your last crew... Sorry, Captain. I want to live.', 'You\'re the captain who loses crew, aren\'t you? No thanks.', 'My mother told me about you. I\'m staying here.'][Math.floor(Math.random() * 3)]]]); return; }
   say([[g.name, line], [g.name, 'I\'m ' + g.trait.toLowerCase() + ', and I think I\'d make a good ' + g.role + '.']]);
   const opts = full ? [{ label: 'Your ship is full (' + S.crew.length + '/' + crewCap() + '). Build a bigger ship first.', fn: null }] :
-    [{ label: 'Welcome aboard, ' + g.role + '!', fn: () => hire(n, g.role) }, { label: 'Join, but as something else...', fn: () => ask('What job should ' + g.name + ' take?', Object.keys(RROLES).map(ro => ({ label: ro + ': ' + RROLES[ro].bonus, fn: () => hire(n, ro) })).concat([{ label: 'Never mind', fn: null }])) }];
+    [{ label: 'Welcome aboard, ' + g.role + '!' + (g.fee ? ' (they want ฿' + g.fee.toLocaleString('en-US') + ' up front)' : ''), fn: () => hire(n, g.role) }, { label: 'Join, but as something else...', fn: () => ask('What job should ' + g.name + ' take?', Object.keys(RROLES).map(ro => ({ label: ro + ': ' + RROLES[ro].bonus, fn: () => hire(n, ro) })).concat([{ label: 'Never mind', fn: null }])) }];
   opts.push({ label: 'Not right now', fn: null });
   let tries = 0; const w = () => { if (mode === 'play') ask(g.name + ' wants to join your crew.', opts); else if (++tries < 150) setTimeout(w, 200); }; setTimeout(w, 50);
 }
 function hire(n, role) {
   const g = n.hopeful; if (!g) return; if (S.crew.length >= crewCap()) { toast('No room on your ship.'); return; }
+  if (g.fee) { if (S.berries < g.fee) { toast(g.name + ' wants ฿' + g.fee.toLocaleString('en-US') + ' up front. You can\'t afford it.'); return; } S.berries -= g.fee; }
   S.recN = (S.recN || 0) + 1; const id = 'rc' + S.recN;
-  recruits().push({ id, name: g.name, role, trait: g.trait, lv: 1, xp: 0, look: g.look, from: world.m.id });
+  recruits().push({ id, name: g.name, role, trait: g.trait, lv: 1, xp: 0, tier: 0, gear: {}, fruit: null, look: g.look, from: world.m.id });
   (S.hopeDone = S.hopeDone || []).push(g.key); if (S.hopeDone.length > 80) S.hopeDone = S.hopeDone.slice(-80);
   registerRecruits(); S.crew.push(id); world.npcs = world.npcs.filter(x => x !== n);
   say([[g.name, ['Yes! I won\'t let you down, Captain!', 'Aye aye, Captain!', 'Finally! Let\'s go!'][Math.floor(Math.random() * 3)]], g.name + ' joined your crew as ' + role + '! Bonus: ' + RROLES[role].bonus + '. Give them crew jobs while docked and they\'ll level up.']);
@@ -7049,7 +7060,7 @@ function wildPick() {
   const all = tiers.flatMap(t => t.fr).filter(f => FRUITS[f] && !fruitElsewhere(f)); if (!all.length) return null;
   const f = all[Math.floor(Math.random() * all.length)]; return { f, tier: lotteryTierOf(f) };
 }
-function rollRare(src) {
+function rollRare0(src) {
   if (!S) return false;
   if (Math.random() < (RARE_CH[src] || 0) * rareMul(src)) { const f = pickRare(); if (f) { foundRare(f, src); return true; } }
   if (WILD_SRC[src] && Math.random() < wildChance(src)) { const r = wildPick(); if (r) { foundWild(r.f, r.tier, src); return true; } }
@@ -7103,13 +7114,13 @@ function fmDerive(f) { fmDerive0(f); FMVER++; }
 function fsView() { return S.fruit2 && S.fsView === S.fruit2 ? S.fruit2 : S.fruit; }
 function fsAdd(id) { return withFruit(fsView(), () => fsAdd0(id)); }
 function fsRemove(id) { return withFruit(fsView(), () => fsRemove0(id)); }
-function fruitTreePane2() {
+function fruitTreePane2a() {
   if (!S.fruit2) return fruitTreePane3();
   const v = fsView(), lvl = f => lvlOf(f === S.fruit ? S.xp.mastery : (S.mastery[f] || 0));
   const tab = f => '<button class="btn mini' + (v === f ? ' on' : '') + '" data-fview="' + f + '" style="' + (v === f ? 'background:#f8d030;color:#402800' : '') + '">' + esc(FRUITS[f].name.split(',')[0]) + ' · Lv ' + lvl(f) + '</button>';
   return '<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><b style="font-size:13px">Your fruits:</b>' + tab(S.fruit) + tab(S.fruit2) + '<span style="font-size:12px;color:#707080">Each has its own mastery and points</span></div>' + withFruit(v, () => fruitTreePane3());
 }
-function bindFruitTree(mn) {
+function bindFruitTree1(mn) {
   if (!S.fruit2) return bindFruitTree0(mn);
   const v = fsView(); withFruit(v, () => bindFruitTree0(mn));
   if (v === S.fruit2) mn.querySelectorAll('*').forEach(el => { for (const k of ['onclick', 'oncontextmenu', 'onmouseenter', 'oninput', 'onchange']) { const fn = el[k]; if (typeof fn === 'function' && !el.dataset.fview) el[k] = ev => withFruit(S.fruit2, () => fn.call(el, ev)); } });
@@ -7166,11 +7177,12 @@ function zStats(z, f) {
   if (z === 2) return [b[0] * aw, b[1] / aw, b[2], b[3] * aw];
   return [1 + (b[0] - 1) * .6, 1 - (1 - b[1]) * .5, Math.max(1.15, 1 + (b[2] - 1) * 1.2), 1 + (b[3] - 1) * .4];
 }
-function zoanFx(k) { const z = zForm(); if (!z) return 1; const s = zStats(z); return k === 'dmg' ? s[0] : k === 'def' ? s[1] : k === 'speed' ? s[2] : k === 'hp' ? s[3] : 1; }
+function zoanFx0(k) { const z = zForm(); if (!z) return 1; const s = zStats(z); return k === 'dmg' ? s[0] : k === 'def' ? s[1] : k === 'speed' ? s[2] : k === 'hp' ? s[3] : 1; }
 function zoanDmgMul() { return zoanFx('dmg'); }
 function cycleForm() {
   if (mode !== 'play' || !S) return;
   if (hasFruit('oshi') && !zFruit()) { toggleBurrow(); return; }
+  if (hasFruit('kilo') && !zFruit()) { kiloShift(KEYSHIFT ? 1 : -1); return; }
   const f = zFruit(); if (!f) { toast('Only Zoan users can transform.'); return; }
   // Human -> Full Beast -> Hybrid (Fruit Mastery 10) -> Human
   let target = { 0: 2, 2: zHybridOK() ? 1 : 0, 1: 0 }[P.zform || 0];
@@ -7186,7 +7198,7 @@ function zTick(dt) {
   if (!zFruit()) P.zform = 0;
   else if (zForm() === 2) { P.sta -= 25 * dt; // offsets normal regen (22/s): about 30s of Full Beast from full stamina
     if (P.sta <= 0) { P.sta = 0; const hp0 = maxHP(); P.zform = zHybridOK() ? 1 : 0; S.hp = Math.max(1, Math.round(S.hp * maxHP() / hp0)); toast('Out of stamina: back to ' + (P.zform ? 'Hybrid' : 'Human') + ' form.'); } }
-  _wallTick(dt); burrowTick(dt); badgeTick(); fbcTick();
+  _wallTick(dt); burrowTick(dt); kiloTick(dt); lwTick(dt); badgeTick(); fbcTick(); crewFrame();
 }
 function zDrawSprite() { const z = zForm(), f = zFruit(); if (!z) return null; return z === 1 ? zHybridSprite(f) : zFullSprite(f); }
 function zScale() { const z = zForm(), f = zFruit(); if (z === 2) return zSpec(f).s || 1.2; if (z === 1) return ['mammoth', 'brachio', 'daibutsu', 'bison', 'orochi'].includes(f) ? 1.15 : 1; return 1; }
@@ -7199,6 +7211,7 @@ function badgeTick() {
   if (!el) { el = document.createElement('div'); el.id = 'zBadge'; el.style.cssText = 'font-size:11px;line-height:1.25;margin-top:3px;padding:2px 6px;border-radius:6px;font-weight:700;display:none'; st.appendChild(el); }
   let h = '';
   if (P.burrow) h = '<span style="color:#7a4a20">⛏ BURROWED</span> · unseen without Haki · <b>Q</b> surface' + (oshiRoadOK() ? ' · <b>E</b> Earth Road' : '');
+  else if (hasFruit('kilo') && kiloW() !== 2) h = kiloBadge();
   else if (zForm()) h = '<span style="color:#a06000">' + (zForm() === 2 ? 'FULL BEAST' : 'HYBRID') + '</span> · ' + zBadgeText(zForm());
   if (h !== badgeLast) { badgeLast = h; el.innerHTML = h; el.style.display = h ? 'block' : 'none'; el.style.background = P.burrow ? '#ecdcc0' : '#fff0c0'; }
 }
@@ -7280,7 +7293,8 @@ function burrowTick(dt) {
 function pSolidAt(px, py) {
   const m = world.m; const tx = Math.floor(px / TS), ty = Math.floor(py / TS);
   if (tx < 0 || ty < 0 || tx >= m.w || ty >= m.h) return true;
-  if (P.burrow) { if (bAt(px, py)) return true; return !!(m.water && m.water[ty * m.w + tx]); } // through rock and buildings, never water or story boulders
+  if (P.burrow) { if (bAt(px, py)) return true; return !!(m.water && m.water[ty * m.w + tx]); }
+  if (P.leap > 0) return !!bAt(px, py); // a 1-kilo leap clears walls and water // through rock and buildings, never water or story boulders
   if (P.fly) return false;
   if (bAt(px, py)) return true;
   if (m.solid[ty * m.w + tx] !== 1) return false;
@@ -7416,7 +7430,567 @@ function goalY() {
   return GOALY;
 }
 
-Object.assign(window.__fl, { brewAll, BOOK, CREW, FRUITS, SEAS, BREW, forgeMenu, smeltAll, forge, RECIPES, excavate, readPG, openBox, steal, knockUp, cloudFall, SPOTS, hurtPlayer, buyPart, J_PRESETS, SHIPPARTS, drawJolly, drawShipCustom, refreshPlayerSprite, defaultLook, customLook, shipCanvas, atYard, setStyleSub: v => { styleSub = v; }, commission, launchShip, setSpec: v => { buildSpec = v; }, getSpec: () => buildSpec, shipMax, shipSpeed, crewCap, shipName, seaHostile, SIZES, WOODS, specMax, specSpeed, dayNow, battleOpts, turn, startBattle, FOES, rollRare, foundRare, offerRare, rareDay, pickRare, RARE, RARE_CH, useTechFx, takeFruit, treeInspect, fruitBagSection, fruitDetail, placeFruit, setFruitSel: v => { fruitSel = v; }, bagEat, bagStore, bagSell, plotMenu, searchChest: () => searchChest(), startFly, stopFly, flyInfo, canFly, pSolidAt, makeIcon, iconMotif, techTile, techPane, lockReason, renderHotbar, ICONS, setTechTab: v => { techTab = v; }, buildProps, spawnTownsfolk, TOWNS, skyWalkSecs, boardPane, waterFx, free, boardShip, leaveShip, galleyMenu, cookMeal, eatMeal, MEALS, assignJob, finishJobs, jobTick, gymMenu, gymBank, offlineGym, ORDERS, currentGoal, logPane, instructorTalk, makeShipMap, buffMul, GL_ORDER, maxHP, reverseMountain, enterSea, fm, fmBuy, fmFree, fmPointsTotal, fmSpent, buildTC, syncFruitBar, useFSlot, sigEditor, sigSave, setSigDraft: v => { sigDraft = v; }, getSigDraft: () => sigDraft, registerSigs, natureFx, fmRespec, VARIANTS, MODS, shapeOf, fruitTreePane2, genJobs, acceptJob, activeJobs, jobReward, turnInHere, jobsPaneHTML, abandonJob, boardIslands, turnInJob, groundsEnsure, GCFG, HFAM, BEAST, sellTrophies, trophyValue, hunterLogHTML, slayerMul, cbLv, makeBeast, killEnemy, txtBegin, hudPeek, toggleHelp, TXT, lotteryRoll, applyLottery, LTIER, NEWF, lotteryScreen, setLOT, fruitElsewhere, refreshUnlocks, fmTrees, fsAdd, fsRemove, fmA, fsTotalCost, fmDerive, fmFree, fmPointsTotal, FSPEC, fmHitMul, fmTick, fmSecondWind, fmReach, fmAggroMul, fmSailMul, fmGatherMul, natureFx, fmHpMul, sigSlots, buildTC, fsAll, fsCanAdd, fsLoc, feedWeapon, registerWeaponFruits, useWeaponFruit, readSlot, slotKey, showSlots, setSlot: i => { SLOT = i; }, getSlot: () => SLOT, barsTick, techReady, saveGame, say, showTitle, ALLF, trueRand, ZFORM, zFullSprite, zHybridSprite, cycleForm, zForm, zoanFx, isZoan, PLAN, themeOf, VFX, VRING, VSLASH, vfxTick, drawVFX, shapeOf, kibiTame, tameable, petsEnter, barMove, barDropTech, syncFruitBar, useSlot, useFSlot, aoe0, markHopefuls, hire, recruits, registerRecruits, recFx, recXP, crewCard, crewCap, talk7, CREW, fmSailMul, hydraSprite, drawHydras, POOLS, BODYF, bodySprite, startBody, fruitDefense, hasHaki, isSharp, isLogiaUser, hurtPlayer, shoot0, speed, NATURE, tagY, uiScale, applyUiScale, setFbarCollapsed, fbarCollapsed, bodySprite, pFree, canEat, eatAny, eatSecond, withFruit, toggleBurrow, surfaceUp, earthRoad, zStats, zFruit, wildPick, wildChance, rollRare, oshiCast, wallAt, techReady, fruitTechIds, fm, LTIER });
+// ===================== v0.30: crew progression, gear, fruits, Hardcore deaths, memorial, reputation, Log Pose =====================
+
+// ---- who's who ----
+var CANON_ROLE = { zoro: 'Fighter', usopp: 'Sniper', sanji: 'Cook', nami: 'Navigator', chopper: 'Doctor', robin: 'Lookout', franky: 'Shipwright' };
+var CANON_FRUIT = { chopper: 'hito', robin: 'hana' };
+var baseC = k => String(k).split('#')[0];
+var isRecruit = c => !!recFind(c);
+function crewRec(c) {
+  c = baseC(c); const r = recFind(c);
+  const o = r || ((S.cprog = S.cprog || {})[c] = S.cprog[c] || { lv: 1, xp: 0 });
+  if (o.tier == null) o.tier = Math.min(9, Math.floor((o.lv - 1) / 10)); if (!o.gear) o.gear = {}; if (o.fruit === undefined) o.fruit = null;
+  return o;
+}
+function crewRole(c) { c = baseC(c); const r = recFind(c); return r ? r.role : CANON_ROLE[c] || 'Fighter'; }
+function crewFruit(c) { c = baseC(c); return CANON_FRUIT[c] || crewRec(c).fruit; }
+function crewLv(c) { return crewRec(c).lv; }
+function crewHasFruit(f) { if (!S) return false; if ((S.recruits || []).some(r => r.fruit === f)) return true; return Object.values(S.cprog || {}).some(r => r.fruit === f); }
+
+// ---- levels 1-100 in tiers of 10 ----
+var CRANKS = ['Deckhand', 'Crewman', 'Mate', 'Officer', 'Veteran', 'Ace', 'Elite', 'Champion', 'Legend', 'Legend'];
+var crewNeed = lv => Math.round(3 + lv * .35); // job hours per level
+var crewCapLv = r => Math.min(100, (r.tier + 1) * 10);
+var rankOf = r => r.lv >= 100 ? 'Legend' : CRANKS[Math.min(8, r.tier)];
+function crewReady(c) { const r = crewRec(c); return r.lv >= crewCapLv(r) && r.lv < 100; }
+function crewXP(c, hours) {
+  c = baseC(c); if (!hours || !CREW[c]) return; const r = crewRec(c);
+  r.xp += hours * (r.trait === 'Hard-working' ? 1.2 : 1);
+  const lv0 = r.lv, unl = [];
+  while (r.lv < 100 && r.lv < crewCapLv(r) && r.xp >= crewNeed(r.lv)) {
+    r.xp -= crewNeed(r.lv); r.lv++;
+    const msg = { 10: 'weapon slot', 20: 'faster crew jobs', 30: 'outfit slot', 50: 'a specialty', 75: 'a second crew job', 100: 'LEGEND status' }[r.lv]; if (msg) unl.push(msg);
+  }
+  if (r.lv > lv0) { registerRecruits(); feed(CREW[c].name + ' reached crew level ' + r.lv + '!' + (unl.length ? ' Unlocked: ' + unl.join(', ') + '.' : ''), '#f8d030'); if (r.lv >= crewCapLv(r) && r.lv < 100) feed(CREW[c].name + ' is ready for promotion (Crew tab).', '#f0a040'); }
+  if (r.lv >= crewCapLv(r)) r.xp = Math.min(r.xp, crewNeed(r.lv)); // banked until promoted
+}
+function recXP(c, hours) { crewXP(c, hours); }
+// promotions: berries, plus materials from level 50 on
+var PROMO_B = [5000, 15000, 35000, 70000, 120000, 200000, 350000, 600000, 1000000];
+var PROMO_M = [null, null, null, null, { iron_bar: 5, trophies: 5 }, { iron_bar: 10, trophies: 10 }, { sky_bar: 3, trophies: 15, relic_coin: 1 }, { sky_bar: 6, trophies: 20, gold_fragment: 1 }, { sky_bar: 10, trophies: 30, gold_fragment: 2 }];
+var trophyCount = () => S.inv.filter(i => ITEMS[i.id] && ITEMS[i.id].type === 'trophy').reduce((a, i) => a + i.n, 0);
+function takeTrophies(n) { const list = S.inv.filter(i => ITEMS[i.id] && ITEMS[i.id].type === 'trophy').sort((a, b) => (ITEMS[a.id].price || 0) - (ITEMS[b.id].price || 0)); for (const it of list) { const k = Math.min(n, it.n); takeItem(it.id, k); n -= k; if (!n) break; } }
+function promoCost(c) { const t = crewRec(c).tier; return { b: PROMO_B[t], m: PROMO_M[t] || {} }; }
+function promoText(c) { const p = promoCost(c); return '฿' + p.b.toLocaleString('en-US') + Object.entries(p.m).map(([k, n]) => ', ' + n + ' ' + (k === 'trophies' ? 'hunting trophies (any)' : ITEMS[k].name)).join(''); }
+function canPromote(c) { const p = promoCost(c); if (S.berries < p.b) return false; for (const [k, n] of Object.entries(p.m)) if ((k === 'trophies' ? trophyCount() : invCount(k)) < n) return false; return true; }
+function promote(c) {
+  c = baseC(c); if (!crewReady(c)) return false; if (!canPromote(c)) { toast('Not enough for the promotion: ' + promoText(c)); return false; }
+  const p = promoCost(c), r = crewRec(c); S.berries -= p.b; for (const [k, n] of Object.entries(p.m)) { if (k === 'trophies') takeTrophies(n); else takeItem(k, n); }
+  r.tier++; feed(CREW[c].name + ' was promoted to ' + rankOf(r) + '!', '#f8d030'); crewXP(c, 0.0001); registerRecruits(); saveGame(); return true;
+}
+
+// ---- gear ----
+// tools are for one job; outfits for anyone; weapons are any weapon from your bag
+var CG_TOOLS = {
+  Fighter: ['Cloth hand wraps', 'Leather knuckle guards', 'Iron-banded wraps', 'Sea King hide wraps', 'fist'],
+  Sniper: ['Brass scope', 'Long scope', 'Marksman scope', 'Dial-sight scope', 'scope'],
+  Cook: ['Galley knife set', 'Steel chef\'s knives', 'Sea-steel cleaver set', 'Master chef\'s knife roll', 'knife'],
+  Navigator: ['Sea chart', 'Brass sextant', 'Weather barometer', 'Grand Line star chart', 'map'],
+  Doctor: ['Bandage kit', 'Field medical kit', 'Surgeon\'s kit', 'Master physician\'s bag', 'kit'],
+  Shipwright: ['Carpenter\'s mallet', 'Shipwright\'s tool belt', 'Galley-La hammer', 'Master shipwright\'s tools', 'hammer'],
+  Lookout: ['Spyglass', 'Long spyglass', 'Crow\'s-nest telescope', 'Sky Island telescope', 'scope'],
+  Fisher: ['Bamboo rod', 'Sturdy rod', 'Deep-sea rod', 'Sea King rod', 'rod'],
+  Musician: ['Wooden flute', 'Fiddle', 'Accordion', 'Golden harp', 'note']
+};
+var CG_OUT = ['Padded vest', 'Leather sea coat', 'Chain shirt', 'Sea King leather armor'];
+var CG_PRICE = [1500, 6000, 20000, 60000], CG_TOOLB = [.25, .5, .75, 1], CG_OUTD = [.8, .6, .45, .3];
+var CGEAR = {};
+Object.entries(CG_TOOLS).forEach(([role, a]) => a.slice(0, 4).forEach((n, i) => { const id = 'cg_' + role.toLowerCase() + (i + 1); CGEAR[id] = 1; ITEMS[id] = { name: n, type: 'cgear', slot: 'tool', role, tier: i + 1, icon: 'cg_' + a[4], col: [[170, 140, 110], [180, 180, 196], [120, 170, 230], [240, 200, 80]][i], price: CG_PRICE[i], desc: 'Crew tool for a ' + role + ' (tier ' + (i + 1) + '): makes their crew bonus ' + Math.round(CG_TOOLB[i] * 100) + '% stronger. Equip it from the Crew tab.' }; }));
+CG_OUT.forEach((n, i) => { const id = 'cg_outfit' + (i + 1); CGEAR[id] = 1; ITEMS[id] = { name: n, type: 'cgear', slot: 'outfit', tier: i + 1, icon: 'cg_vest', col: [[170, 130, 90], [130, 90, 60], [170, 176, 190], [60, 130, 120]][i], price: Math.round(CG_PRICE[i] * 1.2), desc: 'Crew outfit (tier ' + (i + 1) + '): better results on hunting and treasure jobs' + ' and ' + Math.round((1 - CG_OUTD[i]) * 100) + '% less risk on dangerous jobs. Opens at crew level 30.' }; });
+// canon signature gear, unlocked by the story
+var SIG = {
+  sig_wado: { c: 'zoro', slot: 'weapon', name: 'Wado Ichimonji', b: .8, when: () => true, desc: 'The white katana Zoro promised to Kuina.' },
+  sig_three: { c: 'zoro', slot: 'weapon', name: 'Wado, Sandai Kitetsu and Yubashiri', b: 1.3, when: () => S.visited.logue, desc: 'Zoro\'s three swords after Ipponmatsu\'s shop in Loguetown.' },
+  sig_bo: { c: 'nami', slot: 'tool', name: 'Nami\'s bo staff', b: .6, when: () => true, desc: 'A simple three-section staff.' },
+  sig_clima: { c: 'nami', slot: 'tool', name: 'Clima-Tact', b: 1.2, when: () => S.visited.alabasta, desc: 'Usopp built it for her before the fight in Alabasta.' },
+  sig_perfect: { c: 'nami', slot: 'tool', name: 'Perfect Clima-Tact', b: 1.5, when: () => S.visited.enies, desc: 'Usopp\'s upgraded Clima-Tact.' },
+  sig_sling: { c: 'usopp', slot: 'tool', name: 'Usopp\'s slingshot', b: .6, when: () => true, desc: 'The sniper king\'s trusty slingshot.' },
+  sig_dials: { c: 'usopp', slot: 'tool', name: 'Impact and Flame Dials', b: 1.2, when: () => S.visited.angel, desc: 'Dials from the sky islands, mounted for battle.' },
+  sig_knives: { c: 'sanji', slot: 'tool', name: 'Baratie kitchen knives', b: 1, when: () => true, desc: 'Sanji never fights with his hands, but he cooks with these.' },
+  sig_rumble: { c: 'chopper', slot: 'tool', name: 'Rumble Balls', b: 1.2, when: () => true, desc: 'Chopper\'s own invention: they unlock new transformations.' },
+  sig_cola: { c: 'franky', slot: 'tool', name: 'Cola tank', b: 1.2, when: () => true, desc: 'Franky runs on cola. A full tank means a SUPER shipwright.' }
+};
+Object.entries(SIG).forEach(([id, g]) => { ITEMS[id] = { name: g.name, type: 'cgear', slot: g.slot, sig: g.c, icon: g.slot === 'weapon' ? 'sword' : 'cg_star', col: [248, 208, 48], price: 0, desc: g.desc + ' (' + CREW_N(g.c) + ' only)' }; });
+function CREW_N(c) { return ({ zoro: 'Zoro', nami: 'Nami', usopp: 'Usopp', sanji: 'Sanji', chopper: 'Chopper', franky: 'Franky' })[c] || c; }
+function sigUnlocked(c) { return Object.keys(SIG).filter(id => SIG[id].c === c && S.crew.includes(c) && SIG[id].when()); }
+function gearB(c, slot) {
+  const r = crewRec(c), id = r.gear[slot]; if (!id) return 0; const it = ITEMS[id]; if (!it) return 0;
+  if (SIG[id]) return SIG[id].b;
+  if (slot === 'tool') return CG_TOOLB[it.tier - 1] || 0;
+  if (slot === 'weapon') return Math.min(.6, (it.bonus || 0) / 50);
+  if (slot === 'outfit') return .05 * it.tier;
+  return 0;
+}
+var slotLv = { tool: 1, weapon: 10, outfit: 30 };
+function slotOpen(c, slot) { return crewLv(c) >= slotLv[slot]; }
+function gearOK(c, id, slot) {
+  const it = ITEMS[id]; if (!it) return false;
+  if (slot === 'weapon') return it.type === 'weapon' || (it.sig === baseC(c) && it.slot === 'weapon');
+  if (it.type !== 'cgear' || it.slot !== slot) return false;
+  if (it.sig) return it.sig === baseC(c);
+  return slot !== 'tool' || it.role === crewRole(c);
+}
+function crewEquip(c, slot, id) {
+  c = baseC(c); const r = crewRec(c); if (!slotOpen(c, slot) && !(id && SIG[id])) { toast('That slot opens at crew level ' + slotLv[slot] + '.'); return false; }
+  if (id && !gearOK(c, id, slot)) { toast('That doesn\'t fit ' + CREW[c].name + '.'); return false; }
+  if (id && !SIG[id] && !takeItem(id)) { toast('It\'s not in your bag.'); return false; }
+  if (r.gear[slot] && !SIG[r.gear[slot]]) addItem(r.gear[slot]);
+  r.gear[slot] = id || null; registerRecruits(); saveGame(); return true;
+}
+
+// ---- Devil Fruits for crew ----
+var FRUIT_RB = { common: .25, uncommon: .4, rare: .6, epic: .9, legendary: 1.5 };
+var PAIRS = [['sui', 'Fisher', 'fish', 'swims down to the fish'], ['hana', 'Lookout', 'treasure', 'extra eyes everywhere'], ['mogu', 'Lookout', 'treasure', 'digs treasure straight up'], ['mera', 'Cook', 'fish', 'perfect flame for every dish'], ['netsu', 'Cook', 'fish', 'a kitchen that never cools'], ['goro', 'Navigator', null, 'reads the storms'], ['pika', 'Navigator', null, 'light-speed bearings'], ['doa', 'Navigator', null, 'shortcuts through doors'], ['ope', 'Doctor', 'forage', 'the surgeon of death'], ['chiyu', 'Doctor', 'forage', 'healing tears'], ['hito', 'Doctor', 'forage', 'a doctor who understands people'], ['yomi', 'Musician', null, 'the soul king\'s songs'], ['supa', 'Fighter', 'hunt', 'a body of blades'], ['buki', 'Fighter', 'hunt', 'a living armory'], ['toge', 'Fighter', 'hunt', 'spikes everywhere'], ['bara', 'Fighter', 'hunt', 'hard to pin down']].filter(p => FRUITS[p[0]]);
+function crewPair(c) { const f = crewFruit(c); if (!f) return null; const role = crewRole(c); return PAIRS.find(p => p[0] === f && p[1] === role) || null; }
+function fruitKind(f) { const t = (FRUITS[f] && FRUITS[f].type) || ''; return /Logia/.test(t) ? 'logia' : /Zoan/.test(t) ? 'zoan' : 'paramecia'; }
+function fruitB(c) { const f = crewFruit(c); if (!f) return 0; const t = lotteryTierOf(f); return FRUIT_RB[t ? t.k : 'common'] || .25; }
+function feedCrewFruit(c, f) {
+  c = baseC(c); const r = crewRec(c);
+  if (CANON_FRUIT[c]) { toast(CREW[c].name + ' already ate the ' + FRUITS[CANON_FRUIT[c]].name + '. A second would kill them.'); return false; }
+  if (r.fruit) { toast(CREW[c].name + ' already ate a Devil Fruit.'); return false; }
+  if (!(S.fruitBag || []).includes(f)) { toast('That fruit isn\'t in your satchel.'); return false; }
+  S.fruitBag.splice(S.fruitBag.indexOf(f), 1); r.fruit = f; S.book[f] = Math.max(S.book[f] || 0, 4);
+  const pair = crewPair(c), t = lotteryTierOf(f);
+  say([CREW[c].name + ' eats the ' + FRUITS[f].name + '... and pulls a face. "That was DISGUSTING."', 'Their crew bonus is ' + Math.round(fruitB(c) * 100) + '% stronger (' + (t ? t.name : 'common') + ' fruit).' + (pair ? ' Perfect match for a ' + pair[1] + ': ' + pair[3] + '!' : '') + (fruitKind(f) !== 'paramecia' ? ' As a ' + (fruitKind(f) === 'logia' ? 'Logia' : 'Zoan') + ' user they\'re much harder to kill on dangerous jobs.' : '')]);
+  registerRecruits(); saveGame(); return true;
+}
+
+// ---- how strong each crew member's bonus is ----
+function crewPower(c) {
+  c = baseC(c); const r = crewRec(c), role = crewRole(c);
+  let p = 1 + (r.lv - 1) * .03 + gearB(c, 'tool') + gearB(c, 'outfit') + fruitB(c) + (crewPair(c) ? .5 : 0) + (r.lv >= 100 ? 1 : 0);
+  if (role === 'Fighter' || role === 'Sniper') p += gearB(c, 'weapon');
+  return p;
+}
+var FX_CAP = { dmg: .6, marks: .8, hp: .6, sail: .8, xp_all: .5 };
+function recFx(k) {
+  if (!S || !S.crew) return 0; let v = 0;
+  for (const c of S.crew) {
+    if (!CREW[c]) continue; const rec = isRecruit(c), pw = crewPower(c), r = crewRec(c);
+    const f = (RROLES[crewRole(c)] || {}).fx || {}; if (f[k]) v += f[k] * (rec ? pw : pw - 1);
+    if (r.spec && r.lv >= 50) { const g = (RROLES[r.spec] || {}).fx || {}; if (g[k]) v += g[k] * pw * .4; }
+  }
+  return Math.min(v, FX_CAP[k] != null ? FX_CAP[k] : 1.5);
+}
+function recLvMul(r) { return crewPower(r.id); }
+function registerRecruits() { for (const r of recruits()) { const R0 = RROLES[r.role] || RROLES.Fighter; crewRec(r.id); CREW[r.id] = { name: r.name, role: r.role, bonus: R0.bonus + ' (x' + crewPower(r.id).toFixed(2) + ')', recruit: true }; LOOKS[r.id] = LK(r.look.skin, r.look.hair, r.look.cloth, r.look.pants, []); } }
+// job results
+function roleJob(c, job) { const j = (RROLES[crewRole(c)] || {}).job || {}; let m = j[job] || 1; const r = crewRec(c); if (r.spec && r.lv >= 50) { const sj = ((RROLES[r.spec] || {}).job || {})[job] || 1; m = Math.max(m, 1 + (sj - 1) * .5); } return m; }
+function recJobMul(c, job) { return roleJob(baseC(c), job) * progJob(baseC(c), job); }
+function progJob(c, job) {
+  const r = crewRec(c), f = crewFruit(c), pair = crewPair(c);
+  let m = 1 + (crewPower(c) - 1) * .25;
+  if (job === 'hunt') m *= 1 + gearB(c, 'weapon');
+  if ((job === 'hunt' || job === 'treasure') && r.gear.outfit) m *= 1 + .05 * (ITEMS[r.gear.outfit].tier || 0);
+  if (f) { const k = fruitKind(f); if (k === 'zoan' && job === 'hunt') m *= 1.25; if (k === 'paramecia') m *= 1.15; }
+  if (pair && pair[2] === job) m *= 1.5;
+  return m;
+}
+function crewJobMul(c, job) { c = baseC(c); return (JOBS[job].best[c] || (isRecruit(c) ? roleJob(c, job) : 1)) * progJob(c, job); }
+function jobHrs(k) { const c = baseC(k), r = crewRec(c); return JOB_HOURS * (r.lv >= 20 ? .75 : 1) * (r.hurt && r.hurt > S.hours ? 1.6 : 1); }
+
+// ---- danger: Hardcore deaths, hurt crew otherwise ----
+var hardcore = () => S.mode === 'hardcore';
+function deathChance(c, base) {
+  const r = crewRec(c), f = crewFruit(c), out = r.gear.outfit ? CG_OUTD[(ITEMS[r.gear.outfit].tier || 1) - 1] : 1;
+  return base * out * (1 - r.lv / 200) * (f ? ({ logia: .25, zoan: .6 }[fruitKind(f)] || 1) : 1) * (r.trait === 'Lucky' ? .7 : 1);
+}
+function crewJobRisk(k, j) {
+  const c = baseC(k); if (!isRecruit(c) || (j.job !== 'hunt' && j.job !== 'treasure')) return false;
+  if (Math.random() >= deathChance(c, .006)) return false;
+  const how = j.job === 'hunt' ? 'Killed while hunting' : 'Lost on a treasure run', where = nm(j.island);
+  if (hardcore()) { crewDies(c, how, where); return true; }
+  crewRec(c).hurt = S.hours + 24; j.note = 'came back hurt'; return false;
+}
+function crewShipwreck() {
+  for (const c of S.crew.slice()) { if (!isRecruit(c) || guarding(c)) continue;
+    if (Math.random() < deathChance(c, .15)) { if (hardcore()) crewDies(c, 'Went down with the ship', 'the open sea'); else crewRec(c).hurt = S.hours + 24; } }
+}
+function crewDies(c, how, where) {
+  const r = recFind(c); if (!r) return;
+  (S.fallen = S.fallen || []).push({ name: r.name, role: r.role, lv: r.lv, rank: rankOf(r), how, where, fruit: r.fruit ? FRUITS[r.fruit].name : null, trait: r.trait, day: dayNow() + 1 });
+  if (r.fruit) { const w = placeFruit(r.fruit, world && world.m ? world.m.id : 'foosha'); if (w) S.book[r.fruit] = 2; }
+  S.crew = S.crew.filter(x => x !== c); S.recruits = recruits().filter(x => x !== r); delete S.jobs[c]; delete S.jobs[c + '#2'];
+  S.rep = Math.max(0, repVal() - 20);
+  feed(r.name + ' has died. ' + how + ' (' + where + ').', '#ff8080');
+  setTimeout(() => { if (mode === 'play') say(['Terrible news, Captain...', r.name + ', your ' + r.role + ', is gone. ' + how + ' on ' + where + '.', 'Their name will be added to the memorial plaque on your ship.']); }, 300);
+}
+// ---- reputation ----
+function repVal() { return S.rep == null ? 100 : S.rep; }
+function repInfo() {
+  const v = repVal();
+  if (v >= 80) return { name: 'Trusted', col: '#48a048', spawn: 1, refuse: 0, fee: 0 };
+  if (v >= 60) return { name: 'Respected', col: '#80a040', spawn: .85, refuse: .1, fee: 0 };
+  if (v >= 40) return { name: 'Doubtful', col: '#c0a030', spawn: .6, refuse: .3, fee: 2000 };
+  if (v >= 20) return { name: 'Feared', col: '#d07030', spawn: .4, refuse: .5, fee: 8000 };
+  return { name: 'Cursed', col: '#c03838', spawn: .2, refuse: .7, fee: 25000 };
+}
+// ---- memorial plaque ----
+function drawPlaque(c) { E(c, 6, 27, 26, 32, 'rgba(20,20,30,.3)'); BX(c, 14, 14, 4, 16, '#6e4628'); BX(c, 4, 2, 24, 16, '#8a6a3a'); R(c, 6, 4, 20, 12, '#c8a050'); for (let i = 0; i < 3; i++) R(c, 9, 6 + i * 3, 14, 1, '#6a4a20'); }
+function memorialMenu() {
+  const F = S.fallen || []; if (!F.length) { say(['A blank brass plaque. May it stay that way.']); return; }
+  say(['A brass plaque, polished by hand. ' + F.length + (F.length > 1 ? ' names are' : ' name is') + ' carved into it.'].concat(F.slice(-12).map(f => f.name + ', ' + f.role + ' (' + f.rank + ', Lv ' + f.lv + ')' + (f.trait ? ', ' + f.trait.toLowerCase() : '') + '. ' + f.how + ', ' + f.where + ', day ' + f.day + '.' + (f.fruit ? ' Ate the ' + f.fruit + '.' : ''))).concat(['Rest easy. We\'ll carry your dream to the end of the Grand Line.']));
+}
+
+// ---- per-frame: voyage XP, reputation recovery, Log Pose ----
+let CF_T = 0;
+function crewFrame(force) {
+  if (!S || !world || (mode !== 'play' && !force)) return; const n = performance.now(); if (!force && n - CF_T < 500) return; CF_T = n;
+  const isl = ROUTE.some(r => r[0] === world.m.id) ? world.m.id : null;
+  if (isl && S.lastIsl && isl !== S.lastIsl) { S.crew.forEach(c => crewXP(c, 4)); feed('Voyage to ' + nm(isl) + ': your crew gained experience.', '#a0d0ff'); }
+  if (isl) S.lastIsl = isl;
+  const d = dayNow(); if (S.repDay == null) S.repDay = d; if (d > S.repDay) { S.rep = Math.min(100, repVal() + 2 * (d - S.repDay)); S.repDay = d; }
+  if (!S.flags.logPose && S.flags.grandLine) {
+    if (world.m.id === 'twin') { S.flags.logPose = 1; say([['Crocus', 'Your Log Pose broke? Then take mine.'], 'Crocus hands you a Log Pose: a compass in a glass ball, strapped to your wrist.', ['Crocus', 'In the Grand Line, normal compasses go haywire. The Log Pose locks onto the magnetism of the next island. Trust the needle, not your eyes.'], 'While sailing, the needle now points to your next story island.']); }
+    else if (ROUTE.some(r => r[0] !== 'twin' && SEA_OF[r[0]] && SEA_OF[r[0]] !== SEA_OF.foosha && S.visited[r[0]])) { S.flags.logPose = 1; feed('You carry the Log Pose Crocus gave you at Twin Capes.', '#a0d0ff'); }
+  }
+  for (const c of S.crew) { const fresh = sigUnlocked(c).filter(id => !((S.sigSeen = S.sigSeen || {})[id])); for (const id of fresh) { S.sigSeen[id] = 1; const r = crewRec(c), slot = SIG[id].slot, cur = r.gear[slot]; if (!cur || (SIG[cur] && SIG[cur].b < SIG[id].b)) { if (cur && !SIG[cur]) addItem(cur); r.gear[slot] = id; registerRecruits(); } feed(CREW[c].name + ' has new signature gear: ' + SIG[id].name + '!', '#f8d030'); } }
+}
+
+// ---- Log Pose and Eternal Poses ----
+function poseTarget() {
+  if (S.poseTo && (S.eposes || []).includes(S.poseTo)) return { id: S.poseTo, eternal: true };
+  if (!S.flags.logPose) return null; const g = currentGoal(); return g && g.at ? { id: g.at } : null;
+}
+function poseLabel() { const t = poseTarget(); return t ? (t.eternal ? 'Eternal Pose to ' : 'Log Pose: ') + nm(t.id) : 'none'; }
+function poseMenu() {
+  const opts = []; if (S.flags.logPose) opts.push({ label: 'Follow the Log Pose (next story island)', fn: () => { S.poseTo = null; toast('Following the Log Pose.'); } });
+  (S.eposes || []).forEach(id => opts.push({ label: 'Eternal Pose to ' + nm(id), fn: () => { S.poseTo = id; toast('The Eternal Pose points to ' + nm(id) + '.'); } }));
+  opts.push({ label: 'Back', fn: seaMenu }); ask('Which needle do you follow?', opts);
+}
+function giveEternal(id, how) { S.eposes = S.eposes || []; if (S.eposes.includes(id)) return false; S.eposes.push(id); feed('Eternal Pose to ' + nm(id) + (how ? ' (' + how + ')' : '') + '! Set it from the helm.', '#a0d0ff'); return true; }
+function drawLogPose(cx, cy, now) {
+  const t = poseTarget(), sw = seaW; if (!t || !sw) return;
+  let isl = sw.def.islands.find(i => i.id === t.id), tx, ty, lbl;
+  if (isl) { tx = isl.x; ty = isl.y; lbl = nm(t.id); }
+  else if (sw.def.gate && SEA_OF[t.id] && SEA_OF[t.id] !== sw.sea) { tx = sw.def.gate.x; ty = sw.def.gate.y; lbl = nm(t.id) + ' (via Reverse Mountain)'; }
+  else return;
+  const ang = Math.atan2(ty - sw.y, tx - sw.x), dist = Math.round(Math.hypot(tx - sw.x, ty - sw.y) / 10), X = VW / 2, Y = 24;
+  if (isl) { const sx = isl.x - cx, sy = isl.y - cy; if (sx > -60 && sx < VW + 60 && sy > -60 && sy < VH + 60) { const pr = isl.r + 14 + Math.sin(now * 4) * 2; ctx.strokeStyle = t.eternal ? 'rgba(160,200,255,.8)' : 'rgba(248,208,48,.85)'; ctx.lineWidth = 1; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.ellipse(sx, sy, pr, pr * .8, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); } }
+  E(ctx, X - 15, Y - 15, X + 15, Y + 15, 'rgba(20,24,40,.75)'); ctx.strokeStyle = '#c8a050'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X, Y, 14, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = 'rgba(200,230,255,.18)'; ctx.beginPath(); ctx.arc(X, Y, 12, 0, Math.PI * 2); ctx.fill();
+  const wob = Math.sin(now * 3) * .05, a = ang + wob;
+  ctx.fillStyle = t.eternal ? '#80b8ff' : '#e04848'; ctx.beginPath(); ctx.moveTo(X + Math.cos(a) * 11, Y + Math.sin(a) * 11); ctx.lineTo(X + Math.cos(a + 2.6) * 4, Y + Math.sin(a + 2.6) * 4); ctx.lineTo(X + Math.cos(a - 2.6) * 4, Y + Math.sin(a - 2.6) * 4); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#e8e8f0'; ctx.beginPath(); ctx.moveTo(X - Math.cos(a) * 9, Y - Math.sin(a) * 9); ctx.lineTo(X + Math.cos(a + 1.6) * 3, Y + Math.sin(a + 1.6) * 3); ctx.lineTo(X + Math.cos(a - 1.6) * 3, Y + Math.sin(a - 1.6) * 3); ctx.closePath(); ctx.fill();
+  R(ctx, X - 1, Y - 1, 2, 2, '#f8d030');
+  txt((t.eternal ? 'Eternal Pose → ' : 'Log Pose → ') + lbl + ' · ' + dist, X, Y + 24, t.eternal ? '#b8d8ff' : '#f8e8a0', 7);
+}
+
+// ---- where gear comes from ----
+function pickGear(maxTier, minTier) {
+  const ids = Object.keys(CGEAR).filter(id => ITEMS[id].tier <= maxTier && ITEMS[id].tier >= (minTier || 1));
+  return ids[Math.floor(Math.random() * ids.length)];
+}
+function islTier() { const lv = (ROUTE.find(r => r[0] === (world && world.m.id)) || [0, 0, 1])[2]; return lv >= 55 ? 4 : lv >= 36 ? 3 : lv >= 16 ? 2 : 1; }
+function crewGearDrop(e, t, m) {
+  let ch = 0, max = islTier(), min = 1;
+  if (t.boss) { ch = .6; min = Math.max(1, max - 1); S.rep = Math.min(100, repVal() + 5); if (e.type === 'mr3' && !(S.eposes || []).includes('alabasta')) giveEternal('alabasta', 'from Mr. 3'); }
+  else if (e.champ || t.champ || /_ch$/.test(e.type || '')) ch = .12;
+  else if (t.grounds) ch = .008;
+  if (ch && Math.random() < ch) { const id = pickGear(max, min); if (id) world.pickups.push({ type: 'item', id, x: e.x + rnd(-12, 12), y: e.y + rnd(-8, 8) }); }
+}
+function rollRare(src) {
+  const r = rollRare0(src); if (r) return r;
+  if (TREASURE_SRC[src] && Math.random() < .08 + L('treasure') * .0012) { const id = pickGear(Math.min(4, islTier() + (L('treasure') >= 60 ? 1 : 0))); if (id && addItem(id)) feed('Treasure: ' + ITEMS[id].name + ' (crew gear)!', '#c8f0c8'); }
+  if (TREASURE_SRC[src] && S.flags.grandLine && Math.random() < .03) { const gl = ROUTE.map(x => x[0]).filter(id => SEA_OF[id] && SEA_OF[id] !== SEA_OF.foosha && !(S.eposes || []).includes(id)); if (gl.length) giveEternal(gl[Math.floor(Math.random() * gl.length)], 'found in the treasure'); }
+  return false;
+}
+(() => { const add = (shop, ids) => { if (SHOPS[shop]) ids.forEach(id => { if (ITEMS[id] && !SHOPS[shop].stock.includes(id)) SHOPS[shop].stock.push(id); }); };
+  const t = n => Object.keys(CG_TOOLS).map(r => 'cg_' + r.toLowerCase() + n);
+  add('store', t(1).concat(['cg_outfit1'])); add('twin', ['cg_navigator1', 'cg_navigator2', 'cg_lookout1', 'cg_outfit1']);
+  add('drum', ['cg_doctor2', 'cg_doctor3']); add('nanohana', t(2).concat(['cg_outfit2'])); add('jaya', ['cg_fighter2', 'cg_sniper2', 'cg_outfit2', 'cg_fisher3']);
+  add('dials', ['cg_sniper3', 'cg_lookout3', 'cg_musician3']); add('galley', ['cg_shipwright3', 'cg_navigator3', 'cg_outfit3']); add('franky', ['cg_fighter3', 'cg_cook3', 'cg_outfit3']);
+})();
+// ---- icons for crew gear ----
+function drawIcon(c, id, s) {
+  const it = ITEMS[id] || {}; if (!it.icon || !String(it.icon).startsWith('cg_')) return drawIcon0(c, id, s);
+  const col = rgb(it.col || [200, 200, 200]), dk = rgb(sh(it.col || [200, 200, 200], .65)), P2 = (x, y, w, h, cc) => R(c, x * s, y * s, w * s, h * s, cc);
+  switch (it.icon) {
+    case 'cg_vest': P2(3, 3, 10, 11, OS); P2(4, 4, 8, 9, col); P2(7, 4, 2, 9, dk); P2(5, 3, 2, 2, OS); P2(9, 3, 2, 2, OS); break;
+    case 'cg_scope': for (let i = 0; i < 8; i++) P2(3 + i, 10 - i, 3, 3, i % 3 ? col : dk); P2(10, 2, 4, 4, OS); P2(11, 3, 2, 2, '#9ad0f8'); break;
+    case 'cg_kit': P2(2, 5, 12, 9, OS); P2(3, 6, 10, 7, col); P2(7, 7, 2, 5, '#e04848'); P2(5, 9, 6, 1, '#e04848'); P2(6, 3, 4, 2, OS); break;
+    case 'cg_knife': P2(3, 3, 3, 8, '#e0e0ec'); P2(3, 11, 3, 3, '#6e4628'); P2(9, 3, 3, 8, '#d0d0dc'); P2(9, 11, 3, 3, col); break;
+    case 'cg_map': P2(2, 3, 12, 10, OS); P2(3, 4, 10, 8, '#f0e4c4'); P2(5, 6, 3, 2, '#7ab0e0'); P2(9, 8, 2, 2, '#e04848'); P2(4, 10, 6, 1, col); break;
+    case 'cg_hammer': P2(7, 5, 2, 9, '#82563a'); P2(3, 2, 10, 4, OS); P2(4, 3, 8, 2, col); break;
+    case 'cg_fist': P2(3, 5, 9, 7, OS); P2(4, 6, 7, 5, col); P2(4, 8, 7, 1, dk); break;
+    case 'cg_rod': for (let i = 0; i < 10; i++) P2(3 + i, 12 - i, 1, 1, col); P2(12, 3, 1, 9, '#e0e0e0'); P2(11, 11, 3, 2, '#e04848'); break;
+    case 'cg_note': P2(9, 2, 2, 9, OS); P2(9, 2, 4, 2, OS); E(c, 4 * s, 9 * s, 10 * s, 14 * s, OS); E(c, 5 * s, 10 * s, 9 * s, 13 * s, col); break;
+    case 'cg_star': for (const [x, y] of [[7, 2], [6, 5], [3, 6], [5, 9], [4, 13], [7, 11], [10, 13], [9, 9], [11, 6], [8, 5]]) P2(x, y, 2, 2, col); P2(6, 6, 4, 5, col); break;
+  }
+}
+
+
+var FX_LBL = { dmg: 'damage', marks: 'Marksmanship damage', hp: 'max HP', sail: 'ship speed', xp_all: 'XP in every skill', xp_cooking: 'Cooking XP', xp_shipwright: 'Shipwright XP', xp_treasure: 'Treasure Hunting XP', xp_fishing: 'Fishing XP' };
+function crewEffText(c) {
+  const rec = isRecruit(c), pw = crewPower(c), r = crewRec(c), parts = [];
+  const f = (RROLES[crewRole(c)] || {}).fx || {}; for (const k in f) { const v = f[k] * (rec ? pw : pw - 1); if (v > .0005) parts.push('+' + (Math.round(v * 1000) / 10) + '% ' + (FX_LBL[k] || k)); }
+  if (r.spec && r.lv >= 50) { const g = (RROLES[r.spec] || {}).fx || {}; for (const k in g) parts.push('+' + (Math.round(g[k] * pw * 400) / 10) + '% ' + (FX_LBL[k] || k) + ' (specialty)'); }
+  return parts.join(', ');
+}
+// ---- Crew tab ----
+function crewHeader() {
+  const ri = repInfo(), F = (S.fallen || []).length;
+  return '<div style="display:flex;gap:10px;align-items:center;margin:-2px 0 8px;font-size:13px"><span><b>Reputation:</b> <span style="color:' + ri.col + ';font-weight:700">' + ri.name + '</span> (' + repVal() + '/100)</span>' + (ri.spawn < 1 ? '<span style="color:#806040">Fewer people want to join' + (ri.fee ? ', and they want ฿' + ri.fee.toLocaleString('en-US') + ' up front' : '') + '</span>' : '') + (F ? '<span style="color:#806060">Fallen crew: ' + F + ' (memorial plaque on deck)</span>' : '') + (hardcore() ? '<span style="color:#c03838;font-weight:700">Hardcore: crew can die on dangerous jobs and in shipwrecks</span>' : '') + '</div>';
+}
+function crewCard(c) {
+  const C = CREW[c]; if (!C) return ''; const r = crewRec(c), rec = isRecruit(c), role = crewRole(c), cap = crewCapLv(r), need = crewNeed(r.lv), f = crewFruit(c), pair = crewPair(c);
+  const legend = r.lv >= 100, pct = r.lv >= 100 ? 100 : Math.min(100, r.xp / need * 100);
+  const slot = (k, label) => { const id = r.gear[k], open = slotOpen(c, k) || !!(id && SIG[id]) || sigUnlocked(c).some(x => SIG[x].slot === k); return '<button class="btn mini" data-cslot="' + c + '|' + k + '" style="min-width:150px;text-align:left;' + (open ? '' : 'opacity:.55') + '" title="' + esc(id ? ITEMS[id].desc : open ? 'Click to equip from your bag' : 'Opens at crew level ' + slotLv[k]) + '">' + label + ': ' + (open ? (id ? '<b>' + esc(ITEMS[id].name) + '</b>' : '<i>empty</i>') : '🔒 Lv ' + slotLv[k]) + '</button>'; };
+  const eff = crewEffText(c), bonus = rec ? (eff || C.bonus) + ' · x' + crewPower(c).toFixed(2) : C.bonus + (eff ? ' · ' + eff + ' from training and gear' : '');
+  let h = '<div class="sk" style="margin-bottom:8px"><div class="top"><span>' + esc(C.name) + ' · ' + esc(rec ? r.role : C.role) + ' · <span style="color:' + (legend ? '#c89a10' : '#4060a0') + ';font-weight:700">' + rankOf(r) + '</span> · Lv ' + r.lv + (legend ? ' ★' : ' / ' + cap) + '</span><span>' + esc(bonus) + '</span></div>';
+  h += '<div style="height:5px;background:#d8d8e0;border-radius:3px;margin:3px 0"><div style="height:5px;width:' + pct + '%;background:' + (crewReady(c) ? '#f0a040' : '#58a0e8') + ';border-radius:3px"></div></div>';
+  h += '<div style="font-size:12px;color:#606078">' + (rec ? esc(r.trait) + ' · joined at ' + esc(nm(r.from)) + ' · ' : 'Story crew · ') + (legend ? 'Max level' : crewReady(c) ? '<b style="color:#c06010">Ready for promotion: ' + esc(promoText(c)) + '</b>' : 'Next level: ' + Math.floor(r.xp) + '/' + need + ' hours (crew jobs and voyages)') + (r.hurt && r.hurt > S.hours ? ' · <span style="color:#c04040">Hurt: slower jobs for a while</span>' : '') + '</div>';
+  h += '<div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap">' + slot('tool', 'Tool') + slot('weapon', 'Weapon') + slot('outfit', 'Outfit');
+  h += f ? '<span class="btn mini" style="cursor:default" title="' + esc(FRUITS[f].desc || '') + '">Fruit: <b>' + esc(FRUITS[f].name) + '</b>' + (CANON_FRUIT[c] ? '' : ' (+' + Math.round(fruitB(c) * 100) + '%)') + (pair ? ' ★ ' + esc(pair[3]) : '') + '</span>' : '<button class="btn mini" data-cfruit="' + c + '">Give a Devil Fruit</button>';
+  if (r.lv >= 50) h += r.spec ? '<span class="btn mini" style="cursor:default">Specialty: ' + esc(r.spec) + '</span>' : '<button class="btn mini" data-cspec="' + c + '" style="background:#f8d030">Choose a specialty</button>';
+  if (crewReady(c)) h += '<button class="btn mini" data-cpromo="' + c + '" style="background:' + (canPromote(c) ? '#f8d030' : '#e0e0e0') + '">Promote to ' + CRANKS[Math.min(9, r.tier + 1)] + '</button>';
+  if (rec) h += '<button class="btn mini" data-rrole="' + c + '">Change job</button><button class="btn mini" data-rdrop="' + c + '">Let go</button>';
+  return h + '</div></div>';
+}
+function bindCrew(mn) {
+  mn.querySelectorAll('[data-rrole]').forEach(b => b.onclick = () => { const r = recFind(b.dataset.rrole); closeMenu(); ask('New job for ' + r.name + '? (Their tool must match the new job.)', Object.keys(RROLES).map(ro => ({ label: ro + ': ' + RROLES[ro].bonus, fn: () => { r.role = ro; if (r.gear && r.gear.tool && !gearOK(r.id, r.gear.tool, 'tool')) { addItem(r.gear.tool); r.gear.tool = null; } registerRecruits(); toast(r.name + ' is now your ' + ro + '.'); saveGame(); } })).concat([{ label: 'Cancel', fn: null }])); });
+  mn.querySelectorAll('[data-rdrop]').forEach(b => b.onclick = () => { const id = b.dataset.rdrop, r = recFind(id); if (b.dataset.sure) { const g = crewRec(id).gear || {}; Object.values(g).forEach(x => { if (x && !SIG[x]) addItem(x); }); S.crew = S.crew.filter(x => x !== id); S.recruits = recruits().filter(x => x.id !== id); delete S.jobs[id]; feed(r.name + ' left the crew.' + (r.fruit ? ' They keep their fruit.' : ''), '#a0a0b0'); saveGame(); renderMenu(); } else { b.dataset.sure = 1; b.textContent = 'Really let ' + r.name + ' go?'; } });
+  mn.querySelectorAll('[data-cslot]').forEach(b => b.onclick = () => {
+    const [c, k] = b.dataset.cslot.split('|'); const sigK = sigUnlocked(c).some(x => SIG[x].slot === k); if (!slotOpen(c, k) && !sigK) { toast('Opens at crew level ' + slotLv[k] + '.'); return; }
+    const r = crewRec(c), have = [...new Set(S.inv.map(i => i.id).filter(id => slotOpen(c, k) && gearOK(c, id, k)).concat(sigUnlocked(c).filter(id => SIG[id].slot === k && r.gear[k] !== id)))];
+    const opts = have.map(id => ({ label: ITEMS[id].name + (SIG[id] ? ' ★ signature' : ITEMS[id].tier ? ' (tier ' + ITEMS[id].tier + ')' : ITEMS[id].bonus ? ' (+' + ITEMS[id].bonus + ')' : ''), fn: () => { crewEquip(c, k, id); openMenu('crew'); } }));
+    if (r.gear[k]) opts.push({ label: 'Take off ' + ITEMS[r.gear[k]].name, fn: () => { crewEquip(c, k, null); openMenu('crew'); } });
+    opts.push({ label: 'Back', fn: () => openMenu('crew') }); closeMenu();
+    ask((k === 'tool' ? crewRole(c) + ' tools' : k === 'weapon' ? 'Weapons' : 'Outfits') + ' for ' + CREW[c].name + (have.length ? ':' : ': none in your bag. ' + (k === 'tool' ? 'Shops, treasure and hunting champions have them.' : k === 'outfit' ? 'Shops, treasure and bosses have them.' : 'Any weapon works.')), opts);
+  });
+  mn.querySelectorAll('[data-cfruit]').forEach(b => b.onclick = () => { const c = b.dataset.cfruit; if (CANON_FRUIT[c]) { toast(CREW[c].name + ' already has a fruit.'); return; } const bag = [...new Set(S.fruitBag || [])]; closeMenu();
+    if (!bag.length) { say(['Your satchel has no Devil Fruits. Take fruits you find (treasure, trees, wash-ups) to give them to your crew.']); return; }
+    ask('Which fruit should ' + CREW[c].name + ' eat? It can\'t be undone. Rarer fruits give a bigger boost; some fruits match certain jobs.', bag.map(f => { const t = lotteryTierOf(f), p = PAIRS.find(x => x[0] === f && x[1] === crewRole(c)); return { label: FRUITS[f].name + ' · ' + (t ? t.name : 'common') + ' +' + Math.round((FRUIT_RB[t ? t.k : 'common'] || .25) * 100) + '%' + (p ? ' ★ match' : ''), fn: () => { feedCrewFruit(c, f); } }; }).concat([{ label: 'Not now', fn: () => openMenu('crew') }])); });
+  mn.querySelectorAll('[data-cspec]').forEach(b => b.onclick = () => { const c = b.dataset.cspec, r = crewRec(c); closeMenu(); ask('Specialty for ' + CREW[c].name + ': a second, smaller bonus (40%) from another job.', Object.keys(RROLES).filter(ro => ro !== crewRole(c)).map(ro => ({ label: ro + ': ' + RROLES[ro].bonus, fn: () => { r.spec = ro; registerRecruits(); toast(CREW[c].name + ' specializes as a ' + ro + '.'); saveGame(); openMenu('crew'); } })).concat([{ label: 'Later', fn: () => openMenu('crew') }])); });
+  mn.querySelectorAll('[data-cpromo]').forEach(b => b.onclick = () => { if (promote(b.dataset.cpromo)) renderMenu(); });
+}
+
+// ===================== v0.31: Kilo Kilo weights, Cratered Ground, weapon Bond trees, living weapons, pet orders =====================
+
+// ---- keys: Shift+Q, P; Z no longer attacks (it collapses the fruit bar) ----
+var KEYSHIFT = false;
+try { addEventListener('keydown', e => { KEYSHIFT = !!e.shiftKey; if (e.code === 'KeyP' && !e.repeat && !(e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) && typeof mode !== 'undefined' && mode === 'play' && S) cyclePetStance(); }, true); } catch (e) {}
+try { delete KEYMAP.KeyZ; } catch (e) {}
+
+// ---- Kilo Kilo: five weights ----
+var KILO_ST = [
+  { n: '1 kilo', sp: 4.5, dmg: .6, col: '#a8d8ff' },
+  { n: 'Light', sp: 2.5, dmg: .8, col: '#c8e8ff' },
+  { n: 'Normal', sp: 1, dmg: 1, col: '#ffffff' },
+  { n: 'Heavy', sp: .8, dmg: 1.3, sh: .15, col: '#c8b090' },
+  { n: '10,000 kilos', sp: .45, dmg: 1.7, sh: .35, col: '#a08060' }
+];
+function kiloLv() { return !S ? 0 : S.fruit === 'kilo' ? L('mastery') : S.fruit2 === 'kilo' ? lvlOf(S.mastery.kilo || 0) : 0; }
+function kiloW() { return S && hasFruit('kilo') && P.kw != null ? P.kw : 2; }
+function kiloUnlocked(w) { return w >= 1 && w <= 3 ? true : kiloLv() >= 20; }
+function kiloSet(w, quiet) {
+  if (!hasFruit('kilo')) return; w = clamp(w, 0, 4);
+  if (!kiloUnlocked(w)) { toast((w === 0 ? '1 kilo' : '10,000 kilos') + ' unlocks at Kilo Kilo Fruit Mastery 20.'); w = w === 0 ? 1 : 3; }
+  if ((w === 0 || w === 4) && P.sta < 15) { toast('Not enough stamina for ' + KILO_ST[w].n + '.'); w = w === 0 ? 1 : 3; }
+  const prev = kiloW(); if (w === prev) return; P.kw = w; P.lastFruit = 'kilo';
+  const st = KILO_ST[w];
+  if (st.sh) { if ((P.kshT || 0) <= 0 || (P.kshield || 0) < maxHP() * st.sh * .5) { if ((P.kshT || 0) <= 0) { P.kshield = Math.round(maxHP() * st.sh); P.kshT = 15; } } else P.kshield = Math.max(P.kshield || 0, 0); }
+  else P.kshield = 0;
+  if (w > prev) { world.fx.push({ type: 'slam', x: P.x, y: P.y, t: 0, dur: .35 }); vfxEmit(VTH.sand, P.x, P.y - 2, 10 + w * 3, 50, { life: .5, size: 3 }); SHAKE = Math.max(SHAKE, w >= 4 ? .25 : .08); }
+  else vfxEmit(VTH.light || VTH.sand, P.x, P.y - 14, 12, 40, { life: .6, size: 2, up: 30 });
+  if (!quiet) splat(P.x, P.y - 40, st.n + '!', st.col);
+}
+function kiloShift(dir) { if (!hasFruit('kilo')) return; let w = kiloW() + dir; if ((w === 0 || w === 4) && !kiloUnlocked(w)) { toast((w === 0 ? '1 kilo' : '10,000 kilos') + ' unlocks at Kilo Kilo Fruit Mastery 20.'); return; } kiloSet(w); }
+function kiloFx(k) { const w = kiloW(); if (w === 2) return 1; const s = KILO_ST[w]; return k === 'speed' ? s.sp : k === 'dmg' ? s.dmg : 1; }
+function zoanFx(k) { return zoanFx0(k) * kiloFx(k); }
+function kiloUnmovable() { return kiloW() >= 3; }
+function kiloSlamR() { return [.8, .9, 1, 1.25, 1.6][kiloW()]; }
+function kiloThornMul() { return kiloW() >= 3 && hasFruit('kilo') ? 2 : 1; }
+function kiloAbsorb(d) { if (!(P.kshield > 0) || kiloW() < 3) return d; const a = Math.min(P.kshield, d); P.kshield -= a; if (a) splat(P.x + 10, P.y - 40, '-' + a + ' shield', '#d8c8a8'); return d - a; }
+function kiloLeapStart() { if (kiloW() !== 0) return; P.roll = .45; P.leap = .45; vfxEmit(VTH.light || VTH.sand, P.x, P.y, 8, 30, { life: .5, size: 2 }); }
+function kiloTick(dt) {
+  if (P.leap > 0) { P.leap -= dt; if (P.leap <= 0) { P.leap = 0; if (!pFree(P.x, P.y)) { const sp = nearestFree(P.x, P.y); if (sp) { P.x = sp[0]; P.y = sp[1]; } } } }
+  if (!S || !hasFruit('kilo')) { P.kw = 2; P.kshield = 0; return; }
+  if (P.kshT > 0) P.kshT -= dt;
+  const w = kiloW();
+  if (w === 0) P.walk = Math.max(P.walk || 0, .2); // light enough to walk on water
+  if (w === 0 || w === 4) { P.sta -= 26 * dt; if (P.sta <= 0) { P.sta = 0; kiloSet(w === 0 ? 1 : 3, true); toast('Out of stamina: you settle back to ' + KILO_ST[P.kw].n + '.'); } }
+  if (w === 4 && P.moving && Math.random() < dt * 3) { SHAKE = Math.max(SHAKE, .06); vfxEmit(VTH.sand, P.x, P.y, 3, 20, { life: .4, size: 2 }); }
+}
+function kiloBadge() { const w = kiloW(), s = KILO_ST[w]; return '<span style="color:' + (w > 2 ? '#7a5a30' : '#3a78b8') + '">⚖ ' + s.n.toUpperCase() + '</span> · ' + (s.dmg !== 1 ? (s.dmg > 1 ? '+' : '') + Math.round((s.dmg - 1) * 100) + '% dmg · ' : '') + s.sp + '× speed' + (P.kshield > 0 ? ' · shield ' + Math.round(P.kshield) : '') + (w === 0 ? ' · walk on water, big leaps' : w >= 3 ? ' · can\'t be knocked back' + (w === 4 ? ' or stunned' : '') : '') + ' · <b>Q</b> lighter · <b>Shift+Q</b> heavier'; }
+
+// ---- per-fruit names for shared tree stats and modifiers ----
+var FLAVOR = {
+  kilo: {
+    thorns: ['Dead Weight', 'Melee attackers feel like they punched a boulder: they take 6% of their damage back (doubled while Heavy or heavier)'],
+    linger: ['Cratered Ground', 'The impact leaves broken, shifting rubble for 2.5s: enemies in it stumble (slowed) and take damage as the ground gives way']
+  }
+};
+function flav(f, k, T) { const o = FLAVOR[f] && FLAVOR[f][k]; return o ? [o[0], o[1]].concat(T[k].slice(2)) : T[k]; }
+// broken-stone overlay for Cratered Ground
+function drawRubble(z, now) {
+  const a = Math.min(1, z.t * 1.5), r = z.r, rng = n => { const x = Math.sin(z.seed * 91 + n * 17.3) * 43758.5; return x - Math.floor(x); };
+  ctx.save(); ctx.globalAlpha = a;
+  E(ctx, z.x - r, z.y - r * .55, z.x + r, z.y + r * .55, 'rgba(70,56,44,.45)');
+  ctx.strokeStyle = 'rgba(40,30,22,.9)'; ctx.lineWidth = 1;
+  for (let i = 0; i < 7; i++) { const ang = i / 7 * Math.PI * 2 + rng(i), l = r * (.55 + rng(i + 9) * .4); ctx.beginPath(); ctx.moveTo(z.x, z.y); const mx = z.x + Math.cos(ang) * l * .5 + (rng(i + 3) - .5) * 4, my = z.y + Math.sin(ang) * l * .3; ctx.lineTo(mx, my); ctx.lineTo(z.x + Math.cos(ang) * l, z.y + Math.sin(ang) * l * .55); ctx.stroke(); }
+  for (let i = 0; i < 9; i++) { const ang = rng(i + 20) * Math.PI * 2, d = rng(i + 30) * r * .8, x = z.x + Math.cos(ang) * d, y = z.y + Math.sin(ang) * d * .55, s = 3 + rng(i + 40) * 4, bob = Math.max(0, Math.sin(now * 7 + i)) * 1.5;
+    const tilt = rng(i + 50) * 2 - 1; ctx.fillStyle = '#5a4a3c'; ctx.beginPath(); ctx.moveTo(x - s, y + 1 - bob); ctx.lineTo(x - s * .4, y - s * .7 - bob + tilt); ctx.lineTo(x + s * .7, y - s * .5 - bob); ctx.lineTo(x + s, y + 1 - bob); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#8a7660'; ctx.fillRect(Math.round(x - s * .4), Math.round(y - s * .6 - bob), Math.max(1, Math.round(s * .8)), 1); }
+  if (Math.random() < .25) vfxEmit(VTH.sand, z.x + (Math.random() - .5) * r, z.y + (Math.random() - .5) * r * .5, 1, 14, { life: .5, size: 2 });
+  ctx.restore();
+}
+
+// ---- weapon fruit Bond: levels 1-99 and a three-branch tree per weapon ----
+function wbond(w) { S.wbond = S.wbond || {}; return S.wbond[w] = S.wbond[w] || { xp: 0, a: {} }; }
+var bondTotal = L => Math.round(25 * L * L);
+function bondLv(w) { const b = wbond(w); let L = 1; while (L < 99 && b.xp >= bondTotal(L + 1) - bondTotal(2)) L++; return L; }
+function bondPoints(w) { return Math.floor((bondLv(w) + 1) / 2); }
+function bondSpent(w) { return Object.values(wbond(w).a).reduce((x, y) => x + y, 0); }
+function bondFree(w) { return bondPoints(w) - bondSpent(w); }
+var BOND_NODES = [
+  // [id, branch, max, needPtsInBranch, name, desc]
+  ['P1', 0, 5, 0, 'Power', '+6% damage per rank'], ['Q1', 0, 5, 0, 'Tempo', 'Cooldown 5% shorter per rank'], ['R1', 0, 3, 5, 'Reach', 'Range and area +8% per rank'], ['X1', 0, 1, 10, 'Echo', '25% chance to strike again for 60% damage'],
+  ['P2', 1, 5, 0, 'Power', '+6% damage per rank'], ['Q2', 1, 5, 0, 'Tempo', 'Cooldown 5% shorter per rank'], ['R2', 1, 3, 5, 'Reach', 'Range and area +8% per rank'], ['X2', 1, 1, 10, 'Echo', '25% chance to strike again for 60% damage'],
+  ['E', 2, 5, 0, 'Edge', '+4% damage on normal attacks with this weapon, per rank'], ['S', 2, 5, 0, 'Swift', '+5% attack speed with this weapon, per rank'], ['C', 2, 3, 5, 'Charge', 'Normal hits shave 0.15s off this weapon\'s fruit techniques, per rank'], ['CAP', 2, 1, 10, 'Awakened Weapon', 'Fruit techniques +20%. A Zoan weapon can become its animal and fight beside you (Living Weapon)']
+];
+function branchPts(w, br) { const a = wbond(w).a; return BOND_NODES.filter(n => n[1] === br).reduce((s, n) => s + (a[n[0]] || 0), 0); }
+function bondAdd(w, id) {
+  const n = BOND_NODES.find(x => x[0] === id); if (!n) return false; const a = wbond(w).a;
+  if ((a[id] || 0) >= n[2]) return false; if (bondFree(w) <= 0) { toast('No Bond points left. Keep fighting with the ' + ITEMS[w].name + '.'); return false; }
+  if (branchPts(w, n[1]) < n[3]) { toast('Needs ' + n[3] + ' points in this branch first.'); return false; }
+  if (n[1] === 1 && L(WF_SKILL[ITEMS[w].w] || 'sword') < 15) { toast('The second technique needs ' + SKN[WF_SKILL[ITEMS[w].w] || 'sword'] + ' 15.'); return false; }
+  a[id] = (a[id] || 0) + 1; registerWeaponFruits(); refreshUnlocks(true); saveGame(); return true;
+}
+function bondRank(w, id) { return (wbond(w).a[id] || 0); }
+function bondHit(skill, dmg, e) {
+  if (e && e.t && e.t.hostile && e.t.hostile()) P.lastFoe = e;
+  const w = S && S.equip; if (!w || !S.wfruit || !S.wfruit[w] || !dmg) return;
+  const it = ITEMS[w]; if ((WF_SKILL[it.w] || 'sword') !== skill) return;
+  const tech = performance.now() - (P.wfT || 0) < 1500, b = wbond(w), l0 = bondLv(w);
+  b.xp += dmg * (tech ? 3 : 1);
+  if (!tech && bondRank(w, 'C')) for (const n of [1, 2]) { const id = 'wf_' + w + '_' + n; if (P.cd[id] > 0) P.cd[id] = Math.max(0, P.cd[id] - .15 * bondRank(w, 'C')); }
+  const l1 = bondLv(w); if (l1 > l0) feed(it.name + ' Bond level ' + l1 + '!' + (l1 % 2 ? ' +1 Bond point (Fruit tree tab).' : ''), '#ffb0e0');
+}
+function bondDmgMul(skill) { const w = S && S.equip; if (!w || !S.wfruit || !S.wfruit[w] || (WF_SKILL[ITEMS[w].w] || 'sword') !== skill) return 1; return performance.now() - (P.wfT || 0) < 300 ? 1 : 1 + .04 * bondRank(w, 'E'); }
+function bondSpeedMul() { const w = S && S.equip; if (!w || !S.wfruit || !S.wfruit[w]) return 1; return 1 / (1 + .05 * bondRank(w, 'S')); }
+// techniques use the Bond tree
+function registerWeaponFruits() {
+  for (const id in ABIL) if (ABIL[id].wf) delete ABIL[id];
+  if (!S || !S.wfruit) return;
+  for (const w in S.wfruit) {
+    const f = S.wfruit[w], it = ITEMS[w], F = FRUITS[f]; if (!it || !F) continue;
+    [1, 2].forEach(n => {
+      const id = 'wf_' + w + '_' + n, t = FTECH[f][n - 1];
+      ABIL[id] = { name: t[0] + ' (' + it.name + ')', skill: WF_SKILL[it.w] || 'sword', req: n === 1 ? 1 : 15, cd: Math.max(2, t[2] * 1.2), col: rgb(F.hi), g: 'WF', desc: 'Your ' + it.name + ' ate the ' + F.name + '. ' + t[1] + ' Needs the ' + it.name + ' equipped; uses your ' + (SKN[WF_SKILL[it.w]] || 'weapon') + ' skill. Bond level ' + bondLv(w) + '.', wf: true, weapon: w, wfruit: f, wfx: wfFx(f, n) };
+      ICONS[id] = ICONS[f + n] || iconMotif(f + n);
+    });
+    if (bondRank(w, 'CAP') && isZoan(f)) { const id = 'wf_' + w + '_3'; ABIL[id] = { name: 'Living Weapon (' + it.name + ')', skill: WF_SKILL[it.w] || 'sword', req: 1, cd: 60, col: rgb(F.hi), g: 'WF', desc: 'Your ' + it.name + ' turns into its ' + (F.name.split('Model: ')[1] || 'animal') + ' form and fights beside you for 20 seconds. It follows your pet orders (P) and picks up loot it walks over.', wf: true, weapon: w, wfruit: f, wfx: { t: 'living' } }; ICONS[id] = ICONS[f + '1'] || iconMotif(f + '1'); }
+  }
+}
+function useWeaponFruit(id) {
+  const a = ABIL[id]; if (!a) return;
+  if (S.equip !== a.weapon) { toast('Equip your ' + ITEMS[a.weapon].name + ' to use that.'); return; }
+  if ((P.cd[id] || 0) > 0 || (P.gcd || 0) > 0) return;
+  if (L(a.skill) < a.req) { toast('Needs ' + SKN[a.skill] + ' ' + a.req + '.'); return; }
+  const w = a.weapon, n = +id.slice(-1);
+  if (a.wfx.t === 'living') { if (livingWeapon(w)) { P.cd[id] = a.cd; P.gcd = .3; } return; }
+  const fx = Object.assign({}, a.wfx), pw = 1 + .06 * bondRank(w, 'P' + n) + (bondRank(w, 'CAP') ? .2 : 0), sz = 1 + .08 * bondRank(w, 'R' + n);
+  if (fx.r) fx.r *= sz; if (fx.range) fx.range *= sz; if (fx.life) fx.life *= sz; if (fx.dist) fx.dist *= sz;
+  const base = Math.round(maxHit(a.skill) * (fx.mult || 1) * pw), sk = a.skill;
+  P.cd[id] = a.cd * (1 - .05 * bondRank(w, 'Q' + n)); P.gcd = .3; P.wfT = performance.now();
+  const cast = (dmg) => {
+    switch (fx.t) {
+      case 'proj': { const k = fx.count || 1; for (let i = 0; i < k; i++) { const ang = Math.atan2(aim.y, aim.x) + (k > 1 ? (i - (k - 1) / 2) * (fx.spread || .25) : 0); shoot0({ vx: Math.cos(ang) * (fx.sp || 260), vy: Math.sin(ang) * (fx.sp || 260), life: fx.life || .6, dmg, skill: sk, kind: fx.kind || 'bubble', pierce: fx.pierce, stun: fx.stun, big: fx.big }); } break; }
+      case 'dash': P.dash = { t: fx.dur || .3, vx: aim.x, vy: aim.y, sp: fx.sp || 320, hit: new Set(), dmg, skill: sk, inv: true }; break;
+      case 'melee': meleeArc0((fx.range || 28) + reachBonus(), fx.arc || 100, dmg, sk, fx.kb || 2, { stun: fx.stun }); world.fx.push({ type: 'spin', x: P.x + aim.x * 14, y: P.y - 10 + aim.y * 14, r: (fx.range || 28) * .7, t: 0, dur: .3 }); break;
+      case 'aoe': { const x = P.x + aim.x * (fx.dist || 0), y = P.y + aim.y * (fx.dist || 0); world.fx.push({ type: fx.fx || 'slam', x, y, t: 0, dur: .45 }); aoe0(x, y, fx.r || 44, dmg, sk, fx.kb || 1.5, { stun: fx.stun }); if (fx.heal) S.hp = Math.min(maxHP(), S.hp + Math.round(maxHP() * fx.heal * .5)); break; }
+      case 'buff': for (const k of ['guard', 'steel', 'inv', 'haste', 'stealth', 'infuse', 'counter']) if (fx[k]) P[k] = Math.max(P[k] || 0, fx[k] * .8); if (fx.heal) S.hp = Math.min(maxHP(), S.hp + Math.round(maxHP() * fx.heal * .5)); break;
+    }
+  };
+  cast(base); world.fx.push({ type: 'flash', x: P.x, y: P.y - 14, t: 0, dur: .15 });
+  if (bondRank(w, 'X' + n) && fx.t !== 'buff' && fx.t !== 'dash' && Math.random() < .25) setTimeout(() => { if (mode === 'play' && S.equip === w) { cast(Math.round(base * .6)); splat(P.x, P.y - 40, 'Echo!', '#ffb0e0'); } }, 250);
+}
+// ---- living weapons ----
+function livingWeapon(w) {
+  const f = S.wfruit[w]; if (!f || !isZoan(f)) return false;
+  if (world.enemies.some(e => e.lw)) { toast('Your weapon is already fighting.'); return false; }
+  const tid = 'lw_' + f, F = FRUITS[f], sk = WF_SKILL[ITEMS[w].w] || 'sword';
+  ETYPES[tid] = { name: 'Living ' + ITEMS[w].name, look: 'lw:' + f, hp: 999, atk: 1, def: 99, max: 1, speed: 62, range: 20, wind: .5, aggro: 0, scale: .8, hostile: () => false, immortal: true, beast: true };
+  const e = spawnEnemy({ type: tid, x: P.x + aim.x * 18, y: P.y + aim.y * 18 }, -1); e.tame = 1; e.petCd = 0; e.respawn = 0; e.lw = { t: 20, w, sk }; world.enemies.push(e);
+  vfxRing(VTH[FTH && FTH[f]] || VTH.beast, e.x, e.y - 10, 26, .4, 5); splat(e.x, e.y - 40, 'Living Weapon!', '#ffb0e0');
+  feed('Your ' + ITEMS[w].name + ' takes its ' + (F.name.split('Model: ')[1] || 'animal') + ' form!', '#ffb0e0'); return true;
+}
+function lwTick(dt) { if (!world) return; for (const e of world.enemies) if (e.lw) { e.lw.t -= dt; if (e.lw.t <= 0 || S.equip !== e.lw.w) { e.dead = 1; e.respawn = 0; e.lw = null; vfxEmit(VTH.light || VTH.sand, e.x, e.y - 10, 12, 40, { life: .5 }); feed('Your weapon returns to your hand.', '#ffb0e0'); } } world.enemies = world.enemies.filter(e => !(e.dead && e.t && String(e.type).startsWith('lw_'))); }
+function spr(k) { if (k && typeof k === 'string' && k.startsWith('lw:')) return zFullSprite(k.slice(3)); return spr0(k); }
+
+// ---- pet orders (P): Assist, Aggressive, Passive ----
+var STANCES = { assist: ['Assist', 'They fight what you fight, what attacks you, and anything that gets close, and stay near you'], aggressive: ['Aggressive', 'They go after any hostile in range'], passive: ['Passive', 'They just follow you and never fight'] };
+function petStance() { return (S && S.petStance) || 'assist'; }
+function setPetStance(k) { S.petStance = k; toast('Pets: ' + STANCES[k][0] + '. ' + STANCES[k][1] + '.'); }
+function cyclePetStance() { if (!world.enemies.some(e => e.tame && !e.dead)) { toast('You have no pets or living weapon out right now.'); return; } const ks = Object.keys(STANCES); setPetStance(ks[(ks.indexOf(petStance()) + 1) % ks.length]); }
+function petFoe(e) {
+  const st = petStance(); if (st === 'passive') return null;
+  let best = null, bd = st === 'aggressive' ? 170 : 130;
+  for (const o of world.enemies) { if (o.dead || o.tame || !o.t.hostile()) continue; const d = Math.hypot(o.x - P.x, o.y - P.y); if (d >= bd) continue;
+    if (st === 'assist' && !(o === P.lastFoe || o.engaged || d < 60 || ['chase', 'windup', 'dashing', 'attack'].includes(o.state))) continue;
+    bd = d; best = o; }
+  return best;
+}
+function petUpdate(e, dt) {
+  const t = e.t, sp = (t.speed || 45) * 1.15 * (P.packT > 0 ? 1.5 : 1); let tx, ty; const foe = petFoe(e);
+  e.petCd -= dt;
+  if (P.packAt && P.packT > 0 && petStance() !== 'passive') { tx = P.packAt.x; ty = P.packAt.y; }
+  if (foe) { tx = foe.x; ty = foe.y; }
+  else if (!tx) { const i = world.enemies.filter(x => x.tame).indexOf(e); tx = P.x - 16 + i * 12; ty = P.y + 12; }
+  // grab nearby loot on the way when nothing to fight
+  if (!foe && petStance() !== 'passive') { const p = world.pickups.find(p => Math.hypot(p.x - e.x, p.y - e.y) < 60 && Math.hypot(p.x - P.x, p.y - P.y) < 150); if (p) { tx = p.x; ty = p.y; } }
+  const dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy), stop = foe ? 14 : 6;
+  if (d > stop) { const k = Math.min(1, d / 40); moveEnt(e, dx / d * sp * k * dt, dy / d * sp * k * dt); e.moving = true; e.anim = (e.anim || 0) + dt * 8; e.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); } else e.moving = false;
+  if (Math.hypot(e.x - P.x, e.y - P.y) > 360) { e.x = P.x - 10; e.y = P.y + 10; }
+  if (foe && d < 20 && e.petCd <= 0) {
+    e.petCd = e.lw ? .9 : 1.1;
+    const dmg = e.lw ? Math.round(maxHit(e.lw.sk) * (.8 + .04 * bondRank(e.lw.w, 'E'))) : Math.round((4 + L('mastery') * .9 + t.max * .3) * (P.packT > 0 ? 1.5 : 1));
+    damageEnemy(foe, dmg, e.lw ? e.lw.sk : 'mastery', 1, { petOK: true }); vfxEmit(VTH.beast, foe.x, foe.y - 12, 4, 40, { life: .3 });
+  }
+  e.hx = e.x; e.hy = e.y;
+}
+function petGrab(p) { if (!world) return false; for (const e of world.enemies) if (e.tame && !e.dead && Math.hypot(p.x - e.x, p.y - e.y) < 12) return true; return false; }
+function petsEnter() {
+  if (!S || !S.pets || !S.pets.length || !world) return;
+  if (!hasFruit('kibi')) { S.pets = []; return; }
+  world.enemies = world.enemies.filter(e => !e.tame);
+  S.pets.forEach((type, i) => spawnPet(type, P.x - 14 + i * 10, P.y + 10));
+}
+
+// ---- Fruit tree tab: weapon Bond trees beside your fruit's trees ----
+function weaponTabs() {
+  const ws = Object.keys((S && S.wfruit) || {}).filter(w => ITEMS[w]); if (!ws.length) return '';
+  const cur = S.wview && S.wfruit[S.wview] ? S.wview : null;
+  const b = (k, label, on) => '<button class="btn mini" data-wview="' + k + '" style="' + (on ? 'background:#f8d030;color:#402800' : '') + '">' + esc(label) + '</button>';
+  return '<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap"><b style="font-size:13px">Trees:</b>' + b('', S.fruit ? 'My fruit' : 'My fruit (none)', !cur) + ws.map(w => b(w, ITEMS[w].name + ' · Bond ' + bondLv(w), cur === w)).join('') + '</div>';
+}
+function bondPane(w) {
+  const it = ITEMS[w], f = S.wfruit[w], F = FRUITS[f], b = wbond(w), lv = bondLv(w), nx = lv < 99 ? bondTotal(lv + 1) - bondTotal(2) : 0, prev = bondTotal(lv) - bondTotal(2);
+  const names = [FTECH[f][0][0], FTECH[f][1][0], 'Bond'], cols = ['#fbe4e4', '#e0e8fa', '#e4f4e0'], brd = ['#c84848', '#3060c0', '#38a048'];
+  let h = '<div style="display:flex;gap:12px;align-items:center;margin-bottom:6px"><b>' + esc(it.name) + '</b><span>ate the ' + esc(F.name) + '</span><span>Bond Lv ' + lv + '</span><span class="btn mini" style="cursor:default;background:#f8d030">' + bondFree(w) + ' points to spend</span>' + (lv < 99 ? '<span style="font-size:12px;color:#707080">next level ' + Math.floor(b.xp - prev) + '/' + (nx - prev) + ' XP (normal hits; fruit techniques give 3×)</span>' : '') + '<button class="btn mini" data-brespec="' + w + '">Free respec</button></div>';
+  h += '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">';
+  for (let br = 0; br < 3; br++) {
+    h += '<div style="background:' + cols[br] + ';border:3px solid ' + brd[br] + ';border-radius:8px;padding:6px"><div style="font-weight:700;color:' + brd[br] + ';display:flex;justify-content:space-between"><span>' + esc(names[br]) + '</span><span>' + branchPts(w, br) + ' pts</span></div>';
+    for (const n of BOND_NODES.filter(x => x[1] === br)) { const r = bondRank(w, n[0]), locked = branchPts(w, br) < n[3];
+      h += '<button class="btn mini" data-bnode="' + w + '|' + n[0] + '" style="display:block;width:100%;text-align:left;margin-top:5px;' + (locked ? 'opacity:.5' : r ? 'background:#fff8d8' : '') + '" title="' + esc(n[5]) + '"><b>' + esc(n[4]) + '</b> ' + r + '/' + n[2] + (n[3] ? ' <span style="font-size:11px;color:#806040">(' + n[3] + ' pts)</span>' : '') + '<br><span style="font-size:11px;color:#606078">' + esc(n[5]) + '</span></button>'; }
+    h += '</div>';
+  }
+  return h + '</div>' + (isZoan(f) ? '<p style="font-size:12px;margin:6px 0 0">This is a Zoan weapon: <b>Awakened Weapon</b> lets it become its animal and fight beside you.</p>' : '');
+}
+function fruitTreePane2() { const tabs = weaponTabs(); if (tabs && S.wview && S.wfruit && S.wfruit[S.wview]) return tabs + bondPane(S.wview); return tabs + fruitTreePane2a(); }
+function bindFruitTree(mn) {
+  mn.querySelectorAll('[data-wview]').forEach(b => b.onclick = () => { S.wview = b.dataset.wview || null; renderMenu(); });
+  if (S.wview && S.wfruit && S.wfruit[S.wview]) {
+    mn.querySelectorAll('[data-bnode]').forEach(b => b.onclick = () => { const [w, id] = b.dataset.bnode.split('|'); if (bondAdd(w, id)) renderMenu(); });
+    mn.querySelectorAll('[data-brespec]').forEach(b => b.onclick = () => { wbond(b.dataset.brespec).a = {}; registerWeaponFruits(); refreshUnlocks(true); saveGame(); renderMenu(); });
+    return;
+  }
+  if (S.fruit) bindFruitTree1(mn);
+}
+
+Object.assign(window.__fl, { brewAll, BOOK, CREW, FRUITS, SEAS, BREW, forgeMenu, smeltAll, forge, RECIPES, excavate, readPG, openBox, steal, knockUp, cloudFall, SPOTS, hurtPlayer, buyPart, J_PRESETS, SHIPPARTS, drawJolly, drawShipCustom, refreshPlayerSprite, defaultLook, customLook, shipCanvas, atYard, setStyleSub: v => { styleSub = v; }, commission, launchShip, setSpec: v => { buildSpec = v; }, getSpec: () => buildSpec, shipMax, shipSpeed, crewCap, shipName, seaHostile, SIZES, WOODS, specMax, specSpeed, dayNow, battleOpts, turn, startBattle, FOES, rollRare, foundRare, offerRare, rareDay, pickRare, RARE, RARE_CH, useTechFx, takeFruit, treeInspect, fruitBagSection, fruitDetail, placeFruit, setFruitSel: v => { fruitSel = v; }, bagEat, bagStore, bagSell, plotMenu, searchChest: () => searchChest(), startFly, stopFly, flyInfo, canFly, pSolidAt, makeIcon, iconMotif, techTile, techPane, lockReason, renderHotbar, ICONS, setTechTab: v => { techTab = v; }, buildProps, spawnTownsfolk, TOWNS, skyWalkSecs, boardPane, waterFx, free, boardShip, leaveShip, galleyMenu, cookMeal, eatMeal, MEALS, assignJob, finishJobs, jobTick, gymMenu, gymBank, offlineGym, ORDERS, currentGoal, logPane, instructorTalk, makeShipMap, buffMul, GL_ORDER, maxHP, reverseMountain, enterSea, fm, fmBuy, fmFree, fmPointsTotal, fmSpent, buildTC, syncFruitBar, useFSlot, sigEditor, sigSave, setSigDraft: v => { sigDraft = v; }, getSigDraft: () => sigDraft, registerSigs, natureFx, fmRespec, VARIANTS, MODS, shapeOf, fruitTreePane2, genJobs, acceptJob, activeJobs, jobReward, turnInHere, jobsPaneHTML, abandonJob, boardIslands, turnInJob, groundsEnsure, GCFG, HFAM, BEAST, sellTrophies, trophyValue, hunterLogHTML, slayerMul, cbLv, makeBeast, killEnemy, txtBegin, hudPeek, toggleHelp, TXT, lotteryRoll, applyLottery, LTIER, NEWF, lotteryScreen, setLOT, fruitElsewhere, refreshUnlocks, fmTrees, fsAdd, fsRemove, fmA, fsTotalCost, fmDerive, fmFree, fmPointsTotal, FSPEC, fmHitMul, fmTick, fmSecondWind, fmReach, fmAggroMul, fmSailMul, fmGatherMul, natureFx, fmHpMul, sigSlots, buildTC, fsAll, fsCanAdd, fsLoc, feedWeapon, registerWeaponFruits, useWeaponFruit, readSlot, slotKey, showSlots, setSlot: i => { SLOT = i; }, getSlot: () => SLOT, barsTick, techReady, saveGame, say, showTitle, ALLF, trueRand, ZFORM, zFullSprite, zHybridSprite, cycleForm, zForm, zoanFx, isZoan, PLAN, themeOf, VFX, VRING, VSLASH, vfxTick, drawVFX, shapeOf, kibiTame, tameable, petsEnter, barMove, barDropTech, syncFruitBar, useSlot, useFSlot, aoe0, markHopefuls, hire, recruits, registerRecruits, recFx, recXP, crewCard, crewCap, talk7, CREW, fmSailMul, hydraSprite, drawHydras, POOLS, BODYF, bodySprite, startBody, fruitDefense, hasHaki, isSharp, isLogiaUser, hurtPlayer, shoot0, speed, NATURE, fmTrees, addPZone, spawnPet, kiloThornMul, kiloLeapStart, feedWeapon, zoanFx, natureFx, kiloW, kiloSet, kiloShift, kiloFx, kiloAbsorb, bondLv, bondHit, bondAdd, bondPoints, livingWeapon, petStance, setPetStance, petGrab, flav, KEYMAP, SHOPS, recFx, crewJobOptions, crewHasFruit, fruitElsewhere, leaveToSea, registerRecruits, crewRec, crewXP, crewPower, crewEquip, feedCrewFruit, promote, promoCost, canPromote, crewReady, crewDies, crewShipwreck, crewJobRisk, crewJobMul, jobHrs, repInfo, repVal, memorialMenu, poseTarget, giveEternal, drawLogPose, crewGearDrop, crewFrame, sigUnlocked, CGEAR, SIG, PAIRS, crewPair, fruitB, crewCard, deathChance, tagY, uiScale, applyUiScale, setFbarCollapsed, fbarCollapsed, bodySprite, pFree, canEat, eatAny, eatSecond, withFruit, toggleBurrow, surfaceUp, earthRoad, zStats, zFruit, wildPick, wildChance, rollRare, oshiCast, wallAt, techReady, fruitTechIds, fm, LTIER });
 }
 
 </script>
