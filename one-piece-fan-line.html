@@ -114,7 +114,7 @@ textarea{width:100%;height:90px;font-family:monospace;font-size:12px;border:2px 
   <div id="hotbar" class="box"></div>
   <div id="feed"></div>
   <div id="boss" class="box hide"><span id="bossN"></span><div class="bar"><i id="bossHp" style="background:#e04848;width:100%"></i></div></div>
-  <div id="help" data-v="2"><b>WASD</b> move · <b>Click</b> attack · <b>Right click</b>/<b>Space</b> dodge · <b>1–0</b> hotbar · <b>Shift+1–6</b>/<b>R F C</b> fruit bar · <b>E</b> interact · <b>Tab</b> skills · <b>K</b> techniques<br><b>I</b> bag · <b>B</b> fruit book · <b>N</b> fruit tree · <b>H</b> Armament · <b>T</b> territory · <b>G</b> pickpocket · <b>Y</b> style · <b>V</b> fly · <b>M</b> map · <b>L</b> log · <b>Q</b> Zoan form · Oshi burrow · Kilo lighter (Shift+Q heavier) · <b>P</b> pet orders · <b>?</b> hide</div>
+  <div id="help" data-v="2"><b>WASD</b> move · <b>Click</b> attack · <b>Right click</b>/<b>Space</b> dodge · <b>1–0</b> hotbar · <b>Shift+1–6</b>/<b>R F C</b> fruit bar · <b>E</b> interact · <b>Tab</b> skills · <b>K</b> techniques<br><b>I</b> bag · <b>B</b> fruit book · <b>N</b> fruit tree · <b>H</b> Armament · <b>T</b> territory · <b>G</b> pickpocket · <b>Y</b> style · <b>V</b> fly · <b>M</b> map · <b>L</b> log · <b>Q</b>/<b>Shift+Q</b> fruit form (beast, burrow, weight, roots, shadows) · <b>P</b> pet orders · <b>?</b> hide</div>
 </div>
 <div id="toast" class="box hide"></div>
 <div id="dialog" class="box hide"><span id="dText"></span> <span class="more" id="dMore">▼</span><div id="choices"></div></div>
@@ -123,7 +123,7 @@ textarea{width:100%;height:90px;font-family:monospace;font-size:12px;border:2px 
   <h1>One Piece<small>The Fan Line</small></h1>
   <div class="menu" id="tMenu"></div>
   <div class="box legends hide" id="tLegends"></div>
-  <p style="margin:0;font-size:13px;color:#303040">A free, non-commercial fan game · v0.31 · mouse and keyboard</p>
+  <p style="margin:0;font-size:13px;color:#303040">A free, non-commercial fan game · v0.36 · mouse and keyboard</p>
 </div>
 <div id="create" class="screen hide"></div>
 <div id="fade"></div>
@@ -1843,7 +1843,7 @@ function render() {
     else if (it.e) {
       const e = it.e, t = e.t, sc = t.scale || 1;
       if (t.logia && (!e.fruitless || t.immortal)) for (let i = 0; i < 3; i++) E(ctx, e.x - 8 + Math.sin(now * 3 + i * 2) * 6, e.y - 30 + i * 8 + Math.cos(now * 2 + i) * 3, e.x + 8 + Math.sin(now * 3 + i * 2) * 6, e.y - 22 + i * 8, 'rgba(230,230,240,.35)');
-      drawEntity(spr(t.look), e.x, e.y, e.dir, ['chase', 'wander', 'dashing'].includes(e.state), e.anim, sc, e.hurt > 0);
+      drawEntity(e.wither > 0 ? witherSprites(spr(t.look)) : spr(t.look), e.x, e.y, e.dir, ['chase', 'wander', 'dashing'].includes(e.state), e.anim, e.wither > 0 ? sc * .88 : sc, e.hurt > 0);
       if (t.axe) { const ax = e.x + (e.dir === 'left' ? -14 : 12) * sc, ay = e.y - 18 * sc; BX(ctx, ax - 2, ay - 6, 5, 16, '#82563a'); BX(ctx, ax - 6, ay - 10, 13, 8, '#c8ccd8'); }
       if (e.stun > 0) txt('*', e.x, e.y - 34 * sc - 2, '#f8d030', 10);
       if (e.state === 'wind' || e.state === 'charge') txt(e.state === 'charge' ? '!!' : '!', e.x, e.y - 34 * sc - 4, '#ff4040', 12);
@@ -2033,7 +2033,7 @@ function renderMenu() {
     const holder = owned ? 'You' : treeAt === 'your satchel' ? 'You (in your satchel)' : treeAt ? 'None (in a fruit tree)' : (st >= 3 ? b.holder : (st >= 1 && b.place ? 'Unknown · last heard of in ' + b.place : (b.id === 'secret' ? b.holder : 'Unknown')));
     pane = '<div class="book"><div class="list">' + entries.map((e, i) => { const s2 = S.book[e.id] || 0; return '<button class="entry' + (e.id === bookSel ? ' sel' : '') + '" data-id="' + e.id + '"><span style="color:#707080;width:30px">' + String(i + 1).padStart(3, '0') + '</span><canvas data-ic="' + e.id + '" width="11" height="10"></canvas><span>' + esc(s2 >= 1 || e.id === 'secret' ? e.name : '???') + '</span><span class="chip" style="background:' + STCOL[s2] + '">' + STAGES[s2] + '</span></button>'; }).join('') +
       '</div><div class="detail"><div style="display:flex;gap:14px;align-items:center"><canvas data-big="1" width="11" height="10" style="width:110px;height:100px;image-rendering:pixelated;background:#e0e8f0;border:3px solid #303040;border-radius:10px;padding:6px"></canvas><div><div style="font-size:13px;color:#707080">East Blue: ' + seen + ' / ' + entries.length + ' seen · World: ' + Object.values(S.book).filter(v => v >= 3).length + ' / 150</div><h2 style="margin:4px 0;font-size:26px">' + esc(name) + '</h2><div style="font-weight:600;color:#505068">' + esc(st >= 1 ? b.type : b.type.split(' ')[0]) + '</div><div style="display:flex;gap:4px;margin-top:6px;flex-wrap:wrap">' + STAGES.map((n, i) => '<span class="chip" style="margin:0;background:' + (i <= st ? STCOL[i] : '#c8c8d0') + '">' + n + '</span>').join('') + '</div></div></div>' +
-      '<div><b>Holder</b> &nbsp;' + esc(holder) + '</div><div class="hint">' + esc(hint) + '</div></div></div>';
+      '<div><b>Holder</b> &nbsp;' + esc(holder) + '</div>' + (b.fruit && st >= 2 ? '<div style="margin-top:4px"><b>Weakness</b> &nbsp;' + esc(weakText(b.fruit)) + '</div>' : '') + '<div class="hint">' + esc(hint) + '</div></div></div>';
   } else if (menuTab === 'crew') {
     const rivals = Object.keys(CREW).filter(k => S.flags[k + 'Rival']);
     pane = '<p style="margin:0 0 8px"><b>Ship:</b> ' + esc(shipName()) + ' · Crew ' + S.crew.length + ' / ' + crewCap() + '</p>' + crewHeader() + (S.crew.length ? S.crew.map(crewCard).join('') : '<p>No crew yet. Some people you meet may join you, depending on how the world sees you. Look for townsfolk with a yellow ! above their heads: they want to join.</p>') + (rivals.length ? '<p><b>Rivals:</b> ' + rivals.map(r => CREW[r].name).join(', ') + '. They refused to sail with a Marine.</p>' : '');
@@ -2800,7 +2800,7 @@ function extraTick(dt) {
   if (pressed.steal) steal();
   livingTick(dt); newTick(dt); pzoneTick(dt); fbarCooldowns(); fmTick(dt);
   flyTick(dt);
-  const wet = !P.fly && onWaterTile(P.x, P.y - 2);
+  const wet = !P.fly && !zAirborne() && onWaterTile(P.x, P.y - 2);
   if (wet) {
     if (!S.fruit) { if (!P.swim) toast('You\'re swimming! (Fruit users can\'t do this.)'); P.swim = true; if (P.moving) { swimDist += speed() * dt; while (swimDist > 40) { swimDist -= 40; gainXP('swimming', 3); } } }
     else if (P.walk <= 0 && !P.dash) {
@@ -6054,7 +6054,7 @@ function fmRespec() {
   ask((free ? 'Your tree was rebuilt in v0.20, so this one is free. ' : '') + 'Reset your ' + FRUITS[S.fruit].name + ' trees and get every point back?' + (cost ? ' Costs ฿' + cost.toLocaleString('en-US') + '.' : '') + ' Signature techniques are kept.', [{ label: 'Respec', fn: () => { if (S.berries < cost) { toast('Not enough berries.'); return; } S.berries -= cost; s.freeRespec = 0; s.a = {}; fmDerive(S.fruit); refreshUnlocks(); syncFruitBar(); toast('All points refunded.'); saveGame(); openMenu('fruit'); } }, { label: 'Cancel', fn: () => openMenu('fruit') }]);
 }
 // ---- effects ----
-const fmS = () => (S && S.fruit && fm()) || null;
+const fmS = () => (S && (S.fruit || wfEq()) && fm()) || null;
 const fmK = k => { const s = fmS(); return (s && s.k && s.k[k]) || 0; };
 const fmC = k => { const s = fmS(); return !!(s && s.cap && s.cap[k]); };
 const fmE = k => { const s = fmS(); return (s && s.env && s.env[k]) || 0; };
@@ -6936,7 +6936,7 @@ function bindCrew(mn) {
   mn.querySelectorAll('[data-rrole]').forEach(b => b.onclick = () => { const r = recFind(b.dataset.rrole); closeMenu(); ask('New job for ' + r.name + '?', Object.keys(RROLES).map(ro => ({ label: ro + ': ' + RROLES[ro].bonus, fn: () => { r.role = ro; registerRecruits(); toast(r.name + ' is now your ' + ro + '.'); saveGame(); } })).concat([{ label: 'Cancel', fn: null }])); });
   mn.querySelectorAll('[data-rdrop]').forEach(b => b.onclick = () => { const id = b.dataset.rdrop, r = recFind(id); if (b.dataset.sure) { S.crew = S.crew.filter(x => x !== id); S.recruits = recruits().filter(x => x.id !== id); delete S.jobs[id]; feed(r.name + ' left the crew.', '#a0a0b0'); saveGame(); renderMenu(); } else { b.dataset.sure = 1; b.textContent = 'Really let ' + r.name + ' go?'; } });
 }
-function talk7(n) {
+function talk7a(n) {
   if (n.hopeful) { hopefulTalk(n); return; }
   if (!n.tf) return; const T = TOWNS[n.tf];
   const pool = T.boss && S.defeated[T.boss] ? T.after.concat(T.lines.slice(0, 1)) : T.lines;
@@ -7139,8 +7139,11 @@ function syncFruitBar() {
   S.fbars[key] = bar; S.fbar = bar; renderFruitBar();
 }
 function useTech(id) {
-  const a = ABIL[id]; if (P.burrow && !(a && a.fruit === 'oshi')) surfaceUp();
+  if (id === 'saltThrow') return saltThrow(); if (id === 'nightmare') return nightmare();
+  const a = ABIL[id];
+  if (id === 'kage3' && a && hasFruit('kage') && !(P.cd.kage3 > 0) && !(P.gcd > 0) && withFruit('kage', () => techReady0('kage3')) && kageSteal()) { P.cd.kage3 = a.cd; P.gcd = .3; P.lastFruit = 'kage'; return; } if (P.burrow && !(a && a.fruit === 'oshi')) surfaceUp();
   if (a && a.fruit === 'oshi' && OSHI_PREP) return oshiCast(id);
+  if (a && a.fruit === 'mori' && /^mori[123]$/.test(id)) return moriCast(id);
   if (a && a.fruit && S.fruit2 && a.fruit === S.fruit2) { P.lastFruit = S.fruit2; return withFruit(S.fruit2, () => useTechX(id)); }
   if (a && a.fruit) P.lastFruit = a.fruit;
   return useTechX(id);
@@ -7171,7 +7174,7 @@ function zFruit() { if (!S) return null; if (isZoan(S.fruit)) return S.fruit; if
 function zForm() { return zFruit() ? (P.zform || 0) : 0; }
 function zHybridOK() { const f = zFruit(); if (!f) return false; return lvlOf(f === S.fruit ? S.xp.mastery : (S.mastery[f] || 0)) >= 10; }
 function zFullOK() { return true; }
-function zStats(z, f) {
+function zStats0(z, f) {
   f = f || zFruit(); if (!f || !z) return [1, 1, 1, 1];
   const b = ZSTAT_FRUIT[f] || ZSTAT_PLAN[zSpec(f).plan] || ZSTAT_PLAN.quad, aw = S.flags['awake_' + f] ? 1.1 : 1;
   if (z === 2) return [b[0] * aw, b[1] / aw, b[2], b[3] * aw];
@@ -7182,6 +7185,8 @@ function zoanDmgMul() { return zoanFx('dmg'); }
 function cycleForm() {
   if (mode !== 'play' || !S) return;
   if (hasFruit('oshi') && !zFruit()) { toggleBurrow(); return; }
+  if (hasFruit('mori') && !zFruit()) { moriQ(KEYSHIFT); return; }
+  if (hasFruit('kage') && !zFruit()) { kageQ(KEYSHIFT); return; }
   if (hasFruit('kilo') && !zFruit()) { kiloShift(KEYSHIFT ? 1 : -1); return; }
   const f = zFruit(); if (!f) { toast('Only Zoan users can transform.'); return; }
   // Human -> Full Beast -> Hybrid (Fruit Mastery 10) -> Human
@@ -7198,11 +7203,11 @@ function zTick(dt) {
   if (!zFruit()) P.zform = 0;
   else if (zForm() === 2) { P.sta -= 25 * dt; // offsets normal regen (22/s): about 30s of Full Beast from full stamina
     if (P.sta <= 0) { P.sta = 0; const hp0 = maxHP(); P.zform = zHybridOK() ? 1 : 0; S.hp = Math.max(1, Math.round(S.hp * maxHP() / hp0)); toast('Out of stamina: back to ' + (P.zform ? 'Hybrid' : 'Human') + ' form.'); } }
-  _wallTick(dt); burrowTick(dt); kiloTick(dt); lwTick(dt); badgeTick(); fbcTick(); crewFrame();
+  _wallTick(dt); burrowTick(dt); kiloTick(dt); lwTick(dt); thrillerTick(dt); wingTick(); moriTick(dt); moriBadge(); weakTick(dt); badgeTick(); fbcTick(); crewFrame();
 }
 function zDrawSprite() { const z = zForm(), f = zFruit(); if (!z) return null; return z === 1 ? zHybridSprite(f) : zFullSprite(f); }
 function zScale() { const z = zForm(), f = zFruit(); if (z === 2) return zSpec(f).s || 1.2; if (z === 1) return ['mammoth', 'brachio', 'daibutsu', 'bison', 'orochi'].includes(f) ? 1.15 : 1; return 1; }
-function zAura(now) { const f = zFruit(); if (zForm() !== 2) return; const aw = S.flags['awake_' + f]; if (!aw && ZFORM[f] && !['makami', 'kyubi', 'phoenix', 'daibutsu', 'seiryu', 'orochi'].includes(f)) return; ctx.strokeStyle = aw ? 'rgba(248,208,48,' + (.5 + Math.sin(now * 8) * .3) + ')' : 'rgba(160,230,255,.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(P.x, P.y - 10, 22, 8, 0, 0, Math.PI * 2); ctx.stroke(); }
+function zAura0(now) { const f = zFruit(); if (zForm() !== 2) return; const aw = S.flags['awake_' + f]; if (!aw && ZFORM[f] && !['makami', 'kyubi', 'phoenix', 'daibutsu', 'seiryu', 'orochi'].includes(f)) return; ctx.strokeStyle = aw ? 'rgba(248,208,48,' + (.5 + Math.sin(now * 8) * .3) + ')' : 'rgba(160,230,255,.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(P.x, P.y - 10, 22, 8, 0, 0, Math.PI * 2); ctx.stroke(); }
 const pct = v => (v >= 1 ? '+' : '') + Math.round((v - 1) * 100) + '%';
 function zBadgeText(z, f) { const s = zStats(z, f); return pct(s[0]) + ' dmg · ' + Math.round((1 - s[1]) * 100) + '% less dmg taken · ' + pct(s[2]) + ' speed' + (s[3] > 1.001 ? ' · ' + pct(s[3]) + ' HP' : ''); }
 let badgeLast = '';
@@ -7259,8 +7264,10 @@ function oshiWall(cx, cy, ax, ay, k) {
 function wallAt(px, py) { const ws = world && world.walls; if (!ws || !ws.length) return false; for (const w of ws) if (w.t > 0) for (const [x, y] of w.segs) if (Math.abs(px - x) < 8 && py > y - 10 && py < y + 4) return true; return false; }
 function solidAt(px, py) { const m = world.m; const tx = Math.floor(px / TS), ty = Math.floor(py / TS); if (tx < 0 || ty < 0 || tx >= m.w || ty >= m.h) return true; if (bAt(px, py)) return true; if (wallAt(px, py)) return true; return m.solid[ty * m.w + tx] === 1; }
 function drawWalls() {
+  drawRootRing(performance.now() / 1000);
   const ws = world.walls; if (!ws) return;
   for (const w of ws) { if (w.t <= 0) continue; const rise = Math.min(1, (w.max - w.t) * 6), fall = Math.min(1, w.t * 2), h = 18 * rise * fall;
+    if (w.tree) { for (const [x, y] of w.segs) { const th = 26 * rise * fall; E(ctx, x - 11, y - 2, x + 11, y + 4, 'rgba(20,40,10,.3)'); R(ctx, x - 3, y - th * .55, 6, th * .55 + 2, '#6a4a2a'); E(ctx, x - 11, y - th - 4, x + 11, y - th * .45, '#3f8a32'); E(ctx, x - 8, y - th - 6, x + 6, y - th * .6, '#5aa848'); } continue; }
     for (const [x, y] of w.segs) { E(ctx, x - 10, y - 2, x + 10, y + 4, 'rgba(40,30,20,.3)'); R(ctx, x - 8, y - h, 16, h + 2, '#9a6a3c'); R(ctx, x - 8, y - h, 16, 3, '#c89a64'); R(ctx, x - 3, y - h + 6, 2, 2, '#7a4a24'); R(ctx, x + 3, y - h + 10, 2, 2, '#7a4a24'); } }
 }
 
@@ -7298,7 +7305,7 @@ function pSolidAt(px, py) {
   if (P.fly) return false;
   if (bAt(px, py)) return true;
   if (m.solid[ty * m.w + tx] !== 1) return false;
-  return !(m.water && m.water[ty * m.w + tx] && canCross());
+  return !(m.water && m.water[ty * m.w + tx] && (canCross() || zAirborne()));
 }
 function fmAggroMul(e) { if (P.burrow && !hasHaki(e)) return 0; return fmAggroMul0(e); }
 // ---- the Earth Road: tunnel under the sea to any island you've visited (Fruit Mastery 30, like Morley through the Red Line) ----
@@ -7990,7 +7997,702 @@ function bindFruitTree(mn) {
   if (S.fruit) bindFruitTree1(mn);
 }
 
-Object.assign(window.__fl, { brewAll, BOOK, CREW, FRUITS, SEAS, BREW, forgeMenu, smeltAll, forge, RECIPES, excavate, readPG, openBox, steal, knockUp, cloudFall, SPOTS, hurtPlayer, buyPart, J_PRESETS, SHIPPARTS, drawJolly, drawShipCustom, refreshPlayerSprite, defaultLook, customLook, shipCanvas, atYard, setStyleSub: v => { styleSub = v; }, commission, launchShip, setSpec: v => { buildSpec = v; }, getSpec: () => buildSpec, shipMax, shipSpeed, crewCap, shipName, seaHostile, SIZES, WOODS, specMax, specSpeed, dayNow, battleOpts, turn, startBattle, FOES, rollRare, foundRare, offerRare, rareDay, pickRare, RARE, RARE_CH, useTechFx, takeFruit, treeInspect, fruitBagSection, fruitDetail, placeFruit, setFruitSel: v => { fruitSel = v; }, bagEat, bagStore, bagSell, plotMenu, searchChest: () => searchChest(), startFly, stopFly, flyInfo, canFly, pSolidAt, makeIcon, iconMotif, techTile, techPane, lockReason, renderHotbar, ICONS, setTechTab: v => { techTab = v; }, buildProps, spawnTownsfolk, TOWNS, skyWalkSecs, boardPane, waterFx, free, boardShip, leaveShip, galleyMenu, cookMeal, eatMeal, MEALS, assignJob, finishJobs, jobTick, gymMenu, gymBank, offlineGym, ORDERS, currentGoal, logPane, instructorTalk, makeShipMap, buffMul, GL_ORDER, maxHP, reverseMountain, enterSea, fm, fmBuy, fmFree, fmPointsTotal, fmSpent, buildTC, syncFruitBar, useFSlot, sigEditor, sigSave, setSigDraft: v => { sigDraft = v; }, getSigDraft: () => sigDraft, registerSigs, natureFx, fmRespec, VARIANTS, MODS, shapeOf, fruitTreePane2, genJobs, acceptJob, activeJobs, jobReward, turnInHere, jobsPaneHTML, abandonJob, boardIslands, turnInJob, groundsEnsure, GCFG, HFAM, BEAST, sellTrophies, trophyValue, hunterLogHTML, slayerMul, cbLv, makeBeast, killEnemy, txtBegin, hudPeek, toggleHelp, TXT, lotteryRoll, applyLottery, LTIER, NEWF, lotteryScreen, setLOT, fruitElsewhere, refreshUnlocks, fmTrees, fsAdd, fsRemove, fmA, fsTotalCost, fmDerive, fmFree, fmPointsTotal, FSPEC, fmHitMul, fmTick, fmSecondWind, fmReach, fmAggroMul, fmSailMul, fmGatherMul, natureFx, fmHpMul, sigSlots, buildTC, fsAll, fsCanAdd, fsLoc, feedWeapon, registerWeaponFruits, useWeaponFruit, readSlot, slotKey, showSlots, setSlot: i => { SLOT = i; }, getSlot: () => SLOT, barsTick, techReady, saveGame, say, showTitle, ALLF, trueRand, ZFORM, zFullSprite, zHybridSprite, cycleForm, zForm, zoanFx, isZoan, PLAN, themeOf, VFX, VRING, VSLASH, vfxTick, drawVFX, shapeOf, kibiTame, tameable, petsEnter, barMove, barDropTech, syncFruitBar, useSlot, useFSlot, aoe0, markHopefuls, hire, recruits, registerRecruits, recFx, recXP, crewCard, crewCap, talk7, CREW, fmSailMul, hydraSprite, drawHydras, POOLS, BODYF, bodySprite, startBody, fruitDefense, hasHaki, isSharp, isLogiaUser, hurtPlayer, shoot0, speed, NATURE, fmTrees, addPZone, spawnPet, kiloThornMul, kiloLeapStart, feedWeapon, zoanFx, natureFx, kiloW, kiloSet, kiloShift, kiloFx, kiloAbsorb, bondLv, bondHit, bondAdd, bondPoints, livingWeapon, petStance, setPetStance, petGrab, flav, KEYMAP, SHOPS, recFx, crewJobOptions, crewHasFruit, fruitElsewhere, leaveToSea, registerRecruits, crewRec, crewXP, crewPower, crewEquip, feedCrewFruit, promote, promoCost, canPromote, crewReady, crewDies, crewShipwreck, crewJobRisk, crewJobMul, jobHrs, repInfo, repVal, memorialMenu, poseTarget, giveEternal, drawLogPose, crewGearDrop, crewFrame, sigUnlocked, CGEAR, SIG, PAIRS, crewPair, fruitB, crewCard, deathChance, tagY, uiScale, applyUiScale, setFbarCollapsed, fbarCollapsed, bodySprite, pFree, canEat, eatAny, eatSecond, withFruit, toggleBurrow, surfaceUp, earthRoad, zStats, zFruit, wildPick, wildChance, rollRare, oshiCast, wallAt, techReady, fruitTechIds, fm, LTIER });
+// ===================== v0.32: fruit-fed weapons get the fruit's full trees and all its techniques =====================
+// A weapon's fruit is unique (nobody else can hold it), so its tree lives in the normal per-fruit state (S.fm[f], S.mtree[f])
+// and its Bond level is that fruit's mastery (S.mastery[f]). withWeapon() makes the weapon's fruit "active" for a moment,
+// so trees, techniques and mastery XP all run through the same code as an eaten fruit.
+var WSW = 0;
+function wfEq() { return S && S.equip && S.wfruit && S.wfruit[S.equip] ? S.wfruit[S.equip] : null; }
+function withWeapon(f, fn) {
+  if (!f || (WSW && S.fruit === f)) return fn();
+  const p1 = S.fruit, p2 = S.fruit2, mx = S.xp.mastery; if (p1) S.mastery[p1] = mx;
+  S.fruit = f; S.fruit2 = null; S.xp.mastery = S.mastery[f] || 0; FMSW++; WSW++;
+  try { return fn(); } finally { S.mastery[f] = S.xp.mastery; S.fruit = p1; S.fruit2 = p2; S.xp.mastery = p1 ? (S.mastery[p1] || 0) : mx; FMSW--; WSW--; }
+}
+function bondLv(w) { const f = S.wfruit && S.wfruit[w]; return f ? lvlOf(S.mastery[f] || 0) : 1; }
+function wfInit(w) {
+  const f = S.wfruit[w]; if (!f || !FRUITS[f]) return;
+  S.mtree = S.mtree || {}; if (!S.mtree[f]) S.mtree[f] = ['o1'];
+  const old = S.wbond && S.wbond[w];
+  if (old && !old.mig) { let L = 1; while (L < 99 && old.xp >= Math.round(25 * (L + 1) * (L + 1)) - 100) L++; S.mastery[f] = Math.max(S.mastery[f] || 0, XPT[L] || 0); old.mig = 1; old.a = {}; }
+  withWeapon(f, () => { fm(f); fmA(f); fmDerive0(f); });
+}
+function registerWeaponFruits() {
+  for (const id in ABIL) if (ABIL[id].wf) delete ABIL[id];
+  if (!S || !S.wfruit) return;
+  for (const w in S.wfruit) {
+    const f = S.wfruit[w], it = ITEMS[w], F = FRUITS[f]; if (!it || !F) continue; wfInit(w);
+    const sk = WF_SKILL[it.w] || 'sword', techs = [f + '1', f + '2', f + '3'].concat(Object.keys(ABIL).filter(k => ABIL[k].sig && ABIL[k].fruit === f)).filter(t => ABIL[t]);
+    for (const t of techs) {
+      const id = 'wf_' + w + '_' + t, A = ABIL[t];
+      ABIL[id] = { name: A.name + ' (' + it.name + ')', skill: sk, req: 1, cd: A.cd, col: rgb(F.hi), g: 'WF', desc: 'Your ' + it.name + ' ate the ' + F.name + '. ' + (A.desc || '') + ' Needs the ' + it.name + ' equipped. Learn more of its techniques in its tree (Fruit tree tab).', wf: true, weapon: w, wfruit: f, wtech: t };
+      ICONS[id] = ICONS[t] || iconMotif(t);
+    }
+    if (isZoan(f)) {
+      const an = (F.name.split('Model: ')[1] || 'animal');
+      ABIL['wf_' + w + '_beast'] = { name: 'Beast form (' + it.name + ')', skill: sk, req: 1, cd: 60, col: rgb(F.hi), g: 'WF', desc: 'Your ' + it.name + ' becomes a ' + an + ' and fights beside you for 20 seconds. It follows your pet orders (P) and fetches loot.', wf: true, weapon: w, wfruit: f, wform: 'beast' };
+      ABIL['wf_' + w + '_hybrid'] = { name: 'Hybrid form (' + it.name + ')', skill: sk, req: 1, cd: 40, col: rgb(F.hi), g: 'WF', desc: 'Your ' + it.name + ' half-transforms for 15 seconds: normal attacks hit 30% harder and often unleash a ' + an + ' strike around your target. Unlocks at Bond 10.', wf: true, weapon: w, wfruit: f, wform: 'hybrid' };
+      ICONS['wf_' + w + '_beast'] = ICONS[f + '1'] || iconMotif(f + '1'); ICONS['wf_' + w + '_hybrid'] = ICONS[f + '2'] || iconMotif(f + '2');
+    }
+  }
+  const clean = id => (id && /^wf_/.test(id) && !ABIL[id]) ? '' : id;
+  S.hotbar = S.hotbar.map(clean); if (S.fbar) S.fbar = S.fbar.map(clean); for (const k in (S.fbars || {})) S.fbars[k] = S.fbars[k].map(clean);
+}
+function techReady(id) {
+  const a = ABIL[id]; if (!a) return false;
+  if (a.wf) { if (!(S.wfruit && S.wfruit[a.weapon] === a.wfruit)) return false; if (a.wtech) return !!withWeapon(a.wfruit, () => techReady0(a.wtech)); if (a.wform === 'hybrid') return bondLv(a.weapon) >= 10; return true; }
+  if (a.fruit && S.fruit2 && a.fruit === S.fruit2 && !WSW) return withFruit(S.fruit2, () => techReady0(id));
+  return techReady0(id);
+}
+function useWeaponFruit(id) {
+  const a = ABIL[id]; if (!a) return;
+  if (S.equip !== a.weapon) { toast('Equip your ' + ITEMS[a.weapon].name + ' to use that.'); return; }
+  if ((P.cd[id] || 0) > 0 || (P.gcd || 0) > 0) return;
+  if (!techReady(id)) { toast(a.wform === 'hybrid' ? 'Hybrid form unlocks at Bond 10.' : 'Learn it in the ' + ITEMS[a.weapon].name + '\'s tree first.'); return; }
+  if (a.wform === 'beast') { if (livingWeapon(a.weapon)) { P.cd[id] = a.cd; P.gcd = .3; } return; }
+  if (a.wform === 'hybrid') { P.whyb = 15; P.whybW = a.weapon; P.cd[id] = a.cd; P.gcd = .3; vfxRing(VTH[FTH && FTH[a.wfruit]] || VTH.beast, P.x, P.y - 12, 22, .35, 4); splat(P.x, P.y - 40, 'Hybrid weapon!', '#ffb0e0'); return; }
+  const f = a.wfruit, t = a.wtech; P.cd[t] = P.cd[id] || 0; P.wfT = performance.now(); P.lastFruit = f;
+  withWeapon(f, () => useTechX(t));
+  if ((P.cd[t] || 0) > 0) P.cd[id] = P.cd[t];
+}
+// mastery XP: the weapon's own hits feed its Bond
+function masteryXP(x) {
+  const wf = wfEq();
+  if (WSW) { gainXP('mastery', x); if (S.equip) gainXP(WF_SKILL[ITEMS[S.equip].w] || 'sword', x * .5); return; }
+  if (wf && P.lastFruit === wf && wf !== S.fruit && wf !== S.fruit2) { const l0 = bondLv(S.equip); withWeapon(wf, () => gainXP('mastery', x)); gainXP(WF_SKILL[ITEMS[S.equip].w] || 'sword', x * .5); bondNote(l0); return; }
+  if (S.fruit2 && P.lastFruit === S.fruit2 && !FMSW) withFruit(S.fruit2, () => gainXP('mastery', x)); else gainXP('mastery', x);
+}
+function bondNote(l0) { const w = S.equip, l1 = bondLv(w); if (l1 > l0) feed(ITEMS[w].name + ' Bond level ' + l1 + '! +' + (l1 - l0) + ' tree point' + (l1 - l0 > 1 ? 's' : '') + ' (Fruit tree tab).', '#ffb0e0'); }
+function bondHit(skill, dmg, e) {
+  if (e && e.t && e.t.hostile && e.t.hostile()) P.lastFoe = e;
+  const w = S && S.equip, f = wfEq(); if (!f || !dmg || skill === 'mastery' || WSW) return;
+  if ((WF_SKILL[ITEMS[w].w] || 'sword') !== skill) return;
+  const l0 = bondLv(w); S.mastery[f] = (S.mastery[f] || 0) + dmg * .6; bondNote(l0);
+  if (P.whyb > 0 && P.whybW === w && e && !e.dead && Math.random() < .35) { const r = 26; vfxEmit(VTH[FTH && FTH[f]] || VTH.beast, e.x, e.y - 10, 10, 60, { life: .4 }); aoe0(e.x, e.y, r, Math.round(dmg * .4) + 1, skill, 1.2); }
+}
+function bondDmgMul(skill) { const w = S && S.equip; if (!w || !wfEq() || (WF_SKILL[ITEMS[w].w] || 'sword') !== skill) return 1; return P.whyb > 0 && P.whybW === w ? 1.3 : 1; }
+function bondSpeedMul() { return 1; }
+function bondPoints(w) { return bondLv(w); }
+function bondAdd(w, id) { const f = S.wfruit[w]; if (!f) return false; const r = withWeapon(f, () => fsAdd0(id)); registerWeaponFruits(); refreshUnlocks(true); return r; }
+// passives from the equipped weapon's tree apply while you hold it (no traits or world perks from a weapon)
+function fm(f) {
+  if (f || !S || FMSW) return fm0(f);
+  const wf = wfEq(), parts = [];
+  if (S.fruit) parts.push(fm0(S.fruit)); if (S.fruit2) parts.push(fm0(S.fruit2));
+  const wp = wf && wf !== S.fruit && wf !== S.fruit2 ? fm0(wf) : null;
+  if (!parts.length && !wp) return fm0(f);
+  if (parts.length === 1 && !wp) return parts[0];
+  const base = parts[0] || wp, all = wp ? parts.concat([wp]) : parts;
+  const add = (k, own) => { const r = {}; for (const s of (own ? parts : all)) for (const x in (s[k] || {})) r[x] = typeof s[k][x] === 'number' ? (r[x] || 0) + s[k][x] : (r[x] || s[k][x]); return r; };
+  const mg = { st: add('st'), k: add('k'), cap: add('cap'), env: add('env', true), envSk: add('envSk', true) }; mg.boost = mg.st.dmg || 0;
+  return new Proxy(base, { get: (t, k) => (k in mg ? mg[k] : t[k]), set: (t, k, v) => { t[k] = v; return true; } });
+}
+function lwTick(dt) {
+  if (P.whyb > 0) P.whyb -= dt;
+  if (!world) return; for (const e of world.enemies) if (e.lw) { e.lw.t -= dt; if (e.lw.t <= 0 || S.equip !== e.lw.w) { e.dead = 1; e.respawn = 0; e.lw = null; vfxEmit(VTH.light || VTH.sand, e.x, e.y - 10, 12, 40, { life: .5 }); feed('Your weapon returns to your hand.', '#ffb0e0'); } }
+  world.enemies = world.enemies.filter(e => !(e.dead && e.t && String(e.type).startsWith('lw_')));
+}
+// ---- Fruit tree tab: the weapon's view is its fruit's real tree ----
+function bondPane(w) {
+  const it = ITEMS[w], f = S.wfruit[w], F = FRUITS[f];
+  const head = '<div style="font-size:12px;margin:-2px 0 6px;color:#604060"><b>' + esc(it.name) + '</b> ate the ' + esc(F.name) + ' · <b>Bond Lv ' + bondLv(w) + '</b> (one point per Bond level) · its techniques use your ' + esc(SKN[WF_SKILL[it.w] || 'sword']) + ' and work while it\'s equipped · weapons don\'t awaken, and don\'t get the fruit\'s trait or world perks' + (isZoan(f) ? ' · Zoan weapon: Beast form, and Hybrid form at Bond 10' : '') + '</div>';
+  return head + withWeapon(f, () => fruitTreePane3()).replace('<span>Fruit Mastery ', '<span>Bond ').replace(/Signatures (&amp;|&) awakening/g, 'Signatures');
+}
+function bindFruitTree(mn) {
+  mn.querySelectorAll('[data-wview]').forEach(b => b.onclick = () => { S.wview = b.dataset.wview || null; renderMenu(); });
+  const w = S.wview && S.wfruit && S.wfruit[S.wview] ? S.wview : null;
+  if (w) {
+    const f = S.wfruit[w]; withWeapon(f, () => bindFruitTree0(mn));
+    mn.querySelectorAll('*').forEach(el => { if (el.dataset && el.dataset.wview != null) return; for (const k of ['onclick', 'oncontextmenu', 'onmouseenter', 'oninput', 'onchange']) { const fn = el[k]; if (typeof fn === 'function') el[k] = ev => { const r = withWeapon(f, () => fn.call(el, ev)); if (k === 'onclick' || k === 'oncontextmenu' || k === 'onchange') { registerWeaponFruits(); refreshUnlocks(true); } return r; }; } });
+    return;
+  }
+  if (S.fruit) bindFruitTree1(mn);
+}
+
+// ---- Kyubi hybrid: nine fox tails fanned out behind you (drawn on the canvas, just before your sprite) ----
+if (ZFORM.kyubi) ZFORM.kyubi.hy = ZFORM.kyubi.hy.filter(h => !/^foxtails/.test(h));
+function drawFoxTails(now) {
+  const d = P.dir || 'down', base = { down: -Math.PI / 2, up: -Math.PI / 2, left: -.35, right: Math.PI + .35 }[d], spread = d === 'left' || d === 'right' ? 1.5 : 2.5;
+  const hx = P.x + (d === 'left' ? 4 : d === 'right' ? -4 : 0), hy = P.y - 13;
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (let pass = 0; pass < 3; pass++) for (let i = 0; i < 9; i++) {
+    const t = i / 8 - .5, a = base + t * spread + Math.sin(now * 3 + i * .7) * .06, L = 15 + (i % 2 ? 0 : 3) + (i === 4 ? 2 : 0);
+    const ca = Math.cos(a), sa = Math.sin(a), bend = t * 5 + Math.sin(now * 2.4 + i) * 1.5;
+    const mx = hx + ca * L * .55 - sa * bend, my = hy + sa * L * .55 + ca * bend, ex = hx + ca * L, ey = hy + sa * L;
+    ctx.beginPath(); ctx.moveTo(hx, hy); ctx.quadraticCurveTo(mx, my, ex, ey);
+    if (pass === 0) { ctx.strokeStyle = '#5a3418'; ctx.lineWidth = 6.5; ctx.stroke(); }
+    else if (pass === 1) { ctx.strokeStyle = i % 2 ? '#e2a85a' : '#f0c070'; ctx.lineWidth = 4.5; ctx.stroke(); }
+    else { ctx.beginPath(); ctx.arc(ex, ey, 2.2, 0, Math.PI * 2); ctx.fillStyle = '#fff4dc'; ctx.fill(); }
+  }
+  ctx.restore();
+}
+function zAura(now) { if (zForm() === 1 && zFruit() === 'kyubi') drawFoxTails(now); zAura0(now); }
+
+// ===================== v0.33: Elbaph fruits (Nidhoggr, Cerberus, Kirin, Arrow-Arrow, Thorn-Thorn), Ragnir, recruits fighting beside you =====================
+
+// ---- new fruits, added the same way as the big v0.22 list ----
+var ELBAPH_RAW = `
+nidhoggr|Ryu Ryu no Mi, Model: Nidhoggr|Dragon-Dragon (Nidhoggr)|Loki|ZM|l|#4a5a8a|mythic|Thunder Dragon|light|Dragon Fang/Ragnarok Bolt/World-Ender Storm|Elbaph's legendary fruit, once eaten by its God of War: become a colossal lightning dragon. The bigger and stronger the user, the mightier the dragon.
+cerberus|Inu Inu no Mi, Model: Cerberus|Dog-Dog (Cerberus)|Figarland Shamrock's sword|ZM|l|#3a2a3e|mythic|Hellhound|dark|Triple Rend/Hellmouth Blades/Gate of Hell|The three-headed guardian of the underworld. Shamrock's sword ate it and becomes a giant hound with blades in its jaws. (Its exact name hasn't been confirmed in the story.)
+kirin|Ryu Ryu no Mi, Model: Kirin|Dragon-Dragon (Qilin)|Rimoshifu Killingham|ZM|l|#e0c860|control|Dream|light|Dream Snare/Waking Nightmare/Slumber Veil|A mythical qilin whose user can lull people to sleep and make what they dream real.
+arrow|Arrow-Arrow Fruit|Arrow-Arrow|Gunko|P|e|#e05080|weapon|Arrow|light|Arrow Pierce/Arrow Volley/Arrow Storm|Create arrow-shaped strips that pierce targets and form paths through the air.
+iba|Iba Iba no Mi|Thorn-Thorn|Sommers|P|e|#4a8a3a|control|Thorn|dark|Thorn Lash/Bramble Snare/Garden of Pain|Grow thorned vines that bind and tear. The more the victim struggles, the worse it hurts.
+ratatoskr|Ragnir's squirrel fruit (Ratatoskr)|Squirrel (Ratatoskr)|Ragnir, Loki's hammer|ZM|l|#a0d0f0|mythic|Ratatoskr|ice|Thunder Smash/Frost Bite/Ice Squirrel Storm|The fruit inside Ragnir, the living hammer of Elbaph: lightning and ice. It can't be eaten; it comes with the hammer.
+`;
+ELBAPH_RAW.trim().split('\n').forEach(line => {
+  const [id, name, eng, user, ty, tier, col, arch, noun, kind, names, desc] = line.split('|'); if (FRUITS[id]) return;
+  const A = ARCH[arch], c = hexc(col), mv = names.split('/'), strong = tier === 'e' || tier === 'l' ? [1.2, .8] : [1, 1];
+  const def = { name, eng, move: mv[0], canon: user, type: TYPEN[ty], col: c, sw: shade(c, -.4), hi: shade(c, .55), cd: A.m[0][1], power: strong[0], xp: strong[1], desc };
+  const techs = A.m.map((m, i) => [mv[i] || noun + ' ' + ['Strike', 'Barrage', 'Burst'][i], m[0], m[1], JSON.parse(JSON.stringify(m[2]).replace(/"K"/g, '"' + kind + '"'))]);
+  const wt = A.w.map(w => [noun + ' ' + w[0], w[1], w[2], w[3], w[4]]);
+  regFruitFx(id, def, techs, wt, 'Awakened: ' + noun + ' Unbound');
+  BOOK.push({ id, fruit: id, name, type: TYPEN[ty] + ' · ' + eng, holder: user, place: id === 'nidhoggr' ? 'Guarded by Ragnir in the Elbaph vault on Little Garden' : id === 'ratatoskr' ? 'Inside Ragnir, the hammer' : 'Somewhere in the world', hints: ['', 'A fruit from the land of giants.', ''] });
+  FSPEC[id] = { adj: A.adj, noun, trees: techs.map(t => t[0]), keys: A.keys.split(','), env: A.env.split(','), caps: [[noun + ' Unleashed'], [noun + ' Domain', A.caps[0]], [noun + ' Body', A.caps[1]]] };
+  A.ic.forEach((m, i) => { ICONS[id + (i + 1)] = m; });
+  if (arch === 'mythic' && id !== 'ratatoskr' && id !== 'cerberus') FLY[id] = [1.2, noun + ' flight'];
+  // Nidhoggr is only won from Ragnir; Ragnir's fruit can't be found loose
+  if (id !== 'nidhoggr' && id !== 'ratatoskr') { RARE[id] = TIERN[tier]; const lt = LTIER.find(t => t.k === TIERN[tier]); if (lt) lt.fr.push(id); }
+  if (!NATURE[id]) NATURE[id] = ty[0] === 'Z' ? ['Beast Body', '+12% max HP', { hp: 1.12 }] : ['Fruit Body', 'Take 10% less damage', { def: .9 }];
+});
+if (typeof FTH !== 'undefined') Object.assign(FTH, { nidhoggr: 'bolt', cerberus: 'dark', kirin: 'sweet', arrow: 'wind', iba: 'leaf', ratatoskr: 'ice' });
+// Zoan forms: a lightning dragon, a three-headed hellhound, a golden qilin, an ice squirrel
+Object.assign(ZFORM, {
+  nidhoggr: { plan: 'dragon', sz: [70, 44], s: 1.7, p: { G: '#3e4c7c', D: '#232c50', L: '#b8c8f8', M: '#f0f4ff', A: '#f8e050' }, o: {}, hy: ['bighorns:#f8e050', 'scales:#3e4c7c', 'dragontail:#3e4c7c'] },
+  cerberus: { plan: 'quad', sz: [48, 36], s: 1.4, p: { G: '#3a2a3e', D: '#20142a', L: '#6a5070', M: '#140a18' }, o: { tail: 'bushy', ears: 'point', fangs: 1, mane: 1, glowEye: '#ff4030', heads3: 1, bl: 22 }, hy: ['fur:#3a2a3e', 'dogears', 'fangs', 'tail'] },
+  kirin: { plan: 'quad', sz: [44, 40], s: 1.3, p: { G: '#e0c860', D: '#a08830', L: '#fff4c8', S: '#c06030', M: '#f8f0e0' }, o: { lh: 11, lw: 2, nk: 8, nw: 4, mane: 1, tail: 'tuft', ears: 'point', glowEye: '#80e0ff', spots: 8 }, hy: ['scales:#e0c860', 'antlers', 'hooves', 'tail'] },
+  ratatoskr: { plan: 'quad', sz: [36, 28], s: 1.1, p: { G: '#a0d0f0', D: '#5a8ab0', L: '#f0f8ff' }, o: { tail: 'bushy', ears: 'point', fangs: 1, sn: 3, bl: 16 }, hy: ['fur:#a0d0f0', 'foxears', 'tail'] }
+});
+var QUAD0 = PLAN.quad;
+PLAN.quad = function (x, W, H, p, o, f) {
+  QUAD0(x, W, H, p, o, f);
+  if (!o.heads3) return;
+  // Cerberus: two more heads beside the first, with blades in their jaws
+  const gy = H - 2, lh = o.lh || 8, bh = o.bh || 10, bl = o.bl || 20, bx = Math.round((W - bl) / 2), by = gy - lh - bh + 2, hs = (o.hs || 9) - 1, hx0 = bx + bl - 2, hy0 = by - 1;
+  for (const [dx, dy, col] of [[-5, -6, p.D], [-1, 5, p.G]]) {
+    const hx = hx0 + dx, hy = hy0 + dy; EO(x, hx - hs * .55, hy, hx + hs * .55, hy + hs * .85, col); BX(x, hx + hs * .3, hy + hs * .3, 4, 3, p.L);
+    R(x, hx + hs * .5, hy + hs * .75, 5, 1, '#e8e8f0'); R(x, hx + hs * .15, hy + hs * .3, 1, 1, '#ff4030'); BX(x, hx - hs * .35, hy - 4, 3, 5, col);
+  }
+};
+// Nidhoggr grows with its user (in the story its power is tied to the user's size and strength)
+function zStats(z, f) { const s = zStats0(z, f); f = f || zFruit(); if (f !== 'nidhoggr' || !z) return s; const k = S.race === 'giant' ? 1.2 : S.race === 'buccaneer' ? 1.1 : 1; return [s[0] * k, s[1] / Math.sqrt(k), s[2], s[3] * k]; }
+
+// ---- Ragnir: the living hammer that guards Elbaph's fruit, waiting in a vault on Little Garden ----
+ITEMS.ragnir = { name: 'Ragnir', type: 'weapon', w: 'sword', bonus: 34, slow: 1.25, icon: 'axe', col: [150, 190, 220], price: 0, desc: 'The living war hammer of Elbaph. It ate a squirrel fruit (Ratatoskr) and fights with lightning and ice. It chose you. Uses Swordsmanship.' };
+ETYPES.ragnir = { name: 'Ragnir, the living hammer', look: 'lw:ratatoskr', hp: 5200, atk: 70, def: 70, max: 72, speed: 58, range: 24, wind: .45, aggro: 200, scale: 1.3, hostile: () => true, boss: true, ranged: { cd: 1.8, sp: 230, max: 46, kind: 'ice', stun: .6, range: 220 }, stunRing: { cd: 6, r: 80 }, bounty: 0, merit: 0, inf: 0, loot: [] };
+LOOKS.elbaphstatue = LK([150, 150, 160], [110, 110, 120], [120, 120, 132], [96, 96, 108], []);
+var _gardenIsland = ISLANDS.garden;
+ISLANDS.garden = () => { const m = _gardenIsland(); m.npcs = (m.npcs || []).concat([{ id: 'elbaphvault', look: 'elbaphstatue', name: 'Elbaph warrior statue', x: 300, y: 470, dir: 'down', scale: 2 }]); return m; };
+function ragnirWorthy() { return ['sword', 'martial', 'marks'].some(k => L(k) >= 60) && L('defense') >= 50; }
+function elbaphTalk(n) {
+  if (n.id !== 'elbaphvault') return false;
+  if (S.flags.ragnirWon) { say(['The stone warrior stands silent. Its vault is empty now: the hammer chose you.']); return true; }
+  if (!S.defeated.mr3) { say(['A giant stone warrior guards a sealed door. Dorry and Brogy are too busy fighting to explain.']); return true; }
+  if (!ragnirWorthy()) { say(['A stone warrior from Elbaph guards a vault. Something inside rattles... then goes still.', ['Dorry', 'Gegyagyagya! That vault holds Elbaph\'s greatest treasure, guarded by Ragnir, a hammer with a will of its own. It ignores the weak.'], ['Brogy', 'Gaba-ba-ba! Come back when your weapon arm is at 60 and your Defense at 50, little one!']]); return true; }
+  ask('The vault door trembles. A hammer inside is waiting to judge you. Fight Ragnir?', [{ label: 'Prove yourself', fn: () => {
+    if (world.enemies.some(e => e.type === 'ragnir' && !e.dead)) return;
+    const e = spawnEnemy({ type: 'ragnir', x: n.x, y: n.y + 30, boss: true }, -1); e.respawn = 0; world.enemies.push(e);
+    say(['The vault bursts open! A war hammer flies out, sprouts fur and a huge frosty tail, and crackles with lightning.', ['Dorry', 'RAGNIR! Show it your strength!']]);
+  } }, { label: 'Not yet', fn: null }]);
+  return true;
+}
+function ragnirDown() {
+  if (S.flags.ragnirWon) return; S.flags.ragnirWon = 1;
+  S.wfruit = S.wfruit || {}; S.wfruit.ragnir = 'ratatoskr'; addItem('ragnir'); S.book.ratatoskr = 4; registerWeaponFruits(); refreshUnlocks(true);
+  setTimeout(() => say(['Ragnir shrinks back into a hammer... and drops at your feet. It has chosen you.', 'You got RAGNIR, a living hammer with its own squirrel fruit (lightning and ice). Equip it to use its techniques and its tree.', 'Behind it, in the vault, lies Elbaph\'s legendary fruit: the Ryu Ryu no Mi, Model: Nidhoggr.'], () => {
+    S.book.nidhoggr = Math.max(S.book.nidhoggr || 0, 3);
+    ask('The Nidhoggr fruit: become Elbaph\'s colossal lightning dragon.' + (canEat('nidhoggr') ? '' : ' ' + eatBlockMsg('nidhoggr')), fruitChoice('nidhoggr', () => {}, null, []));
+  }), 600);
+}
+// boss kills already pass through crewGearDrop: catch Ragnir there
+var _crewGearDrop0 = crewGearDrop;
+crewGearDrop = function (e, t, m) { if (e && e.type === 'ragnir') ragnirDown(); return _crewGearDrop0(e, t, m); };
+function talk7(n) { if (elbaphTalk(n)) return; return talk7a(n); }
+
+// ---- recruits fight beside you ----
+function crewFollowCap() { return crewCap() >= 7 ? 2 : 1; }
+function crewFollowers() { return (S.follow || []).filter(id => S.crew.includes(id) && isRecruit(id) && !guarding(id) && !(S.jobs[id] || S.jobs[id + '#2']) && !(crewRec(id).down > S.hours)); }
+function toggleFollow(id) {
+  S.follow = (S.follow || []).filter(x => S.crew.includes(x));
+  if (S.follow.includes(id)) S.follow = S.follow.filter(x => x !== id);
+  else { if (S.follow.length >= crewFollowCap()) { toast('Only ' + crewFollowCap() + ' recruit' + (crewFollowCap() > 1 ? 's' : '') + ' can come ashore with you' + (crewFollowCap() < 2 ? ' (2 with a 7-crew ship)' : '') + '.'); return; } S.follow.push(id); }
+  saveGame(); if (world && mode !== 'sea') spawnFollowers();
+}
+function crewMaxHP(id) { const r = crewRec(id), out = r.gear.outfit ? (ITEMS[r.gear.outfit].tier || 0) : 0, f = crewFruit(id); return Math.round((60 + r.lv * 9 + out * 40) * (f && fruitKind(f) === 'zoan' ? 1.25 : 1)); }
+function spawnFollowers() {
+  if (!world || !world.m || !world.m.terrain || /deck|ship|cabin/.test(world.m.id)) return;
+  world.enemies = world.enemies.filter(e => !e.crewId);
+  crewFollowers().forEach((id, i) => {
+    const r = recFind(id); if (!r || !LOOKS[id]) return; const tid = 'crew_' + id;
+    ETYPES[tid] = { name: r.name, look: id, hp: 999, atk: 1, def: 99, max: 1, speed: 66, range: 18, wind: .5, aggro: 0, hostile: () => false, immortal: true };
+    const e = spawnEnemy({ type: tid, x: P.x - 14 + i * 14, y: P.y + 12 }, -1); e.tame = 1; e.petCd = 0; e.respawn = 0; e.crewId = id;
+    const rec = crewRec(id); if (rec.hp == null || rec.hp <= 0 || rec.hpIsl !== world.m.id) { rec.hp = crewMaxHP(id); rec.hpIsl = world.m.id; }
+    world.enemies.push(e);
+  });
+}
+function petsEnter() {
+  if (!S || !world) return;
+  if (S.pets && S.pets.length) { if (!hasFruit('kibi')) S.pets = []; else { world.enemies = world.enemies.filter(e => !e.tame); S.pets.forEach((type, i) => spawnPet(type, P.x - 14 + i * 10, P.y + 10)); } }
+  spawnFollowers();
+}
+// crew in combat: Fighters charge, Snipers shoot from range, Doctors patch you up; enemies can hurt them
+var _petUpdate0 = petUpdate;
+petUpdate = function (e, dt) {
+  if (!e.crewId) return _petUpdate0(e, dt);
+  const id = e.crewId, r = crewRec(id), role = crewRole(id), rng = role === 'Sniper' ? 120 : 16;
+  if (r.hp <= 0) return;
+  const foe = petFoe(e); e.petCd -= dt;
+  let tx, ty;
+  if (foe) { const d = Math.hypot(foe.x - e.x, foe.y - e.y); if (role === 'Sniper' && d < 70) { tx = e.x - (foe.x - e.x); ty = e.y - (foe.y - e.y); } else if (d > rng) { tx = foe.x; ty = foe.y; } }
+  if (tx == null && !foe) { const i = crewFollowers().indexOf(id); tx = P.x - 18 + i * 18; ty = P.y + 14; }
+  if (tx != null) { const dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy); if (d > 6) { const sp = 66 * Math.min(1, d / 30); moveEnt(e, dx / d * sp * dt, dy / d * sp * dt); e.moving = true; e.anim = (e.anim || 0) + dt * 8; e.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); } else e.moving = false; }
+  else e.moving = false;
+  if (Math.hypot(e.x - P.x, e.y - P.y) > 360) { e.x = P.x - 10; e.y = P.y + 10; }
+  const pw = crewPower(id), base = Math.round((6 + r.lv * 1.6) * (1 + gearB(id, 'weapon')) * (1 + (pw - 1) * .25));
+  if (role === 'Doctor' && e.petCd <= 0 && S.hp < maxHP() * .7) { e.petCd = 6; const h = Math.round(maxHP() * (.06 + r.lv * .0008)); S.hp = Math.min(maxHP(), S.hp + h); splat(P.x, P.y - 40, '+' + h, '#60e080'); vfxEmit(VTH.heal || VTH.light || VTH.sand, P.x, P.y - 12, 8, 30, { life: .5, up: 20 }); }
+  else if (foe && e.petCd <= 0) {
+    const d = Math.hypot(foe.x - e.x, foe.y - e.y);
+    if (role === 'Sniper' && d < 140) { e.petCd = 1.3; const a = Math.atan2(foe.y - e.y, foe.x - e.x); world.proj.push({ x: e.x, y: e.y - 12, vx: Math.cos(a) * 300, vy: Math.sin(a) * 300, life: .6, dmg: base, skill: 'marks', kind: 'bullet', crewShot: 1 }); }
+    else if (d < 22) { e.petCd = role === 'Fighter' ? .8 : 1.1; damageEnemy(foe, Math.round(base * (role === 'Fighter' ? 1.4 : 1)), 'martial', 1.2, { petOK: true }); vfxEmit(VTH.beast || VTH.sand, foe.x, foe.y - 12, 3, 30, { life: .3 }); }
+  }
+  // enemies close to your crew hurt them (they're the ones in the thick of it)
+  r.hitCd = (r.hitCd || 0) - dt;
+  if (r.hitCd <= 0) { const near = world.enemies.find(o => !o.dead && !o.tame && o.t.hostile() && Math.hypot(o.x - e.x, o.y - e.y) < 18 && (o.state === 'windup' || o.state === 'chase' || o.engaged)); if (near) { r.hitCd = 1.2; const dmg = Math.max(1, Math.round((near.t.atk || 10) * .55 * (r.gear.outfit ? CG_OUTD[(ITEMS[r.gear.outfit].tier || 1) - 1] : 1))); r.hp -= dmg; splat(e.x, e.y - 36, '-' + dmg, '#ff9080'); if (r.hp <= 0) crewKO(e); } }
+  e.hx = e.x; e.hy = e.y;
+};
+function crewKO(e) {
+  const id = e.crewId, r = recFind(id); e.dead = 1; e.respawn = 0;
+  if (hardcore()) { crewDies(id, 'Fell in battle beside you', nm(world.m.id)); }
+  else { crewRec(id).down = S.hours + 12; feed((r ? r.name : 'Your crewmate') + ' was knocked out and went back to the ship to recover (12 hours).', '#ffb080'); }
+  world.enemies = world.enemies.filter(x => x !== e);
+}
+// show your crew's health above them
+var _enemyLabel0 = enemyLabel;
+enemyLabel = function (e) { if (e && e.crewId) { const r = crewRec(e.crewId); return '♥ ' + (recFind(e.crewId) || {}).name + ' ' + Math.max(0, Math.ceil(r.hp || 0)) + '/' + crewMaxHP(e.crewId); } return _enemyLabel0(e); };
+// Crew tab: a button to bring a recruit ashore
+var _crewCard0 = crewCard;
+crewCard = function (c) {
+  let h = _crewCard0(c); if (!isRecruit(c)) return h;
+  const on = (S.follow || []).includes(c), down = crewRec(c).down > S.hours;
+  const btn = '<button class="btn mini" data-cfollow="' + c + '" style="' + (on ? 'background:#80d080' : '') + '">' + (down ? 'Recovering' : on ? 'Fighting beside you ✓' : 'Bring ashore to fight') + '</button>';
+  return h.replace('<button class="btn mini" data-rrole="', btn + '<button class="btn mini" data-rrole="');
+};
+var _bindCrew0 = bindCrew;
+bindCrew = function (mn) { _bindCrew0(mn); mn.querySelectorAll('[data-cfollow]').forEach(b => b.onclick = () => { toggleFollow(b.dataset.cfollow); renderMenu(); }); };
+
+// ===================== v0.34: Thriller Bark =====================
+// Moria's ghost ship-island in the Florian Triangle: zombies, Perona, Absalom, Hogback, Oars and Moria; stolen shadows; salt; Brook.
+
+// ---- looks ----
+Object.assign(LOOKS, {
+  zombie: LK([150, 176, 140], [70, 80, 60], [110, 90, 80], [70, 64, 60], [OV.bandana([90, 70, 60])]),
+  zombieGen: LK([140, 166, 150], [50, 50, 60], [70, 60, 90], [50, 50, 70], [OV.capCol([60, 50, 80])], { scale: 1.2 }),
+  perona: LK([250, 226, 226], [248, 140, 200], [40, 30, 50], [200, 60, 120], [OV.bandana([40, 30, 50])]),
+  absalom: LK([230, 210, 170], [230, 220, 200], [120, 60, 120], [70, 50, 80], [OV.beard([230, 220, 200])], { scale: 1.1 }),
+  hogback: LK([240, 214, 190], [40, 30, 40], [246, 246, 250], [60, 60, 80], [OV.shades([30, 30, 40])], { scale: 1.1 }),
+  moria: LK([210, 200, 220], [60, 40, 90], [120, 60, 120], [60, 30, 70], [OV.horns], { scale: 1.8 }),
+  oars: LK([150, 170, 200], [40, 40, 50], [130, 90, 70], [90, 70, 60], [OV.horns], { scale: 3.2 }),
+  lola: LK([230, 190, 160], [140, 90, 60], [220, 120, 160], [90, 60, 80], []),
+  brookN: LK([244, 244, 236], [24, 24, 30], [40, 40, 56], [40, 40, 56], [OV.capCol([30, 30, 40])]),
+  brook: LK([244, 244, 236], [24, 24, 30], [40, 40, 56], [40, 40, 56], [OV.capCol([30, 30, 40])])
+});
+// ---- enemies and bosses ----
+Object.assign(ETYPES, {
+  zombie: { name: 'Thriller Bark zombie', look: 'zombie', hp: 700, atk: 56, def: 50, max: 44, speed: 46, range: 20, wind: .5, aggro: 110, hostile: H, zombie: true, bounty: 0, merit: 0, inf: 10, loot: [['tonic', .2]] },
+  zombieGen: { name: 'Zombie general', look: 'zombieGen', hp: 1500, atk: 64, def: 56, max: 52, speed: 52, range: 26, wind: .45, aggro: 130, hostile: H, zombie: true, dashAtk: { cd: 5, max: 46 }, bounty: 0, merit: 0, inf: 20, loot: [['tmap', .2], ['iron_bar', .3]] },
+  shadowZ: { name: 'Your shadow (in a zombie)', look: 'zombie', hp: 2600, atk: 66, def: 58, max: 56, speed: 58, range: 24, wind: .4, aggro: 150, hostile: H, zombie: true, shadowZ: true, dashAtk: { cd: 4, max: 50 }, bounty: 0, merit: 0, inf: 0, loot: [] },
+  perona: { name: 'Perona', look: 'perona', hp: 4200, atk: 60, def: 52, max: 46, speed: 56, range: 24, wind: .45, aggro: 140, hostile: H, boss: true, fruit: 'horo', ranged: { cd: 2, sp: 160, max: 30, kind: 'smoke', stun: 1.4, range: 230 }, blink: { cd: 5 }, bounty: 0, merit: 1500, inf: 150, loot: [['tmap', 1]] },
+  absalom: { name: 'Absalom', look: 'absalom', hp: 4600, atk: 64, def: 56, max: 50, speed: 60, range: 24, wind: .4, aggro: 140, hostile: H, boss: true, fruit: 'suke', blink: { cd: 2.5 }, dashAtk: { cd: 4, max: 50 }, ranged: { cd: 3, sp: 280, max: 36, kind: 'bullet', range: 220 }, bounty: 0, merit: 1600, inf: 160, loot: [['tmap', 1]] },
+  hogback: { name: 'Dr. Hogback', look: 'hogback', hp: 3800, atk: 58, def: 50, max: 44, speed: 54, range: 22, wind: .45, aggro: 130, hostile: H, boss: true, ranged: { cd: 2.4, sp: 220, max: 32, kind: 'smoke', range: 200 }, bounty: 0, merit: 1400, inf: 140, loot: [['tmap', 1], ['tonic', 1]] },
+  oars: { name: 'Oars, the giant zombie', look: 'oars', hp: 12000, atk: 78, def: 66, max: 70, speed: 36, range: 46, wind: .7, aggro: 180, scale: 3.2, hostile: H, boss: true, zombie: true, armor: .35, dashAtk: { cd: 6, max: 66 }, stunRing: { cd: 6, r: 110 }, bounty: 0, merit: 3000, inf: 300, loot: [['tmap', 1], ['gold_fragment', 1]] },
+  moria: { name: 'Gecko Moria', look: 'moria', hp: 9000, atk: 72, def: 62, max: 62, speed: 46, range: 30, wind: .5, aggro: 170, scale: 1.8, hostile: H, boss: true, fruit: 'kage', armor: .25, blink: { cd: 4 }, ranged: { cd: 1.8, sp: 230, max: 44, kind: 'smoke', range: 240 }, stunRing: { cd: 7, r: 100 }, bounty: 0, merit: 4000, inf: 400, loot: [['tmap', 1], ['gold_fragment', 2]] }
+});
+Object.assign(BOSSLINES, {
+  perona: [['Perona', 'Horohoro... I\'m so negative... I\'d rather be a cute bear...']], absalom: [['Absalom', 'My bride... I never even got my bride...']],
+  hogback: [['Hogback', 'Fosfosfos... the genius... defeated...']], oars: ['The giant zombie Oars crashes to the ground like a falling mountain.'],
+  moria: [['Moria', 'Kishishishi... you\'ve won nothing. The New World will devour you...']]
+});
+// ---- the island ----
+function drawDeadTree(c) { E(c, 4, 33, 28, 40, 'rgba(10,10,20,.35)'); BX(c, 13, 14, 6, 22, '#4a3a40'); for (const [x1, y1, x2, y2] of [[16, 18, 6, 6], [16, 16, 26, 4], [16, 24, 4, 14], [16, 22, 29, 13]]) { c.strokeStyle = '#4a3a40'; c.lineWidth = 2; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); } }
+function drawTomb(c, k) { E(c, 1, 17, 15, 21, 'rgba(10,10,20,.35)'); BX(c, 3, 4, 10, 15, k % 3 ? '#8a8a96' : '#76768a'); R(c, 5, 6, 6, 1, '#5a5a66'); R(c, 7, 8, 2, 6, '#5a5a66'); R(c, 5, 10, 6, 2, '#5a5a66'); if (k % 4 === 0) R(c, 3, 16, 10, 3, '#5a4a40'); }
+function drawMansion(c) {
+  E(c, -6, 118, 186, 132, 'rgba(10,10,20,.4)');
+  BX(c, 10, 30, 160, 96, '#4a3e56'); R(c, 12, 32, 156, 4, '#6a5a7a');
+  for (let i = 0; i < 4; i++) { R(c, 0 + i * 48, 10, 32, 24, '#3a2e46'); R(c, 6 + i * 48, 0, 20, 12, '#2a2236'); }
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) BX(c, 22 + i * 24, 46 + j * 28, 12, 16, (i + j) % 3 ? '#e8d070' : '#2a2236');
+  BX(c, 74, 92, 32, 34, '#2a1e2a'); R(c, 88, 92, 2, 34, '#140e18');
+  c.fillStyle = '#d8c8f0'; c.font = 'bold 7px monospace'; c.textAlign = 'center'; c.fillText('MORIA', 90, 26);
+}
+ISLANDS.thriller = () => {
+  const deadTrees = [], tombs = [];
+  for (let i = 0; i < 26; i++) deadTrees.push([40 + (i * 157) % 860, 60 + Math.floor(i * 211 / 860) * 70 + (i % 3) * 20]);
+  for (let i = 0; i < 16; i++) tombs.push([640 + (i % 4) * 34, 380 + Math.floor(i / 4) * 30]);
+  return makeIsland({ id: 'thriller', name: 'Thriller Bark', sub: 'Ghost Island · Florian Triangle', level: 75, shore: [548, 6, 4], dockX: 480,
+    pal: { g: [92, 88, 108], g2: [84, 80, 100], g3: [76, 72, 92], gh: [108, 104, 124] },
+    paths: [[464, 200, 496, 560], [160, 330, 820, 350]], stone: [[380, 150, 580, 250]],
+    treeFn: drawDeadTree, trees: deadTrees.filter(([x, y]) => !(x > 360 && x < 600 && y < 360) && !(x > 600 && y > 360 && y < 520) && !(Math.abs(y - 340) < 30)),
+    houses: [[130, 236, [90, 140, 120], 64, 'Hogback\'s lab'], [240, 410, [120, 80, 120], 56, 'Victims\' hideout']],
+    extra: m => { addObj(m, { x: 390, y: 20, w: 182, h: 134, base: 150, draw: cc => drawMansion(cc), solid: [[400, 60, 162, 90]] }); tombs.forEach(([x, y], k) => addObj(m, { x, y, w: 16, h: 22, base: y + 19, draw: cc => drawTomb(cc, k), solid: [[x + 3, y + 15, 10, 4]] })); },
+    signs: [[520, 362, 'THRILLER BARK · Welcome to the land of the dead. Please mind the zombies. — Moria']],
+    fruitTree: [880, 120], fire: { x: 300, y: 520 }, fish: [{ x: 448, y: 606 }, { x: 700, y: 584 }], tspots: [[120, 480], [800, 200], [330, 160], [600, 520]],
+    npcs: [{ id: 'lola', look: 'lola', name: 'Lola', x: 270, y: 470, dir: 'down' }, { id: 'brookN', look: 'brookN', name: 'Brook', x: 560, y: 470, dir: 'left' }],
+    spawns: [{ type: 'zombie', x: 200, y: 200 }, { type: 'zombie', x: 760, y: 220 }, { type: 'zombie', x: 340, y: 300 }, { type: 'zombie', x: 650, y: 300 }, { type: 'zombie', x: 780, y: 520 }, { type: 'zombieGen', x: 560, y: 280 }, { type: 'zombieGen', x: 380, y: 280 },
+      { type: 'perona', x: 820, y: 300, boss: true }, { type: 'absalom', x: 120, y: 360, boss: true }, { type: 'hogback', x: 210, y: 330, boss: true }, { type: 'oars', x: 480, y: 300, boss: true }] });
+};
+Object.assign(SEA_OF, { thriller: 'grand' });
+ROUTE.push(['thriller', 'Thriller Bark', 75]);
+SEAS.grand.islands.push({ id: 'thriller', x: 980, y: 520, r: 90 });
+Object.assign(TERR, { thriller: { plot: [480, 480], boss: 'moria' } });
+Object.assign(ISLETS, { thriller: [880, 616, 16] });
+Object.assign(BOULDERS, { thriller: [720, 500] });
+STORY.push(['perona', 'thriller'], ['absalom', 'thriller'], ['hogback', 'thriller'], ['oars', 'thriller'], ['moria', 'thriller']);
+SHOPS.lola = { name: 'Victims\' Association (Lola)', stock: ['salt', 'tonic', 'salve'].filter(id => ITEMS[id] || id === 'salt') };
+ITEMS.salt = { name: 'Salt', type: 'misc', icon: 'ore', col: [240, 240, 244], price: 40, desc: 'A pinch of salt in a zombie\'s mouth drives the shadow out. Use Throw salt (it goes on your hotbar) near zombies.' };
+// ---- Brook ----
+CREW.brook = { name: 'Brook', role: 'Musician', bonus: '+5% XP in every skill' };
+CANON_ROLE.brook = 'Musician'; CANON_FRUIT.brook = 'yomi';
+SIG.sig_violin = { c: 'brook', slot: 'tool', name: 'Brook\'s violin', b: 1.2, when: () => true, desc: 'The Soul King plays it for friends living and dead.' };
+ITEMS.sig_violin = { name: 'Brook\'s violin', type: 'cgear', slot: 'tool', sig: 'brook', icon: 'cg_note', col: [200, 140, 80], price: 0, desc: 'The Soul King plays it for friends living and dead. (Brook only)' };
+RROLES.Musician = RROLES.Musician || { bonus: '+3% XP in every skill', fx: { xp_all: .03 }, job: {} };
+// Yomi Yomi belongs to Brook: it leaves the lottery (anyone who already has it keeps it)
+LTIER.forEach(t => { t.fr = t.fr.filter(f => f !== 'yomi'); }); delete RARE.yomi;
+// ---- story hooks ----
+var _talk7b = talk7;
+talk7 = function (n) {
+  const N = n.name, D = S.defeated;
+  if (n.id === 'lola') { if (!S.flags.lolaMet) { S.flags.lolaMet = 1; say([[N, 'You came to Thriller Bark too? Moria stole our shadows and put them in his zombies!'], [N, 'Listen: SALT. Put salt in a zombie\'s mouth and the shadow flies back to its owner. We sell it for cheap. Beat Moria and every shadow goes home.']], () => openShop('lola', N)); } else openShop('lola', N); return; }
+  if (n.id === 'brookN') {
+    if (!D.moria) { say([[N, 'Yohohoho! Good evening! May I see your panties? ...No? A pity.'], [N, 'I am Brook. I am a skeleton, as you can see. Moria stole my shadow decades ago, so the sun would erase me. I have been lost in this fog ever since.'], [N, 'Beat Moria and my shadow comes home... then I could see the sun again. Though I have no eyes! Yohohoho!']]); return; }
+    if (S.crew.includes('brook')) return;
+    if (S.faction !== 'pirate') { say([[N, 'You saved my shadow! I cannot thank you enough!'], [N, 'But I am a pirate, and a musician. I must find a pirate crew. A promise to a friend waits for me at Reverse Mountain. Yohohoho!'], 'Brook tips his hat, plays a farewell tune on his violin and walks off into the morning light.'], () => { world.npcs = world.npcs.filter(x => x.id !== 'brookN'); S.flags.brookLeft = 1; }); return; }
+    ask('Yohohoho! My shadow is back and I can stand in the sun! Will you let me join your crew? I play the violin!', [{ label: 'Welcome aboard, Brook!', fn: () => recruit('brook', 'Brook bows deeply. "Yohohoho! Thank you! My heart is pounding! ...Though I have no heart!"') }, { label: 'Not now', fn: null }], N);
+    return;
+  }
+  return _talk7b(n);
+};
+var _afterBoss5b = afterBoss5;
+afterBoss5 = function (type) {
+  _afterBoss5b(type);
+  if (type === 'moria') {
+    const had = S.flags.noShadow; S.flags.noShadow = 0; world.enemies.forEach(e => { if (e.t && e.t.shadowZ) { e.dead = 1; e.respawn = 0; } });
+    setTimeout(() => say(['Moria falls, and a storm of shadows bursts out of him and races back to their owners!'].concat(had ? ['Your own shadow slides back under your feet. You can walk in the sun again.'] : []).concat(['The fog lifts over Thriller Bark. For the first time in years, the morning sun touches the island.', S.faction === 'pirate' ? 'Brook is waiting by the victims\' hideout, standing in the sunlight.' : 'The victims cheer. Lola hugs everyone in reach.']), () => saveGame()), 400);
+  }
+  if (type === 'oars') setTimeout(() => say(['Oars is down! Moria retreats to the top of the mansion, furious.']), 400);
+};
+// Moria cuts your shadow off when the fight turns against him
+function moriaTick() {
+  if (S.defeated.oars && !S.defeated.moria && !world.enemies.some(e => e.type === 'moria')) { const e = spawnEnemy({ type: 'moria', x: 480, y: 190, boss: true }, -1); world.enemies.push(e); splat(480, 150, 'Gecko Moria', '#b090ff'); }
+  const m = world.enemies.find(e => e.type === 'moria' && !e.dead); if (!m) return;
+  if (!S.flags.noShadow && !S.defeated.moria && !S.flags.shadowBack && m.hp < m.t.hp * .75 && Math.hypot(m.x - P.x, m.y - P.y) < 200) {
+    S.flags.noShadow = 1; const L0 = S.look ? customLook(S.race, S.look) : playerLook(S.race, S.faction); LOOKS['myshadow' + SLOT] = Object.assign({}, L0, { skin: [150, 170, 140] });
+    ETYPES.shadowZ.look = 'myshadow' + SLOT; const e = spawnEnemy({ type: 'shadowZ', x: 700, y: 440 }, -1); e.respawn = 0; world.enemies.push(e);
+    say(['Moria\'s shadow rises behind you, holding a giant pair of scissors... SNIP!', ['Moria', 'Kishishishi! Your shadow is mine now! It\'s already walking around in one of my zombies.'], 'Your shadow is gone! Sunlight will burn you until you get it back: salt the zombie wearing it, or beat Moria.']);
+  }
+  if (!m.asgard && m.hp < m.t.hp * .5) { m.asgard = 1; m.t = Object.assign({}, m.t, { scale: 2.6, atk: m.t.atk * 1.3, max: m.t.max * 1.3 }); splat(m.x, m.y - 80, 'Shadows Asgard!', '#b090ff'); SHAKE = Math.max(SHAKE, .4); feed('Moria swallows a thousand shadows and grows to a giant!', '#b090ff'); }
+}
+// ---- life without a shadow: sunlight burns ----
+var SUNT = 0;
+function sunTick(dt) {
+  if (!S.flags.noShadow || !world || !world.m || mode !== 'play') return;
+  const outdoors = world.m.terrain && !/cabin|deck/.test(world.m.id), sunny = !isNight() && world.m.id !== 'thriller';
+  if (!(outdoors && sunny)) return;
+  SUNT += dt; if (SUNT < 2) return; SUNT = 0;
+  const d = Math.max(1, Math.round(maxHP() * .04)); S.hp -= d; splat(P.x, P.y - 40, '-' + d + ' sun', '#ffd060'); vfxEmit(VTH.fire, P.x, P.y - 12, 6, 30, { life: .5, up: 20 });
+  if (S.hp <= 0) { S.hp = 0; die(); }
+}
+// ---- zombies: tough and self-healing until salted ----
+function zombieTick(dt) {
+  for (const e of world.enemies) { if (e.dead || !e.t.zombie || e.t.boss) continue; e.zr = (e.zr || 0) + dt; if (e.zr > 1) { e.zr = 0; e.hp = Math.min(e.t.hp, e.hp + e.t.hp * .02); } }
+}
+ABIL.saltThrow = { name: 'Throw salt', skill: 'martial', req: 1, cd: 1.2, col: '#f0f0f4', g: 'item', desc: 'Throw a pinch of salt (uses 1 Salt). Zombies nearby lose their shadow and fall. Freed shadows can power you up (Nightmare).' };
+ICONS.saltThrow = 'ore';
+function saltThrow() {
+  if ((P.cd.saltThrow || 0) > 0) return; if (!invCount('salt')) { toast('You\'re out of salt. Lola sells it on Thriller Bark.'); return; }
+  takeItem('salt'); P.cd.saltThrow = 1.2; const x = P.x + aim.x * 30, y = P.y + aim.y * 30;
+  vfxEmit(VTH.light || VTH.ice, x, y - 8, 14, 60, { life: .5 }); let n = 0;
+  for (const e of world.enemies) { if (e.dead || !e.t.zombie || (Math.hypot(e.x - x, e.y - y) > 40 && Math.hypot(e.x - P.x, e.y - P.y) > 34)) continue;
+    if (e.t.boss) { damageEnemy(e, Math.round(e.t.hp * .04), 'martial', 1, { sure: true }); continue; }
+    n++; e.hp = 0; damageEnemy(e, 999999, 'martial', 1, { sure: true }); vfxEmit(VTH.dark || VTH.ghost, e.x, e.y - 14, 12, 50, { life: .8, up: 40 });
+    if (e.t.shadowZ) { S.flags.noShadow = 0; S.flags.shadowBack = 1; say(['The zombie coughs, and your shadow flies out of its mouth and back under your feet!']); }
+    else { S.freed = Math.min(100, (S.freed || 0) + 1); } }
+  if (n) feed(n + ' shadow' + (n > 1 ? 's' : '') + ' set free! (' + (S.freed || 0) + '/100 for Nightmare)', '#c8b0ff');
+}
+// beating the zombie that wears your shadow the normal way also frees it
+var _crewGearDrop1 = crewGearDrop;
+crewGearDrop = function (e, t, m) { if (e && e.t && e.t.shadowZ && S.flags.noShadow) { S.flags.noShadow = 0; S.flags.shadowBack = 1; setTimeout(() => say(['The zombie collapses and your shadow slides back under your feet!']), 300); } if (e && e.t && e.t.zombie && !e.t.boss && !e.t.shadowZ) S.freed = Math.min(100, (S.freed || 0) + .25); return _crewGearDrop1(e, t, m); };
+// ---- Nightmare: take in freed shadows for a short super form ----
+ABIL.nightmare = { name: 'Nightmare (shadows)', skill: 'martial', req: 1, cd: 5, col: '#9070e0', g: 'item', desc: 'Take in 25+ freed shadows: for 30 seconds you hit 50% harder, move 25% faster and take 30% less damage. Uses the shadows.' };
+ICONS.nightmare = 'ghost';
+function nightmare() { if ((S.freed || 0) < 25) { toast('You need 25 freed shadows (' + Math.floor(S.freed || 0) + ' now). Salt some zombies.'); return; } S.freed -= 25; P.nm = 30; splat(P.x, P.y - 44, 'NIGHTMARE!', '#b090ff'); SHAKE = Math.max(SHAKE, .3); feed('You take in the freed shadows and swell with power!', '#b090ff'); }
+// ---- Kage Kage: steal a shadow, then keep it as a servant (Q) or absorb it (Shift+Q) ----
+FTECH.kage[2][1] = 'Rip the shadow from a weakened enemy (under 50% HP, not a boss): it falls, and you keep its shadow. Q makes a stored shadow your servant; Shift+Q absorbs it for a buff. Otherwise it damages, stuns and heals around you.';
+if (ABIL.kage3) ABIL.kage3.desc = FTECH.kage[2][1];
+function kageSteal() {
+  const x = P.x + aim.x * 26, y = P.y + aim.y * 26; let best = null, bd = 50;
+  for (const e of world.enemies) { if (e.dead || e.tame || !e.t.hostile() || e.t.boss || e.hp > e.t.hp * .5) continue; const d = Math.hypot(e.x - x, e.y - y); if (d < bd) { bd = d; best = e; } }
+  if (!best) return false;
+  S.shadows = S.shadows || []; if (S.shadows.length >= 5) { toast('You can hold 5 shadows. Use some first (Q / Shift+Q).'); return false; }
+  S.shadows.push({ type: best.type, name: best.t.name }); vfxEmit(VTH.dark || VTH.ghost, best.x, best.y - 14, 14, 50, { life: .7, up: 30 });
+  best.hp = 0; damageEnemy(best, 999999, 'mastery', 1, { sure: true }); splat(P.x, P.y - 40, 'Shadow stolen!', '#b090ff');
+  feed('You took the shadow of a ' + best.t.name + '. Shadows: ' + S.shadows.length + '/5 · Q: make it a servant · Shift+Q: absorb it', '#b090ff'); return true;
+}
+function kageQ(shift) {
+  S.shadows = S.shadows || []; if (!S.shadows.length) { toast('No stolen shadows. Use Shadow Steal on a weakened enemy.'); return; }
+  const s = S.shadows.pop();
+  if (shift) { P.kabs = Math.min(5, (P.kabs || 0) + 1); P.kabsT = 60; splat(P.x, P.y - 40, 'Shadow absorbed! x' + P.kabs, '#b090ff'); vfxRing(VTH.dark || VTH.ghost, P.x, P.y - 12, 20, .4, 4); return; }
+  if (!ETYPES[s.type]) return; const e = spawnPet(s.type, P.x + aim.x * 16, P.y + aim.y * 16); if (e) { e.shadowPet = 1; e.spT = 90; splat(e.x, e.y - 30, 'Shadow servant!', '#b090ff'); }
+}
+// buffs from shadows and Nightmare stack with weights and forms
+function zoanFx(k) {
+  let v = zoanFx0(k) * kiloFx(k) * moriFx(k) * weakFx(k);
+  if (P.kabsT > 0 && P.kabs) { const n = P.kabs; v *= k === 'dmg' ? 1 + .08 * n : k === 'def' ? 1 - .04 * n : k === 'speed' ? 1 + .03 * n : 1; }
+  if (P.nm > 0) v *= k === 'dmg' ? 1.5 : k === 'def' ? .7 : k === 'speed' ? 1.25 : 1;
+  return v;
+}
+function thrillerTick(dt) {
+  if (!world || !S) return;
+  if (P.kabsT > 0) { P.kabsT -= dt; if (P.kabsT <= 0) P.kabs = 0; } if (P.nm > 0) P.nm -= dt;
+  for (const e of world.enemies) if (e.shadowPet) { e.spT -= dt; if (e.spT <= 0 && !e.dead) { e.dead = 1; e.respawn = 0; vfxEmit(VTH.dark || VTH.ghost, e.x, e.y - 10, 8, 30, { life: .5 }); } }
+  world.enemies = world.enemies.filter(e => !(e.shadowPet && e.dead));
+  if (world.m.id === 'thriller' && mode === 'play') { moriaTick(); zombieTick(dt); if (S.flags.noShadow && !S.defeated.moria && !world.enemies.some(e => e.t && e.t.shadowZ && !e.dead)) { ETYPES.shadowZ.look = LOOKS['myshadow' + SLOT] ? 'myshadow' + SLOT : 'zombie'; const e = spawnEnemy({ type: 'shadowZ', x: 700, y: 440 }, -1); e.respawn = 0; world.enemies.push(e); } }
+  sunTick(dt);
+  // the item techniques sit on the hotbar while you can use them
+  for (const [id, ok] of [['saltThrow', invCount('salt') > 0], ['nightmare', (S.freed || 0) >= 25]]) { const has = S.hotbar.includes(id) || (S.fbar || []).includes(id); if (ok && !has) { const k = S.hotbar.indexOf(''); if (k >= 0) { S.hotbar[k] = id; renderHotbar(); } } if (!ok && has && id === 'nightmare') { S.hotbar = S.hotbar.map(x => x === id ? '' : x); renderHotbar(); } }
+}
+// fog over Thriller Bark and a purple aura for Nightmare
+function thrillerFog(now) {
+  if (P.nm > 0) { ctx.strokeStyle = 'rgba(176,144,255,' + (.5 + Math.sin(now * 9) * .3) + ')'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(P.x, P.y - 12, 16, 22, 0, 0, Math.PI * 2); ctx.stroke(); }
+  if (!world || world.m.id !== 'thriller' || S.defeated.moria) return;
+  const x0 = cam.x - 40, y0 = cam.y - 40; ctx.fillStyle = 'rgba(40,30,60,.35)'; ctx.fillRect(x0, y0, VW + 80, VH + 80);
+  for (let i = 0; i < 9; i++) { const fx = x0 + ((i * 137 + now * 8 * (1 + i % 3)) % (VW + 160)) - 40, fy = y0 + 30 + (i * 61) % VH; ctx.fillStyle = 'rgba(200,190,220,.10)'; ctx.beginPath(); ctx.ellipse(fx, fy, 60 + (i % 3) * 20, 14, 0, 0, Math.PI * 2); ctx.fill(); }
+}
+function ghostOverlay(now) { ctx.save(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; try { ghostOverlay0(now); thrillerFog(now); } finally { ctx.restore(); } }
+// status badge additions
+var _badgeTick0 = badgeTick;
+badgeTick = function () {
+  _badgeTick0(); const st = $('#status'); if (!st) return; let el = $('#tbBadge');
+  if (!el) { el = document.createElement('div'); el.id = 'tbBadge'; el.style.cssText = 'font-size:11px;line-height:1.25;margin-top:3px;padding:2px 6px;border-radius:6px;font-weight:700;background:#efe6ff;display:none'; st.appendChild(el); }
+  const extra = []; if (P.seaT > 0) extra.push('<span style="color:#4060a0">SEASTONE · drained ' + Math.ceil(P.seaT) + 's</span>'); if (S.flags.noShadow) extra.push('<span style="color:#c06020">☀ NO SHADOW · sunlight burns you</span>'); if (P.nm > 0) extra.push('<span style="color:#7050c0">NIGHTMARE ' + Math.ceil(P.nm) + 's</span>'); if (P.kabs > 0 && P.kabsT > 0) extra.push('<span style="color:#7050c0">Shadows x' + P.kabs + ' ' + Math.ceil(P.kabsT) + 's</span>'); if (hasFruit('kage') && (S.shadows || []).length) extra.push('Stolen shadows: ' + S.shadows.length + ' (Q servant · Shift+Q absorb)');
+  const h = extra.join(' · '); if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; el.style.display = h ? 'block' : 'none'; }
+};
+
+// item techniques are ready when you hold what they need
+var _techReadyG = techReady;
+techReady = function (id) { if (id === 'saltThrow') return invCount('salt') > 0; if (id === 'nightmare') return (S.freed || 0) >= 25; return _techReadyG(id); };
+// Brook's music: +5% XP in every skill
+var _recFxG = recFx;
+recFx = function (k) { return _recFxG(k) + (k === 'xp_all' && hasCrew('brook') ? .05 : 0); };
+
+// ===================== v0.34.1: winged Zoans cross water; shadow servants look like shadows =====================
+// Winged Zoans fly while transformed (Hybrid or Full Beast), so the sea doesn't stop them.
+var WINGED = { falcon: 1, bee: 1, ptera: 1, uma: 1, tori: 1, phoenix: 1, uo: 1, seiryu: 1, nidhoggr: 1 };
+function zAirborne() { const f = zFruit(); return !!(f && WINGED[f] && zForm() > 0); }
+// if the form ends over the sea, you drop back to the last place you stood (like landing from flight)
+var _lastLandAH = null;
+function wingTick() {
+  if (!world || !world.m || !world.m.terrain || mode !== 'play' || P.fly || P.burrow || P.leap > 0) return;
+  const overWater = onWaterTile(P.x, P.y);
+  if (!overWater) { P.wasAir = 0; if (pFree(P.x, P.y)) _lastLandAH = { id: world.m.id, x: P.x, y: P.y }; return; }
+  if (zAirborne()) { P.wasAir = 1; return; }
+  if (!P.wasAir) return; P.wasAir = 0;
+  if (!pFree(P.x, P.y)) { const back = _lastLandAH && _lastLandAH.id === world.m.id ? _lastLandAH : world.m.port; P.x = back.x; P.y = back.y; toast('Your wings give out. You flutter back to land.'); }
+}
+// ---- shadow servants: a dark purple silhouette of whatever they were ----
+var _shadowCache = new Map();
+function shadowSprites(sp) {
+  if (!sp) return sp; if (_shadowCache.has(sp)) return _shadowCache.get(sp);
+  let out = sp;
+  try {
+    out = {};
+    for (const d in sp) out[d] = (sp[d] || []).map(fr => {
+      const c = document.createElement('canvas'); c.width = fr.width; c.height = fr.height; const g = c.getContext('2d'); g.drawImage(fr, 0, 0);
+      const im = g.getImageData(0, 0, c.width, c.height), a = im.data;
+      for (let i = 0; i < a.length; i += 4) { if (!a[i + 3]) continue; const l = (a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11) / 255; a[i] = 40 + l * 70; a[i + 1] = 14 + l * 34; a[i + 2] = 70 + l * 110; a[i + 3] = Math.round(a[i + 3] * .9); }
+      g.putImageData(im, 0, 0); return c;
+    });
+  } catch (err) { out = sp; }
+  _shadowCache.set(sp, out); return out;
+}
+var _sprAH = spr;
+spr = function (k) { if (k && typeof k === 'string' && k.startsWith('sh:')) return shadowSprites(_sprAH(k.slice(3))); return _sprAH(k); };
+var _kageQAH = kageQ;
+kageQ = function (shift) {
+  const before = new Set(world.enemies); _kageQAH(shift);
+  for (const e of world.enemies) if (!before.has(e) && e.shadowPet) e.t = Object.assign({}, e.t, { look: 'sh:' + e.t.look, name: 'Shadow of a ' + e.t.name });
+};
+
+// ===================== v0.35: Mori Mori no Mi, the way Greenbull uses it =====================
+// Q: Take Root (plant yourself; a ring of roots drains everything inside and heals you). Shift+Q: Root Stride (trunk legs: fast and steady).
+// Draining fills Nutrients; a full meter makes you bloom (regen); Wither and Forest Wall grow stronger by spending it.
+var MORI_T = [
+  ['Vine Bind', 'Vines lash out along your aim, grab the first enemy they reach and drag it to you, tied up for a moment.', 3, { t: 'buff', guard: .05 }],
+  ['Forest Wall', 'A row of trees bursts from the ground and blocks enemies and bullets for 8s. Anyone caught where it grows is stuck in the roots. Spends 20 Nutrients for a longer wall if you have them.', 7, { t: 'aoe', dist: 40, r: 32, mult: 1, kb: .2, stun: 1.6, fx: 'slam' }],
+  ['Wither', 'Sink roots into one enemy and drink its life: heavy damage that heals you. It shrivels: slower and hitting 40% softer for 8s. Spends 20 Nutrients to drink twice as hard.', 6, { t: 'buff', guard: .05 }]
+];
+(() => {
+  MORI_T.forEach((t, i) => { const id = 'mori' + (i + 1); if (!ABIL[id]) return; ABIL[id].name = t[0]; ABIL[id].desc = t[1]; ABIL[id].cd = t[2]; ABIL[id].fx = t[3]; if (FTECH.mori && FTECH.mori[i]) { FTECH.mori[i][0] = t[0]; FTECH.mori[i][1] = t[1]; FTECH.mori[i][2] = t[2]; } });
+  if (FRUITS.mori) { FRUITS.mori.desc = 'Become a forest. Grow trees and vines in an instant and drain the life out of anything your roots touch. Q: Take Root · Shift+Q: Root Stride.'; FRUITS.mori.move = 'Vine Bind'; }
+  if (FSPEC.mori) Object.assign(FSPEC.mori, { adj: 'Rooted', noun: 'Forest', trees: ['Gardener', 'Parasite', 'Forest Lord'], caps: [['Evergreen', 'signature'], ['Ancient Grove', 'dominion'], ['World Tree', 'colossus']] });
+  const b = BOOK.find(x => x.id === 'mori'); if (b) b.hints = ['', 'A Logia that turns its user into a living forest.', 'Admiral Greenbull drains the life from his enemies with its roots and says he never needs to eat.'];
+  NATURE.mori = ['Photosynthesis', 'Drain 4% of the damage you deal as health', { drain: .04 }];
+})();
+function moriLv() { return !S ? 0 : S.fruit === 'mori' ? L('mastery') : S.fruit2 === 'mori' ? lvlOf(S.mastery.mori || 0) : 0; }
+function nutri(n) { S.nutri = Math.max(0, Math.min(100, (S.nutri || 0) + n)); return S.nutri; }
+function rootR() { return 56 + moriLv() * .5; }
+// ---- Q: Take Root / Shift+Q: Root Stride ----
+function moriQ(shift) {
+  if (shift) { if (P.rooted) uproot(); P.stride = !P.stride; splat(P.x, P.y - 40, P.stride ? 'Root Stride!' : 'Stride ends', '#70c050'); if (P.stride) vfxEmit(VTH.leaf || VTH.sand, P.x, P.y, 12, 50, { life: .5 }); return; }
+  if (P.rooted) { uproot(); return; }
+  if (P.fly || P.swim || (world.m && onWaterTile(P.x, P.y))) { toast('You need ground to take root in.'); return; }
+  P.stride = false; P.rooted = true; P.rootT = 0; gainXP('mastery', 3);
+  splat(P.x, P.y - 40, 'Take Root!', '#70c050'); vfxRing(VTH.leaf || VTH.sand, P.x, P.y, rootR(), .5, 4); SHAKE = Math.max(SHAKE, .15);
+}
+function uproot() { if (!P.rooted) return; P.rooted = false; splat(P.x, P.y - 40, 'Uprooted', '#a0c080'); }
+function moriTick(dt) {
+  if (!S || !world) return;
+  if (!hasFruit('mori')) { P.rooted = P.stride = false; return; }
+  if (P.stride) { P.sta -= 8 * dt; if (P.sta <= 0) { P.sta = 0; P.stride = false; toast('Too tired to keep your trunk legs.'); } }
+  if (P.rooted) {
+    P.rootT += dt; P.sta = Math.min(100, P.sta + 6 * dt);
+    if (P.rootT >= .5) {
+      P.rootT = 0; const r = rootR(); let got = 0;
+      for (const e of world.enemies) { if (e.dead || e.tame || !e.t.hostile() || Math.hypot(e.x - P.x, (e.y - P.y) * 1.4) > r) continue;
+        const hp0 = e.hp, d = Math.max(1, Math.round(maxHit('mastery') * (.22 + moriLv() * .002))); damageEnemy(e, d, 'mastery', .2, { sure: true }); got += Math.max(0, hp0 - Math.max(0, e.hp)); e.slowT = Math.max(e.slowT || 0, .6);
+        if (Math.random() < .3) vfxEmit(VTH.leaf || VTH.sand, e.x, e.y - 8, 3, 30, { life: .4, up: 10 }); }
+      if (got) { S.hp = Math.min(maxHP(), S.hp + Math.max(1, Math.round(got * .3))); nutri(2 + got / Math.max(20, maxHP()) * 20); }
+    }
+  }
+  if ((S.nutri || 0) >= 100 && !P.bloom) { P.bloom = 1; splat(P.x, P.y - 44, 'In Bloom!', '#90e070'); feed('Your Nutrients are full: you regenerate 2% health every second until you spend them.', '#90e070'); }
+  if ((S.nutri || 0) < 100) P.bloom = 0;
+  if (P.bloom) { P.bloomT = (P.bloomT || 0) + dt; if (P.bloomT >= 1) { P.bloomT = 0; S.hp = Math.min(maxHP(), S.hp + Math.max(1, Math.round(maxHP() * .02))); } }
+  for (const e of world.enemies) if (e.wither > 0) { e.wither -= dt; e.slowT = Math.max(e.slowT || 0, .2); }
+}
+// rooted: you can't move but take 20% less damage; striding: 40% faster, 15% less damage
+function moriFx(k) {
+  if (P.rooted) return k === 'speed' ? 0 : k === 'def' ? .8 : 1;
+  if (P.stride) return k === 'speed' ? 1.4 : k === 'def' ? .85 : 1;
+  return 1;
+}
+// ---- the three techniques ----
+function moriCast(id) {
+  const a = ABIL[id], n = +id.slice(4);
+  if ((P.cd[id] || 0) > 0 || (P.gcd || 0) > 0 || !techReady(id)) return useTechX(id);
+  let target = null;
+  if (n === 1 || n === 3) {
+    const reach = n === 1 ? 170 : 90; let bd = 1e9;
+    for (const e of world.enemies) { if (e.dead || e.tame || !e.t.hostile()) continue; const dx = e.x - P.x, dy = e.y - P.y, along = dx * aim.x + dy * aim.y, side = Math.abs(dx * aim.y - dy * aim.x);
+      if (along < -6 || along > reach || side > (n === 1 ? 22 : 36)) continue; if (along < bd) { bd = along; target = e; } }
+    if (!target) { toast(n === 1 ? 'Nothing for your vines to grab.' : 'No one close enough to wither.'); return; }
+  }
+  const cd0 = P.cd[id] || 0; let r;
+  r = withFruit('mori', () => useTechX(id)); P.lastFruit = 'mori';
+  if (!((P.cd[id] || 0) > cd0)) return r;
+  if (n === 1) {
+    const e = target, dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1;
+    for (let i = 1; i < 8; i++) vfxEmit(VTH.leaf || VTH.sand, P.x + dx * i / 8, P.y - 10 + dy * i / 8, 1, 10, { life: .35 });
+    if (!e.t.boss && !e.t.dummy) { const nx = P.x + dx / d * 26, ny = P.y + dy / d * 26; if (free(nx, ny)) { e.x = nx; e.y = ny; } }
+    e.stun = Math.max(e.stun || 0, e.t.boss ? .5 : 1.3);
+    damageEnemy(e, Math.round(maxHit('mastery') * .9), 'mastery', 1, { sure: true }); splat(e.x, e.y - 34, 'Bound!', '#70c050');
+  }
+  if (n === 2) {
+    const big = (S.nutri || 0) >= 20; if (big) nutri(-20);
+    oshiWall(P.x + aim.x * 44, P.y + aim.y * 44, aim.x, aim.y, big ? 1.35 : 1);
+    const w = world.walls[world.walls.length - 1]; if (w) { w.tree = 1; w.t = w.max = big ? 12 : 8; }
+  }
+  if (n === 3) {
+    const e = target, big = (S.nutri || 0) >= 20; if (big) nutri(-20);
+    const hp0 = e.hp; damageEnemy(e, Math.round(maxHit('mastery') * (big ? 3.4 : 1.7)), 'mastery', 1.4, { sure: true });
+    const got = Math.max(0, hp0 - Math.max(0, e.hp)); S.hp = Math.min(maxHP(), S.hp + Math.max(1, Math.round(got * .5))); nutri(6);
+    e.wither = 8; splat(e.x, e.y - 36, big ? 'Withered!!' : 'Withered!', '#a0a070');
+    vfxEmit(VTH.leaf || VTH.sand, e.x, e.y - 14, 16, 40, { life: .7, up: -20 });
+  }
+  return r;
+}
+// withered enemies hit softer
+var _hurtPlayerAI = hurtPlayer;
+hurtPlayer = function (from, maxOverride, o) { if (from && from.wither > 0) maxOverride = Math.round((maxOverride || from.t.max || 10) * .6); return _hurtPlayerAI(from, maxOverride, o); };
+// withered enemies look gray and shrunken
+var _witherCache = new Map();
+function witherSprites(sp) {
+  if (!sp) return sp; if (_witherCache.has(sp)) return _witherCache.get(sp); let out = sp;
+  try { out = {}; for (const d in sp) out[d] = (sp[d] || []).map(fr => { const c = document.createElement('canvas'); c.width = fr.width; c.height = fr.height; const g = c.getContext('2d'); g.drawImage(fr, 0, 0); const im = g.getImageData(0, 0, c.width, c.height), a = im.data;
+    for (let i = 0; i < a.length; i += 4) { if (!a[i + 3]) continue; const l = a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11; a[i] = l * .8 + 30; a[i + 1] = l * .78 + 26; a[i + 2] = l * .6 + 16; } g.putImageData(im, 0, 0); return c; }); } catch (err) { out = sp; }
+  _witherCache.set(sp, out); return out;
+}
+// rooted / bloom / nutrients on the status line
+function moriBadge() {
+  const st = $('#status'); if (!st) return; let el = $('#moriBadge');
+  if (!el) { el = document.createElement('div'); el.id = 'moriBadge'; el.style.cssText = 'font-size:11px;line-height:1.25;margin-top:3px;padding:2px 6px;border-radius:6px;font-weight:700;background:#e6f4dc;color:#3a7020;display:none'; st.appendChild(el); }
+  const on = S && hasFruit('mori'); const h = on ? (P.rooted ? 'ROOTED · draining · ' : P.stride ? 'ROOT STRIDE · ' : '') + 'Nutrients ' + Math.floor(S.nutri || 0) + '/100' + (P.bloom ? ' · IN BLOOM' : '') : '';
+  if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; el.style.display = h ? 'block' : 'none'; }
+}
+// the root ring under you
+function drawRootRing(now) {
+  if (!P.rooted) return; const r = rootR();
+  ctx.save(); ctx.strokeStyle = 'rgba(90,150,60,.55)'; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.lineDashOffset = -now * 12; ctx.beginPath(); ctx.ellipse(P.x, P.y, r, r / 1.4, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+  for (let i = 0; i < 8; i++) { const an = i * Math.PI / 4 + Math.sin(now + i) * .1, rr = r * (.55 + (i % 3) * .15); ctx.strokeStyle = 'rgba(106,74,42,.55)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(P.x, P.y + 2); ctx.quadraticCurveTo(P.x + Math.cos(an) * rr * .5, P.y + Math.sin(an) * rr * .2 + 6, P.x + Math.cos(an) * rr, P.y + Math.sin(an) * rr / 1.4); ctx.stroke(); }
+}
+
+// ===================== v0.36: canon Devil Fruit weaknesses =====================
+// Every weakness here is one the story shows. Haki is the big one: it touches Logia bodies and gets past fruit defenses.
+var WEAK = {
+  all: 'Seawater (you sink) and seastone (it drains you and gets past your fruit\'s defenses).',
+  logia: 'Haki: Armament users can hit your real body.',
+  suna: 'Water: wet sand can be hit and can\'t turn intangible.',
+  mera: 'Magma: magma is hotter than fire. You can\'t dodge it and it burns you 25% harder.',
+  doru: 'Fire: your wax melts. Fire attacks hit you 40% harder.',
+  yami: 'Darkness pulls everything in, pain too: you take 20% more damage and can\'t turn intangible.',
+  gomu: 'Blades cut rubber, and Haki gets past it.',
+  goro: 'Rubber: lightning does nothing to rubber.',
+  bara: 'Haki gets past your split body.'
+};
+function weakText(f) {
+  const F = FRUITS[f]; if (!F) return ''; const k = [];
+  if (WEAK[f]) k.push(WEAK[f]); if ((F.logia || F.type === 'Logia') && f !== 'yami') k.push(WEAK.logia); k.push(WEAK.all);
+  return k.join(' ');
+}
+// seastone weapons: Smoker's jitte has a seastone tip
+['smoker', 'smokerIntro'].forEach(id => { if (ETYPES[id]) ETYPES[id].seastone = true; });
+function isFire(from, o) { return !!((o && (o.proj === 'magma' || o.proj === 'bomb')) || (from && from.t && ['mera', 'magu'].includes(from.t.fruit) && !from.fruitless)); }
+function isMagma(from, o) { return !!((o && o.proj === 'magma') || (from && from.t && from.t.fruit === 'magu' && !from.fruitless)); }
+function tipOnce(k, msg) { S.flags = S.flags || {}; if (S.flags['weak_' + k]) return; S.flags['weak_' + k] = 1; toast(msg); }
+// defenses that a weakness cancels
+var _fruitDefenseAJ = fruitDefense;
+fruitDefense = function (from, o) {
+  if (S.fruit && from && from.t && from.t.seastone) {
+    P.seaT = 3; P.sta = Math.max(0, P.sta - 12); splat(P.x, P.y - 44, 'Seastone!', '#7090c0');
+    tipOnce('sea', 'Seastone! It drains Devil Fruit users and gets past your fruit\'s defenses. Train Haki or keep your distance.'); return false;
+  }
+  if (hasFruit('mera') && isMagma(from, o)) { splat(P.x, P.y - 44, 'Magma beats fire!', '#ff7030'); tipOnce('magma', 'Magma is hotter than fire: your flame body can\'t escape it.'); return false; }
+  if (hasFruit('yami')) return false;
+  return _fruitDefenseAJ(from, o);
+};
+// extra damage you take from a weakness
+var _hurtPlayerAJ = hurtPlayer;
+hurtPlayer = function (from, maxOverride, o) {
+  o = o || {}; let mul = 1;
+  if (hasFruit('yami')) mul *= 1.2;
+  if (hasFruit('mera') && isMagma(from, o)) mul *= 1.25;
+  if (hasFruit('doru') && isFire(from, o)) { mul *= 1.4; splat(P.x, P.y - 44, 'Melting!', '#ff9040'); tipOnce('wax', 'Fire melts your wax!'); }
+  if (from && from.t && from.t.seastone && S.fruit) mul *= 1.15;
+  if (mul !== 1) maxOverride = Math.max(1, Math.round((maxOverride || (from && from.t && from.t.max) || 10) * mul));
+  return _hurtPlayerAJ(from, maxOverride, o);
+};
+// your fire and magma against enemy fruit users with a weakness
+function myFire(skill, o) { return skill === 'mastery' && (o && o.proj ? ['magma', 'fire'].includes(o.proj) : ['mera', 'magu'].includes(P.lastFruit || S.fruit)); }
+var _damageEnemyAJ = damageEnemy;
+damageEnemy = function (e, dmgMax, skill, kb, o) {
+  o = o || {}; const t = e && e.t;
+  if (t && !e.fruitless && S && S.fruit) {
+    if (t.fruit === 'mera' && skill === 'mastery' && (P.lastFruit || S.fruit) === 'magu') { o = Object.assign({}, o, { haki: true }); dmgMax *= 1.25; if (!e.magmaTip) { e.magmaTip = 1; splat(e.x, e.y - 40, 'Magma beats fire!', '#ff7030'); } }
+    if (t.fruit === 'doru' && myFire(skill, o)) { dmgMax *= 1.5; if (!e.waxTip) { e.waxTip = 1; splat(e.x, e.y - 40, 'Melting!', '#ff9040'); } }
+  }
+  return _damageEnemyAJ(e, dmgMax, skill, kb, o);
+};
+// seastone sap: 30% weaker and slower for a few seconds
+function weakFx(k) { if (!(P.seaT > 0)) return 1; return k === 'dmg' ? .7 : k === 'speed' ? .7 : 1; }
+function weakTick(dt) { if (P.seaT > 0) P.seaT -= dt; }
+
+Object.assign(window.__fl, { brewAll, BOOK, CREW, FRUITS, SEAS, BREW, forgeMenu, smeltAll, forge, RECIPES, excavate, readPG, openBox, steal, knockUp, cloudFall, SPOTS, hurtPlayer, buyPart, J_PRESETS, SHIPPARTS, drawJolly, drawShipCustom, refreshPlayerSprite, defaultLook, customLook, shipCanvas, atYard, setStyleSub: v => { styleSub = v; }, commission, launchShip, setSpec: v => { buildSpec = v; }, getSpec: () => buildSpec, shipMax, shipSpeed, crewCap, shipName, seaHostile, SIZES, WOODS, specMax, specSpeed, dayNow, battleOpts, turn, startBattle, FOES, rollRare, foundRare, offerRare, rareDay, pickRare, RARE, RARE_CH, useTechFx, takeFruit, treeInspect, fruitBagSection, fruitDetail, placeFruit, setFruitSel: v => { fruitSel = v; }, bagEat, bagStore, bagSell, plotMenu, searchChest: () => searchChest(), startFly, stopFly, flyInfo, canFly, pSolidAt, makeIcon, iconMotif, techTile, techPane, lockReason, renderHotbar, ICONS, setTechTab: v => { techTab = v; }, buildProps, spawnTownsfolk, TOWNS, skyWalkSecs, boardPane, waterFx, free, boardShip, leaveShip, galleyMenu, cookMeal, eatMeal, MEALS, assignJob, finishJobs, jobTick, gymMenu, gymBank, offlineGym, ORDERS, currentGoal, logPane, instructorTalk, makeShipMap, buffMul, GL_ORDER, maxHP, reverseMountain, enterSea, fm, fmBuy, fmFree, fmPointsTotal, fmSpent, buildTC, syncFruitBar, useFSlot, sigEditor, sigSave, setSigDraft: v => { sigDraft = v; }, getSigDraft: () => sigDraft, registerSigs, natureFx, fmRespec, VARIANTS, MODS, shapeOf, fruitTreePane2, genJobs, acceptJob, activeJobs, jobReward, turnInHere, jobsPaneHTML, abandonJob, boardIslands, turnInJob, groundsEnsure, GCFG, HFAM, BEAST, sellTrophies, trophyValue, hunterLogHTML, slayerMul, cbLv, makeBeast, killEnemy, txtBegin, hudPeek, toggleHelp, TXT, lotteryRoll, applyLottery, LTIER, NEWF, lotteryScreen, setLOT, fruitElsewhere, refreshUnlocks, fmTrees, fsAdd, fsRemove, fmA, fsTotalCost, fmDerive, fmFree, fmPointsTotal, FSPEC, fmHitMul, fmTick, fmSecondWind, fmReach, fmAggroMul, fmSailMul, fmGatherMul, natureFx, fmHpMul, sigSlots, buildTC, fsAll, fsCanAdd, fsLoc, feedWeapon, registerWeaponFruits, useWeaponFruit, readSlot, slotKey, showSlots, setSlot: i => { SLOT = i; }, getSlot: () => SLOT, barsTick, techReady, saveGame, say, showTitle, ALLF, trueRand, ZFORM, zFullSprite, zHybridSprite, cycleForm, zForm, zoanFx, isZoan, PLAN, themeOf, VFX, VRING, VSLASH, vfxTick, drawVFX, shapeOf, kibiTame, tameable, petsEnter, barMove, barDropTech, syncFruitBar, useSlot, useFSlot, aoe0, markHopefuls, hire, recruits, registerRecruits, recFx, recXP, crewCard, crewCap, talk7, CREW, fmSailMul, hydraSprite, drawHydras, POOLS, BODYF, bodySprite, startBody, fruitDefense, hasHaki, isSharp, isLogiaUser, hurtPlayer, shoot0, speed, NATURE, XPT, spawnEnemy, currentGoal, recFx, saltThrow, nightmare, weakText, weakFx, fruitDefense, damageEnemy, KEYSHIFT, moriQ, moriCast, moriTick, moriFx, rootR, uproot, hurtPlayer, zAirborne, wingTick, shadowSprites, pSolidAt, pFree, onWaterTile, kageSteal, kageQ, sunTick, moriaTick, STORY, CREW, isNight, talk, damageEnemy, toggleFollow, crewFollowers, spawnFollowers, crewMaxHP, crewKO, ragnirDown, elbaphTalk, ragnirWorthy, ETYPES, ZFORM, zStats, petsEnter, masteryXP, fsAdd, withWeapon, wfEq, registerWeaponFruits, useWeaponFruit, fmTrees, addPZone, spawnPet, kiloThornMul, kiloLeapStart, feedWeapon, zoanFx, natureFx, kiloW, kiloSet, kiloShift, kiloFx, kiloAbsorb, bondLv, bondHit, bondAdd, bondPoints, livingWeapon, petStance, setPetStance, petGrab, flav, KEYMAP, SHOPS, recFx, crewJobOptions, crewHasFruit, fruitElsewhere, leaveToSea, registerRecruits, crewRec, crewXP, crewPower, crewEquip, feedCrewFruit, promote, promoCost, canPromote, crewReady, crewDies, crewShipwreck, crewJobRisk, crewJobMul, jobHrs, repInfo, repVal, memorialMenu, poseTarget, giveEternal, drawLogPose, crewGearDrop, crewFrame, sigUnlocked, CGEAR, SIG, PAIRS, crewPair, fruitB, crewCard, deathChance, tagY, uiScale, applyUiScale, setFbarCollapsed, fbarCollapsed, bodySprite, pFree, canEat, eatAny, eatSecond, withFruit, toggleBurrow, surfaceUp, earthRoad, zStats, zFruit, wildPick, wildChance, rollRare, oshiCast, wallAt, techReady, fruitTechIds, fm, LTIER });
 }
 
 </script>
