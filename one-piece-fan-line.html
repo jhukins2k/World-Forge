@@ -123,7 +123,7 @@ textarea{width:100%;height:90px;font-family:monospace;font-size:12px;border:2px 
   <h1>One Piece<small>The Fan Line</small></h1>
   <div class="menu" id="tMenu"></div>
   <div class="box legends hide" id="tLegends"></div>
-  <p style="margin:0;font-size:13px;color:#303040">A free, non-commercial fan game · v0.38 · mouse and keyboard</p>
+  <p style="margin:0;font-size:13px;color:#303040">A free, non-commercial fan game · v0.39 · mouse and keyboard</p>
 </div>
 <div id="create" class="screen hide"></div>
 <div id="fade"></div>
@@ -9207,7 +9207,265 @@ function lunarTick() {
 var _flyInfoAM = flyInfo;
 flyInfo = function () { const fi = _flyInfoAM(); if (fi && S.race === 'lunarian' && fi.name !== 'Lunarian wings') { const ls = 3 + totalLevel() / 150; if (ls * 6 > fi.secs) return { secs: ls, name: 'Lunarian wings' }; } return fi; };
 
-Object.assign(window.__fl, { brewAll, BOOK, CREW, FRUITS, SEAS, BREW, forgeMenu, smeltAll, forge, RECIPES, excavate, readPG, openBox, steal, knockUp, cloudFall, SPOTS, hurtPlayer, buyPart, J_PRESETS, SHIPPARTS, drawJolly, drawShipCustom, refreshPlayerSprite, defaultLook, customLook, shipCanvas, atYard, setStyleSub: v => { styleSub = v; }, commission, launchShip, setSpec: v => { buildSpec = v; }, getSpec: () => buildSpec, shipMax, shipSpeed, crewCap, shipName, seaHostile, SIZES, WOODS, specMax, specSpeed, dayNow, battleOpts, turn, startBattle, FOES, rollRare, foundRare, offerRare, rareDay, pickRare, RARE, RARE_CH, useTechFx, takeFruit, treeInspect, fruitBagSection, fruitDetail, placeFruit, setFruitSel: v => { fruitSel = v; }, bagEat, bagStore, bagSell, plotMenu, searchChest: () => searchChest(), startFly, stopFly, flyInfo, canFly, pSolidAt, makeIcon, iconMotif, techTile, techPane, lockReason, renderHotbar, ICONS, setTechTab: v => { techTab = v; }, buildProps, spawnTownsfolk, TOWNS, skyWalkSecs, boardPane, waterFx, free, boardShip, leaveShip, galleyMenu, cookMeal, eatMeal, MEALS, assignJob, finishJobs, jobTick, gymMenu, gymBank, offlineGym, ORDERS, currentGoal, logPane, instructorTalk, makeShipMap, buffMul, GL_ORDER, maxHP, reverseMountain, enterSea, fm, fmBuy, fmFree, fmPointsTotal, fmSpent, buildTC, syncFruitBar, useFSlot, sigEditor, sigSave, setSigDraft: v => { sigDraft = v; }, getSigDraft: () => sigDraft, registerSigs, natureFx, fmRespec, VARIANTS, MODS, shapeOf, fruitTreePane2, genJobs, acceptJob, activeJobs, jobReward, turnInHere, jobsPaneHTML, abandonJob, boardIslands, turnInJob, groundsEnsure, GCFG, HFAM, BEAST, sellTrophies, trophyValue, hunterLogHTML, slayerMul, cbLv, makeBeast, killEnemy, txtBegin, hudPeek, toggleHelp, TXT, lotteryRoll, applyLottery, LTIER, NEWF, lotteryScreen, setLOT, fruitElsewhere, refreshUnlocks, fmTrees, fsAdd, fsRemove, fmA, fsTotalCost, fmDerive, fmFree, fmPointsTotal, FSPEC, fmHitMul, fmTick, fmSecondWind, fmReach, fmAggroMul, fmSailMul, fmGatherMul, natureFx, fmHpMul, sigSlots, buildTC, fsAll, fsCanAdd, fsLoc, feedWeapon, registerWeaponFruits, useWeaponFruit, readSlot, slotKey, showSlots, setSlot: i => { SLOT = i; }, getSlot: () => SLOT, barsTick, techReady, saveGame, say, showTitle, ALLF, trueRand, ZFORM, zFullSprite, zHybridSprite, cycleForm, zForm, zoanFx, isZoan, PLAN, themeOf, VFX, VRING, VSLASH, vfxTick, drawVFX, shapeOf, kibiTame, tameable, petsEnter, barMove, barDropTech, syncFruitBar, useSlot, useFSlot, aoe0, markHopefuls, hire, recruits, registerRecruits, recFx, recXP, crewCard, crewCap, talk7, CREW, fmSailMul, hydraSprite, drawHydras, POOLS, BODYF, bodySprite, startBody, fruitDefense, hasHaki, isSharp, isLogiaUser, hurtPlayer, shoot0, speed, NATURE, XPT, spawnEnemy, currentGoal, recFx, saltThrow, nightmare, useTech, speed, renderMenu, closeMenu, transportMenu, transportDests, takeTransport, marineNoShip, openVault, vaultMove, vaultOf, lunarWings, nekoTick, seaMenu, recruit, flyInfo, flyTick, drawWorldMap, worldPane, SEAS, updateSea, buildSeaBg, expandIsland, isoOf, wildTick, migrateIslandSave, BOULDERS, TERR, ISLANDS, getMap, MAPS, weakText, weakFx, fruitDefense, damageEnemy, KEYSHIFT, moriQ, moriCast, moriTick, moriFx, rootR, uproot, hurtPlayer, zAirborne, wingTick, shadowSprites, pSolidAt, pFree, onWaterTile, kageSteal, kageQ, sunTick, moriaTick, STORY, CREW, isNight, talk, damageEnemy, toggleFollow, crewFollowers, spawnFollowers, crewMaxHP, crewKO, ragnirDown, elbaphTalk, ragnirWorthy, ETYPES, ZFORM, zStats, petsEnter, masteryXP, fsAdd, withWeapon, wfEq, registerWeaponFruits, useWeaponFruit, fmTrees, addPZone, spawnPet, kiloThornMul, kiloLeapStart, feedWeapon, zoanFx, natureFx, kiloW, kiloSet, kiloShift, kiloFx, kiloAbsorb, bondLv, bondHit, bondAdd, bondPoints, livingWeapon, petStance, setPetStance, petGrab, flav, KEYMAP, SHOPS, recFx, crewJobOptions, crewHasFruit, fruitElsewhere, leaveToSea, registerRecruits, crewRec, crewXP, crewPower, crewEquip, feedCrewFruit, promote, promoCost, canPromote, crewReady, crewDies, crewShipwreck, crewJobRisk, crewJobMul, jobHrs, repInfo, repVal, memorialMenu, poseTarget, giveEternal, drawLogPose, crewGearDrop, crewFrame, sigUnlocked, CGEAR, SIG, PAIRS, crewPair, fruitB, crewCard, deathChance, tagY, uiScale, applyUiScale, setFbarCollapsed, fbarCollapsed, bodySprite, pFree, canEat, eatAny, eatSecond, withFruit, toggleBurrow, surfaceUp, earthRoad, zStats, zFruit, wildPick, wildChance, rollRare, oshiCast, wallAt, techReady, fruitTechIds, fm, LTIER });
+// ===================== v0.39: the ship creator =====================
+// Like a costume creator, but for ships: pick a frame and every section, watch the price change, start from a canon preset.
+// New ships are built by Galley-La in Water 7 (berries + materials + one day). Any shipyard can refit the looks.
+Object.assign(SIZES, {
+  schooner: { name: 'Schooner', crew: 5, hull: 170, speed: 116, guns: 1, W: 88, lumber: 14, cost: 35000, req: 15, desc: 'Sleek and quick, a little roomier than a sloop.' },
+  caravel: { name: 'Caravel', crew: 6, hull: 195, speed: 110, guns: 2, W: 92, lumber: 16, cost: 45000, req: 15, desc: 'A sturdy explorer\'s ship with a raised stern.' }
+});
+SIZE_ORDER.length = 0; SIZE_ORDER.push('sloop', 'schooner', 'caravel', 'brig', 'galleon');
+// structural sections: [id, name, price, {hull, speed, req, mats, desc}]
+var SX = {
+  bow: [['plain', 'Plain bow', 0, {}], ['ram', 'Iron ram', 8000, { hull: 15, req: 15, mats: { iron_bar: 4 }, desc: '+15 hull' }], ['clipper', 'Clipper bowsprit', 6000, { speed: 1.04, req: 10, desc: '+4% speed' }], ['forecastle', 'Raised forecastle', 10000, { hull: 25, speed: .98, req: 20, desc: '+25 hull, -2% speed' }]],
+  stern: [['flat', 'Flat stern', 0, {}], ['cabin', 'Round captain\'s cabin', 5000, { hull: 10, desc: '+10 hull' }], ['castle', 'High sterncastle', 12000, { hull: 35, speed: .97, req: 20, desc: '+35 hull, -3% speed' }], ['observatory', 'Observation deck', 9000, { hull: 10, req: 25, desc: '+10 hull, a lookout dome' }]],
+  deck: [['plain', 'Plain planks', 0, {}], ['lawn', 'Lawn deck', 6000, { req: 20, desc: 'Soft grass for napping' }], ['tangerine', 'Tangerine grove', 5000, { desc: 'A few tangerine trees' }], ['palms', 'Palm trees', 7000, { req: 15, desc: 'Island style' }], ['sweets', 'Sweets deck', 9000, { req: 25, desc: 'Cakes and frosting everywhere' }]]
+};
+// cosmetic pieces (refit at any shipyard): [id, name, price, req, mats]
+var SXL = {
+  fig: SHIPPARTS.fig.map(p => [p[0], p[1], p[2], p[3]]).concat([['mermaids', 'Twin mermaids with a cannon', 20000, 30, { gold_fragment: 1 }], ['flamingo', 'Flamingo in shades', 12000, 20], ['serpents', 'Twin sea serpents', 16000, 25], ['dinoskull', 'Dinosaur skull', 14000, 25], ['rook', 'Castle tower', 13000, 20, { iron_bar: 3 }], ['fox', 'Fox head', 9000, 15], ['tiger', 'White tiger', 12000, 20]]),
+  sail: SHIPPARTS.sail.map(p => [p[0], p[1], p[2], p[3]]).concat([['pink', 'Pink sails', 2500, 0], ['yellow', 'Yellow sails', 2500, 0], ['orange', 'Orange sails', 2500, 0], ['jolly', 'Sails in your flag colors', 3000, 0], ['gumdrop', 'Gumdrop sails', 6000, 15]]),
+  sshape: [['square', 'Square sails', 0, 0], ['lateen', 'Lateen (triangle) sails', 3000, 0], ['junk', 'Junk sails with battens', 5000, 10]],
+  hull: SHIPPARTS.hull.map(p => [p[0], p[1], p[2], p[3]]).concat([['black', 'Black paint', 4000, 5], ['pink', 'Pink paint', 4000, 5], ['yellow', 'Yellow paint', 4000, 5], ['orange', 'Orange paint', 4000, 5], ['jolly', 'Paint in your flag colors', 6000, 5]]),
+  trim: [['none', 'No trim', 0, 0], ['white', 'White trim', 1500, 0], ['red', 'Red trim', 2000, 0], ['gold', 'Gold trim', 9000, 20, { gold_fragment: 1 }], ['jolly', 'Trim in your flag colors', 2500, 0]]
+};
+var MARINE_FIGS = [['none', 'Standard Marine bow', 0, 0], ['seagull', 'Seagull', 3000, 0], ['dog', 'Dog head (like Garp\'s)', 8000, 0], ['lion', 'Lion', 8000, 0], ['shark', 'Shark', 8000, 0], ['whale', 'Whale', 10000, 0]];
+Object.assign(SAILC, { pink: '#f0a0c8', yellow: '#f8d860', orange: '#f09848', gumdrop: '#faf8f0' });
+Object.assign(HULLC, { black: ['#2a2a32', '#4a4a56'], pink: ['#d86aa0', '#f0a0c8'], yellow: ['#d8b040', '#f0d468'], orange: ['#d07434', '#f09a58'], mwhite: ['#e8ecf2', '#ffffff'] });
+var TRIMC = { white: '#f8f8f4', red: '#c83838', gold: '#e8c050' };
+function jollyCols() { const J = S.jolly || {}; const light = c => /^#f/i.test(c || ''); return light(J.bg) ? [J.fg || '#202020', J.bg] : [J.bg || '#202020', J.fg || '#f4f0e6']; }
+function pieceOf(cat, id) { return (SX[cat] || SXL[cat] || []).find(p => p[0] === id); }
+// stats now include the sections
+function secFx(sp) { let hull = 0, spd = 1, req = 0, cost = 0; const mats = {}; for (const cat of ['bow', 'stern', 'deck']) { const p = pieceOf(cat, sp[cat] || SX[cat][0][0]); if (!p) continue; const o = p[3]; hull += o.hull || 0; spd *= o.speed || 1; req = Math.max(req, o.req || 0); cost += p[2]; for (const k in o.mats || {}) mats[k] = (mats[k] || 0) + o.mats[k]; } return { hull, spd, req, cost, mats }; }
+function specMax(sp) { const z = SIZES[sp.size], w = WOODS[sp.wood], p = PLATES[sp.plate]; return Math.round(z.hull * w.hull + p.hull + secFx(sp).hull); }
+function specSpeed(sp) { const z = SIZES[sp.size], w = WOODS[sp.wood], p = PLATES[sp.plate], r = RIGS[sp.rig]; return Math.round(z.speed * w.speed * r.speed * secFx(sp).spd * ((sp.specials || []).includes('paddle') ? 1.12 : 1) + p.speed); }
+function specReq(sp) { return Math.max(SIZES[sp.size].req, WOODS[sp.wood].req, PLATES[sp.plate].req, RIGS[sp.rig].req, secFx(sp).req, ...(sp.specials || []).map(s => SPECIALS[s].req)); }
+function specCost(sp) { return SIZES[sp.size].cost + PLATES[sp.plate].cost + RIGS[sp.rig].cost + (sp.specials || []).reduce((a, s) => a + SPECIALS[s].cost, 0) + secFx(sp).cost; }
+function specMats(sp) { const z = SIZES[sp.size], w = WOODS[sp.wood], m = Object.assign({}, secFx(sp).mats); m[w.item] = (m[w.item] || 0) + z.lumber; if (sp.plate === 'iron') m.iron_bar = (m.iron_bar || 0) + 10; return m; }
+// ---- presets: canon ships to start from (fully editable) ----
+var SHIP_PRESETS = [
+  { id: 'merry', name: 'Going Merry style', who: 'Straw Hat Pirates (first ship)', spec: { size: 'caravel', wood: 'oak', plate: 'none', rig: 'single', specials: [], bow: 'plain', stern: 'cabin', deck: 'tangerine' }, look: { fig: 'ram', sail: 'white', sshape: 'square', hull: 'wood', trim: 'white', emblem: true, flag: true } },
+  { id: 'sunny', name: 'Thousand Sunny style', who: 'Straw Hat Pirates', spec: { size: 'brig', wood: 'adam', plate: 'none', rig: 'double', specials: ['burst', 'paddle'], bow: 'plain', stern: 'observatory', deck: 'lawn' }, look: { fig: 'lion', sail: 'white', sshape: 'square', hull: 'wood', trim: 'white', emblem: true, flag: true, nest: true } },
+  { id: 'oro', name: 'Oro Jackson style', who: 'Roger Pirates', spec: { size: 'galleon', wood: 'adam', plate: 'none', rig: 'triple', specials: ['burst'], bow: 'forecastle', stern: 'castle', deck: 'plain' }, look: { fig: 'mermaids', sail: 'red', sshape: 'square', hull: 'dark', trim: 'gold', emblem: true, flag: true, lanterns: true } },
+  { id: 'moby', name: 'Moby Dick style', who: 'Whitebeard Pirates', spec: { size: 'galleon', wood: 'ironwood', plate: 'none', rig: 'triple', specials: [], bow: 'plain', stern: 'castle', deck: 'plain' }, look: { fig: 'whale', sail: 'white', sshape: 'square', hull: 'white', trim: 'none', emblem: true, flag: true } },
+  { id: 'redforce', name: 'Red Force style', who: 'Red Hair Pirates', spec: { size: 'galleon', wood: 'teak', plate: 'none', rig: 'triple', specials: [], bow: 'forecastle', stern: 'castle', deck: 'palms' }, look: { fig: 'dragon', sail: 'white', sshape: 'square', hull: 'red', trim: 'gold', emblem: true, flag: true, lanterns: true } },
+  { id: 'qmc', name: 'Queen Mama Chanter style', who: 'Big Mom Pirates', spec: { size: 'galleon', wood: 'oak', plate: 'none', rig: 'triple', specials: [], bow: 'plain', stern: 'castle', deck: 'sweets' }, look: { fig: 'none', sail: 'gumdrop', sshape: 'square', hull: 'pink', trim: 'white', emblem: true, flag: true } },
+  { id: 'flamingo', name: 'Numancia Flamingo style', who: 'Donquixote Pirates', spec: { size: 'brig', wood: 'teak', plate: 'none', rig: 'double', specials: [], bow: 'clipper', stern: 'castle', deck: 'plain' }, look: { fig: 'flamingo', sail: 'pink', sshape: 'square', hull: 'pink', trim: 'white', emblem: true, flag: true } },
+  { id: 'yuda', name: 'Perfume Yuda style', who: 'Kuja Pirates', spec: { size: 'caravel', wood: 'teak', plate: 'none', rig: 'single', specials: [], bow: 'plain', stern: 'castle', deck: 'plain' }, look: { fig: 'serpents', sail: 'red', sshape: 'junk', hull: 'red', trim: 'gold', emblem: true, flag: false, lanterns: true } },
+  { id: 'punk', name: 'Victoria Punk style', who: 'Kid Pirates', spec: { size: 'brig', wood: 'ironwood', plate: 'iron', rig: 'double', specials: [], bow: 'ram', stern: 'flat', deck: 'plain' }, look: { fig: 'dinoskull', sail: 'orange', sshape: 'square', hull: 'black', trim: 'red', emblem: true, flag: true } },
+  { id: 'castello', name: 'Nostra Castello style', who: 'Firetank Pirates', spec: { size: 'brig', wood: 'ironwood', plate: 'iron', rig: 'double', specials: [], bow: 'forecastle', stern: 'castle', deck: 'plain' }, look: { fig: 'rook', sail: 'black', sshape: 'square', hull: 'dark', trim: 'none', emblem: true, flag: true } },
+  { id: 'foxy', name: 'Sexy Foxy style', who: 'Foxy Pirates', spec: { size: 'schooner', wood: 'pine', plate: 'none', rig: 'single', specials: [], bow: 'clipper', stern: 'cabin', deck: 'plain' }, look: { fig: 'fox', sail: 'white', sshape: 'square', hull: 'orange', trim: 'white', emblem: true, flag: true } },
+  { id: 'happo', name: 'Happo Navy flagship style', who: 'Happo Navy', spec: { size: 'caravel', wood: 'oak', plate: 'none', rig: 'single', specials: [], bow: 'plain', stern: 'castle', deck: 'plain' }, look: { fig: 'tiger', sail: 'white', sshape: 'junk', hull: 'dark', trim: 'gold', emblem: true, flag: false } },
+  { id: 'plain', name: 'Plain sloop', who: 'A blank start', spec: { size: 'sloop', wood: 'oak', plate: 'none', rig: 'single', specials: [], bow: 'plain', stern: 'flat', deck: 'plain' }, look: { fig: 'none', sail: 'white', sshape: 'square', hull: 'wood', trim: 'none', emblem: true, flag: false } }
+];
+// ready-made boats at any shipyard: no customizing, sail away today
+var GENERIC_BOATS = [
+  { id: 'fishing', name: 'Fishing boat', cost: 8000, spec: { size: 'sloop', wood: 'pine', plate: 'none', rig: 'single', specials: [], bow: 'plain', stern: 'flat', deck: 'plain' }, look: { sail: 'patched' } },
+  { id: 'msloop', name: 'Merchant sloop', cost: 16000, spec: { size: 'sloop', wood: 'oak', plate: 'none', rig: 'single', specials: [], bow: 'plain', stern: 'cabin', deck: 'plain' }, look: {} },
+  { id: 'mschooner', name: 'Merchant schooner', cost: 30000, spec: { size: 'schooner', wood: 'oak', plate: 'none', rig: 'single', specials: [], bow: 'plain', stern: 'cabin', deck: 'plain' }, look: {} },
+  { id: 'mcaravel', name: 'Merchant caravel', cost: 42000, spec: { size: 'caravel', wood: 'oak', plate: 'none', rig: 'single', specials: [], bow: 'plain', stern: 'castle', deck: 'plain' }, look: { hull: 'dark' } }
+];
+// ---- Marines: a standard warship that grows with rank; only the figurehead changes ----
+function marineSpec() { const cap = (S.merit || 0) >= (RANKS.find(r => r[1] === 'Captain') || [1e9])[0]; return { size: cap ? 'galleon' : 'brig', wood: cap ? 'ironwood' : 'oak', plate: 'iron', rig: cap ? 'triple' : 'double', specials: [], bow: 'forecastle', stern: 'castle', deck: 'plain', marine: true, name: (cap ? 'Marine Warship ' : 'Marine Brig ') + (S.name || '').slice(0, 10) }; }
+function marineLook(fig) { return Object.assign(defaultShipLook(), { fig: fig || (S.shipLook && S.shipLook.fig) || 'none', sail: 'white', hull: 'mwhite', trim: 'none', sshape: 'square', emblem: true, flag: true, stripe: true }); }
+function issueMarineShip() { const old = S.custom && S.custom.marine ? S.custom.size : null, sp = marineSpec(); if (old === sp.size && S.ship === 'custom') return false; S.ship = 'custom'; S.custom = sp; S.shipLook = marineLook(); S.shipHp = shipMax(); shipCanvases.player = null; return true; }
+var _marineShipCheckAN = marineShipCheck;
+marineShipCheck = function () {
+  const had = S && S.flags && S.flags.mShip; _marineShipCheckAN();
+  if (!S || S.faction !== 'marine' || !S.flags.mShip) return;
+  if (!had || !(S.custom && S.custom.marine)) { issueMarineShip(); return; }
+  if (S.custom.marine && marineSpec().size !== S.custom.size && issueMarineShip()) setTimeout(() => say(['Marine HQ: "Captain ' + S.name + ', you are given command of a full Marine warship."', 'Your figurehead was moved over to the new ship.']), 300);
+};
+// ---- drawing ----
+var _lookOv = null;
+function drawShipCustom(c, x, y, spec) {
+  spec = spec || (S.ship === 'custom' ? S.custom : null);
+  const L = Object.assign(defaultShipLook(), S.shipLook || {}, _lookOv || {}), W = spec ? SIZES[spec.size].W : 96, masts = spec ? RIGS[spec.rig].masts : 1, J = jollyCols();
+  const sail = L.sail === 'jolly' ? J[0] : SAILC[L.sail] || SAILC.white;
+  let [hc, hl] = L.hull === 'jolly' ? [J[0], J[1]] : HULLC[L.hull] || HULLC.wood; if (spec && L.hull === 'wood') [hc, hl] = WOODS[spec.wood].col;
+  const sp = spec ? spec.specials || [] : [], bow = spec ? spec.bow || 'plain' : 'plain', stern = spec ? spec.stern || (spec ? 'flat' : 'cabin') : 'cabin', deck = spec ? spec.deck || 'plain' : 'plain';
+  if (sp.includes('paddle')) { EO(c, x + W * .42 - 11, y + 26, x + W * .42 + 11, y + 48, '#7a5636'); for (let i = 0; i < 4; i++) R(c, x + W * .42 - 1, y + 27 + i * 5, 2, 3, '#4a3020'); }
+  // stern structures sit behind the hull line
+  if (stern === 'castle') { BX(c, x + 2, y + 10, 30, 22, hc); R(c, x + 4, y + 12, 26, 3, hl); for (let i = 0; i < 3; i++) R(c, x + 7 + i * 8, y + 18, 4, 5, '#f8d870'); R(c, x + 1, y + 8, 32, 3, OS); for (let i = 0; i < 5; i++) R(c, x + 3 + i * 7, y + 5, 2, 4, OS); }
+  if (stern === 'cabin' || (!spec && S.ship === 'merry')) { BX(c, x + 6, y + 17, 26, 15, hl); EO(c, x + 4, y + 13, x + 34, y + 21, hc); E(c, x + 15, y + 22, x + 23, y + 29, '#f8d870'); }
+  if (stern === 'observatory') { BX(c, x + 8, y + 15, 20, 17, hc); EO(c, x + 6, y + 6, x + 30, y + 20, '#a8d8f0'); R(c, x + 12, y + 9, 6, 2, '#e8f8ff'); }
+  if (bow === 'forecastle') { BX(c, x + W - 32, y + 22, 26, 10, hc); R(c, x + W - 30, y + 23, 22, 2, hl); R(c, x + W - 33, y + 20, 28, 2, OS); }
+  // hull
+  c.fillStyle = OS; c.beginPath(); c.moveTo(x, y + 30); c.lineTo(x + W, y + 30); c.lineTo(x + W - 10, y + 52); c.lineTo(x + 10, y + 52); c.closePath(); c.fill();
+  c.fillStyle = hc; c.beginPath(); c.moveTo(x + 2, y + 31); c.lineTo(x + W - 2, y + 31); c.lineTo(x + W - 11, y + 51); c.lineTo(x + 11, y + 51); c.closePath(); c.fill();
+  R(c, x + 4, y + 31, W - 8, 4, hl); R(c, x + 8, y + 42, W - 16, 1, OS);
+  if (L.hull === 'mwhite') R(c, x + 6, y + 38, W - 12, 3, '#3060c0');
+  else if (L.stripe) R(c, x + 6, y + 38, W - 12, 2, '#f0f0f0');
+  const trim = L.trim === 'jolly' ? J[1] : TRIMC[L.trim]; if (trim) { R(c, x + 3, y + 31, W - 6, 2, trim); R(c, x + 11, y + 49, W - 22, 1, trim); }
+  if (spec && spec.plate === 'iron') { R(c, x + 12, y + 45, W - 24, 1, '#8a8a96'); for (let i = x + 14; i < x + W - 14; i += 7) R(c, i, y + 47, 1, 1, '#c8c8d4'); }
+  if (spec && spec.plate === 'seastone') R(c, x + 13, y + 49, W - 26, 2, '#3a4a6a');
+  if (bow === 'ram') { c.fillStyle = OS; c.beginPath(); c.moveTo(x + W - 9, y + 42); c.lineTo(x + W + 12, y + 47); c.lineTo(x + W - 9, y + 52); c.closePath(); c.fill(); c.fillStyle = '#8a8a96'; c.beginPath(); c.moveTo(x + W - 8, y + 43); c.lineTo(x + W + 9, y + 47); c.lineTo(x + W - 8, y + 51); c.closePath(); c.fill(); }
+  if (bow === 'clipper') { c.strokeStyle = '#6e4628'; c.lineWidth = 2; c.beginPath(); c.moveTo(x + W - 6, y + 31); c.lineTo(x + W + 20, y + 20); c.stroke(); }
+  const guns = 3 + (S.shipUp.cannon || 0) + (spec ? Math.floor(SIZES[spec.size].guns / 2) : 0), span = W - 32; for (let i = 0; i < guns; i++) E(c, x + 16 + i * (span / guns), y + 36, x + 21 + i * (span / guns), y + 40, OS);
+  // deck
+  const dx0 = x + (stern === 'flat' ? 10 : 36), dx1 = x + W - (bow === 'forecastle' ? 34 : 12);
+  if (deck === 'lawn') R(c, dx0, y + 27, dx1 - dx0, 4, '#5cbc5c');
+  if (deck === 'tangerine' || S.shipUp.garden) for (const tx of [dx1 - 14, dx0 + 4].slice(0, deck === 'tangerine' ? 2 : 1)) { R(c, tx + 5, y + 22, 2, 9, '#6e4628'); E(c, tx, y + 13, tx + 12, y + 24, '#3c9c4c'); R(c, tx + 3, y + 16, 2, 2, '#f09030'); R(c, tx + 7, y + 19, 2, 2, '#f09030'); }
+  if (deck === 'palms') for (const tx of [dx0 + 4, dx1 - 10]) { R(c, tx + 3, y + 14, 2, 17, '#8a6a3a'); for (const [a, b2] of [[-8, 2], [8, 2], [-6, -2], [6, -2]]) { c.strokeStyle = '#3c9c4c'; c.lineWidth = 2; c.beginPath(); c.moveTo(tx + 4, y + 14); c.lineTo(tx + 4 + a, y + 14 + b2 + 4); c.stroke(); } }
+  if (deck === 'sweets') { const cols = ['#f8b8d0', '#fff4d8', '#a87048', '#f8d860']; for (let i = 0; i < 4; i++) { const tx = dx0 + 4 + i * ((dx1 - dx0 - 14) / 3); BX(c, tx, y + 21, 10, 10, cols[i]); R(c, tx, y + 21, 10, 3, '#fafafa'); R(c, tx + 4, y + 17, 2, 4, '#e84848'); } }
+  if (sp.includes('burst')) BX(c, x + 1, y + 24, 9, 7, '#505060');
+  if (sp.includes('gaon')) { BX(c, x + W - 16, y + 25, 12, 7, '#404050'); E(c, x + W - 6, y + 26, x + W - 1, y + 31, OS); }
+  // masts and sails
+  const main = Math.floor(masts / 2);
+  for (let i = 0; i < masts; i++) {
+    const mx = Math.round(x + W * (i + 1) / (masts + 1)) - 2, isMain = i === main, top = isMain ? -30 : -22, half = masts === 1 ? 27 : masts === 2 ? 19 : 15, st = isMain ? -18 : -10;
+    BX(c, mx, y + top, 4, 31 - top, '#6e4628');
+    if (isMain && L.nest) BX(c, mx - 6, y + top + 4, 16, 6, '#8a5a34');
+    c.fillStyle = OS;
+    if (L.sshape === 'lateen') { c.beginPath(); c.moveTo(mx + 4, y + top + 2); c.lineTo(mx + 4 + half + 6, y + 22); c.lineTo(mx + 2 - half + 4, y + 22); c.closePath(); c.fill(); c.fillStyle = sail; c.beginPath(); c.moveTo(mx + 4, y + top + 5); c.lineTo(mx + 4 + half + 3, y + 21); c.lineTo(mx + 2 - half + 7, y + 21); c.closePath(); c.fill(); }
+    else { c.beginPath(); c.moveTo(mx + 2 - half + 1, y + st); c.lineTo(mx + 2 + half - 1, y + st); c.lineTo(mx + 2 + half + 3, y + 22); c.lineTo(mx + 2 - half - 3, y + 22); c.closePath(); c.fill(); c.fillStyle = sail; c.beginPath(); c.moveTo(mx + 2 - half + 2, y + st + 1); c.lineTo(mx + 2 + half - 2, y + st + 1); c.lineTo(mx + 2 + half + 2, y + 21); c.lineTo(mx + 2 - half - 2, y + 21); c.closePath(); c.fill();
+      if (L.sshape === 'junk') for (let k = 1; k < 5; k++) R(c, mx + 2 - half - 1, y + st + k * ((21 - st) / 5), half * 2 + 2, 1, OS); }
+    if (L.sail === 'striped') for (let k = 0; k < 4; k++) R(c, mx + 2 - half - 1, y + st + 3 + k * ((21 - st) / 4), half * 2 + 2, 3, '#d04848');
+    if (L.sail === 'patched') R(c, mx + 2 - half + 4, y + st + 6, 7, 6, '#c8b890');
+    if (L.sail === 'gumdrop') { const gc = ['#e84868', '#58b858', '#f8c830', '#5878e8']; for (let k = 0; k < 7; k++) E(c, mx - half + 5 + (k * 13) % (half * 2 - 6), y + st + 4 + (k * 7) % (20 - st), mx - half + 9 + (k * 13) % (half * 2 - 6), y + st + 8 + (k * 7) % (20 - st), gc[k % 4]); }
+    const marine = spec && spec.marine;
+    if (isMain && L.emblem) { if (marine) drawMarineEmblem(c, mx + 2, y + st + (21 - st) / 2, masts === 1 ? 1 : .8); else { const s = masts === 1 ? 1 : .8; drawJolly(c, mx + 2 - 16 * s, y + st + (21 - st) / 2 - 12 * s, s, S.jolly); } }
+    if (isMain && L.flag) { R(c, mx + 1, y + top - 14, 1, 14, OS); c.fillStyle = OS; c.fillRect(mx + 2, y + top - 14, 18, 13); if (marine) { R(c, mx + 3, y + top - 13, 16, 11, '#f8f8f8'); drawMarineEmblem(c, mx + 11, y + top - 8, .45); } else drawJolly(c, mx + 3, y + top - 13, .5, S.jolly); }
+  }
+  if (L.lanterns) { for (const lx of [x + 6, x + W - 8]) { R(c, lx, y + 22, 1, 6, OS); EO(c, lx - 3, y + 26, lx + 4, y + 32, '#f8d870'); } }
+  drawFigure(c, x + W - 96, y, L.fig);
+}
+function drawMarineEmblem(c, cx, cy, s) {
+  const P2 = (x, y, w, h, col) => R(c, Math.round(cx + x * s), Math.round(cy + y * s), Math.max(1, Math.round(w * s)), Math.max(1, Math.round(h * s)), col);
+  P2(-10, -4, 8, 3, '#3060c0'); P2(2, -4, 8, 3, '#3060c0'); P2(-6, -2, 4, 3, '#3060c0'); P2(2, -2, 4, 3, '#3060c0'); P2(-2, -1, 4, 5, '#3060c0'); P2(-12, 6, 24, 3, '#3060c0');
+}
+// new figureheads (drawn at the bow tip, like the old ones)
+var _drawFigureAN = drawFigure;
+drawFigure = function (c, x, y, fig) {
+  const X = x + 92, Y = y + 18, P2 = (a, b, w, h, col) => R(c, X + a, Y + b, w, h, col);
+  switch (fig) {
+    case 'mermaids': for (const d of [-1, 1]) { const ox = d < 0 ? 0 : 10; E(c, X + ox, Y - 2 + 0, X + ox + 6, Y + 4, '#f0c8a8'); R(c, X + ox + 1, Y - 4, 4, 2, '#e8c050'); E(c, X + ox - 1, Y + 4, X + ox + 7, Y + 12, '#e070a0'); } EO(c, X + 5, Y + 4, X + 11, Y + 10, '#404050'); break;
+    case 'flamingo': EO(c, X + 2, Y + 4, X + 8, Y + 14, '#f0a0c8'); R(c, X + 6, Y - 4, 3, 10, '#f0a0c8'); EO(c, X + 6, Y - 8, X + 14, Y - 2, '#f0a0c8'); R(c, X + 9, Y - 6, 5, 2, '#202020'); R(c, X + 13, Y - 4, 4, 2, '#303030'); break;
+    case 'serpents': for (const d of [0, 7]) { c.strokeStyle = OS; c.lineWidth = 4; c.beginPath(); c.moveTo(X + d, Y + 12); c.quadraticCurveTo(X + d + 10, Y + 4, X + d + 4, Y - 6); c.stroke(); c.strokeStyle = '#58a858'; c.lineWidth = 2; c.stroke(); E(c, X + d + 2, Y - 10, X + d + 10, Y - 4, '#58a858'); R(c, X + d + 7, Y - 8, 1, 1, '#f8f040'); } break;
+    case 'dinoskull': EO(c, X, Y - 2, X + 16, Y + 10, '#ece4d0'); R(c, X + 3, Y + 1, 4, 3, '#303030'); R(c, X + 9, Y + 1, 3, 3, '#303030'); for (let i = 0; i < 4; i++) R(c, X + 3 + i * 3, Y + 8, 2, 3, '#ece4d0'); R(c, X + 14, Y + 3, 4, 5, '#ece4d0'); break;
+    case 'rook': BX(c, X, Y - 2, 14, 16, '#9a9aa6'); for (let i = 0; i < 3; i++) R(c, X + 1 + i * 5, Y - 6, 3, 4, '#9a9aa6'); R(c, X + 5, Y + 3, 4, 5, '#303040'); break;
+    case 'fox': EO(c, X, Y, X + 14, Y + 12, '#e88838'); c.fillStyle = '#e88838'; c.beginPath(); c.moveTo(X + 1, Y + 2); c.lineTo(X + 3, Y - 6); c.lineTo(X + 6, Y + 1); c.fill(); c.beginPath(); c.moveTo(X + 8, Y + 1); c.lineTo(X + 11, Y - 6); c.lineTo(X + 13, Y + 2); c.fill(); E(c, X + 8, Y + 6, X + 18, Y + 11, '#fafafa'); R(c, X + 16, Y + 7, 2, 2, '#202020'); R(c, X + 5, Y + 4, 2, 2, '#202020'); break;
+    case 'tiger': EO(c, X, Y, X + 16, Y + 13, '#f4f4f0'); for (const sx of [3, 7, 11]) R(c, X + sx, Y + 1, 2, 4, '#303030'); R(c, X + 4, Y + 6, 2, 2, '#4080c0'); R(c, X + 10, Y + 6, 2, 2, '#4080c0'); E(c, X + 6, Y + 8, X + 12, Y + 12, '#f8d0d0'); break;
+    case 'dog': EO(c, X, Y, X + 15, Y + 12, '#f0e8d8'); EO(c, X - 2, Y + 1, X + 3, Y + 10, '#c8a878'); E(c, X + 9, Y + 5, X + 19, Y + 11, '#f0e8d8'); R(c, X + 17, Y + 6, 3, 2, '#202020'); R(c, X + 6, Y + 3, 2, 2, '#202020'); break;
+    case 'seagull': EO(c, X, Y, X + 13, Y + 11, '#fafafa'); c.fillStyle = '#f0c030'; c.beginPath(); c.moveTo(X + 12, Y + 4); c.lineTo(X + 19, Y + 6); c.lineTo(X + 12, Y + 8); c.fill(); R(c, X + 7, Y + 3, 2, 2, '#202020'); R(c, X, Y + 9, 13, 2, '#3060c0'); break;
+    default: return _drawFigureAN(c, x, y, fig);
+  }
+};
+// ---- the creator ----
+var SD = null, sdTab = 'presets';
+function sdInit() {
+  const cur = S.ship === 'custom' && S.custom ? S.custom : null;
+  SD = { spec: Object.assign({ size: 'sloop', wood: 'oak', plate: 'none', rig: 'single', specials: [], bow: 'plain', stern: 'flat', deck: 'plain', name: '' }, cur ? JSON.parse(JSON.stringify(cur)) : {}), look: Object.assign(defaultShipLook(), { trim: 'none', sshape: 'square' }, JSON.parse(JSON.stringify(S.shipLook || {}))) };
+  if (!cur) SD.spec.name = '';
+}
+var STRUCT = ['size', 'wood', 'plate', 'rig', 'specials', 'bow', 'stern', 'deck'];
+function sdIsNew() { const cur = S.ship === 'custom' && S.custom ? S.custom : null; if (!cur || cur.marine) return S.faction !== 'marine'; return STRUCT.some(k => JSON.stringify(cur[k] || (SX[k] ? SX[k][0][0] : k === 'specials' ? [] : '')) !== JSON.stringify(SD.spec[k] || (SX[k] ? SX[k][0][0] : k === 'specials' ? [] : ''))); }
+function owns2(cat, id) { const p = pieceOf(cat, id) || (cat === 'fig' && MARINE_FIGS.find(q => q[0] === id)); return !p || !p[2] || S.shipParts.includes(cat + ':' + id); }
+function lookCost(look) { let cost = 0, req = 0; const mats = {}, marine = S.faction === 'marine'; for (const cat of marine ? ['fig'] : ['fig', 'sail', 'sshape', 'hull', 'trim']) { const id = look[cat]; const p = S.faction === 'marine' && cat === 'fig' ? MARINE_FIGS.find(q => q[0] === id) : pieceOf(cat, id); if (!p || owns2(cat, id)) continue; cost += p[2]; req = Math.max(req, p[3] || 0); for (const k in p[4] || {}) mats[k] = (mats[k] || 0) + p[4][k]; } for (const ex of marine ? [] : ['nest', 'lanterns', 'flag', 'stripe']) { const p = SHIPPARTS.extra.find(q => q[0] === ex); if (look[ex] && p && p[2] && !S.shipParts.includes('extra:' + ex)) { cost += p[2]; req = Math.max(req, p[3] || 0); } } return { cost, req, mats }; }
+function sdQuote() {
+  const marine = S.faction === 'marine', isNew = !marine && sdIsNew(), lc = lookCost(SD.look);
+  if (!isNew) return { isNew, cost: lc.cost, req: lc.req, mats: lc.mats, where: marine ? 'any Marine port or shipyard' : 'any shipyard' };
+  const mats = specMats(SD.spec); for (const k in lc.mats) mats[k] = (mats[k] || 0) + lc.mats[k];
+  return { isNew, cost: specCost(SD.spec) + lc.cost, req: Math.max(specReq(SD.spec), lc.req), mats, where: 'Galley-La, Water 7' };
+}
+function creatorPane() {
+  if (!SD) sdInit(); const marine = S.faction === 'marine', q = sdQuote(), sp = SD.spec, Lk = SD.look;
+  const tabs = marine ? [['fig', 'Figurehead'], ['name', 'Name']] : [['presets', 'Presets'], ['frame', 'Frame'], ['bow', 'Bow'], ['stern', 'Stern'], ['deck', 'Deck'], ['build', 'Build & specials'], ['sails', 'Sails'], ['fig', 'Figurehead'], ['paint', 'Paint'], ['extras', 'Extras'], ['name', 'Name'], ['boats', 'Ready-made boats']];
+  if (marine && !['fig', 'name'].includes(sdTab)) sdTab = 'fig';
+  const price = (n, req) => (n ? ' · ฿' + n.toLocaleString('en-US') : '') + (req ? ' · SW ' + req : '');
+  const opt = (label, on, attr) => sgOpt(label, on, attr);
+  let body = '';
+  if (marine && !S.flags.mShip) body = '<p>You don\'t have your own ship yet. Marine HQ gives you command of one at <b>' + M_SHIP_RANK + '</b>.</p>';
+  else if (sdTab === 'presets') body = '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">' + SHIP_PRESETS.map((p, i) => '<button data-sdp="' + i + '" style="background:#fff;border:2px solid #c0c0cc;border-radius:8px;padding:4px;cursor:pointer;text-align:left"><canvas data-sdpc="' + i + '" width="130" height="110" style="width:100%;image-rendering:pixelated;background:#78b8e8;border-radius:5px"></canvas><div style="font-weight:700;font-size:12px">' + esc(p.name) + '</div><div style="font-size:11px;color:#707080">' + esc(p.who) + ' · ฿' + (specCost(p.spec) + lookCost(Object.assign({}, SD.look, p.look)).cost).toLocaleString('en-US') + '</div></button>').join('') + '</div><p style="font-size:12px;color:#707080">Pick a preset to load it, then change anything you like in the other tabs.</p>';
+  else if (sdTab === 'frame') body = sgRow('Frame (sets crew, hull, speed and guns)', SIZE_ORDER.map(k => opt(SIZES[k].name + ' · crew ' + SIZES[k].crew + ' · ' + SIZES[k].hull + ' hull' + price(SIZES[k].cost, SIZES[k].req), sp.size === k, 'data-sds="size" data-v="' + k + '"')).join('')) + '<p style="font-size:12px;color:#606070">' + esc(SIZES[sp.size].desc) + '</p>';
+  else if (['bow', 'stern', 'deck'].includes(sdTab)) body = sgRow({ bow: 'Bow', stern: 'Stern', deck: 'Deck' }[sdTab], SX[sdTab].map(p => opt(p[1] + price(p[2], p[3].req) + (p[3].desc ? ' · ' + p[3].desc : ''), (sp[sdTab] || SX[sdTab][0][0]) === p[0], 'data-sds="' + sdTab + '" data-v="' + p[0] + '"')).join(''));
+  else if (sdTab === 'build') { const ok = min => !min || SIZE_ORDER.indexOf(sp.size) >= SIZE_ORDER.indexOf(min);
+    body = sgRow('Wood (needs lumber of that kind)', Object.keys(WOODS).map(k => opt(WOODS[k].name + (WOODS[k].req ? ' · SW ' + WOODS[k].req : ''), sp.wood === k, 'data-sds="wood" data-v="' + k + '"')).join('')) +
+      sgRow('Plating', Object.keys(PLATES).map(k => opt(PLATES[k].name + price(PLATES[k].cost, PLATES[k].req), sp.plate === k, 'data-sds="plate" data-v="' + k + '"')).join('')) +
+      sgRow('Masts', Object.keys(RIGS).map(k => opt(RIGS[k].name + price(RIGS[k].cost, RIGS[k].req) + (RIGS[k].min && !ok(RIGS[k].min) ? ' · ' + SIZES[RIGS[k].min].name + '+' : ''), sp.rig === k, 'data-sds="rig" data-v="' + k + '"')).join('')) +
+      sgRow('Specials (click to add or remove)', Object.keys(SPECIALS).map(k => opt(SPECIALS[k].name + price(SPECIALS[k].cost, SPECIALS[k].req) + (SPECIALS[k].min && !ok(SPECIALS[k].min) ? ' · ' + SIZES[SPECIALS[k].min].name + '+' : ''), (sp.specials || []).includes(k), 'data-sdsp="' + k + '"')).join('')); }
+  else if (sdTab === 'sails') body = sgRow('Sail shape', SXL.sshape.map(p => opt(p[1] + (owns2('sshape', p[0]) ? '' : price(p[2], p[3])), Lk.sshape === p[0], 'data-sdl="sshape" data-v="' + p[0] + '"')).join('')) + sgRow('Sail color', SXL.sail.map(p => opt(p[1] + (owns2('sail', p[0]) ? '' : price(p[2], p[3])), Lk.sail === p[0], 'data-sdl="sail" data-v="' + p[0] + '"')).join('')) + sgRow('Emblem', opt('Jolly Roger on the sail', Lk.emblem, 'data-sdx="emblem"'));
+  else if (sdTab === 'fig') body = sgRow('Figurehead', (marine ? MARINE_FIGS : SXL.fig).map(p => opt(p[1] + (owns2('fig', p[0]) ? '' : price(p[2], p[3])), Lk.fig === p[0], 'data-sdl="fig" data-v="' + p[0] + '"')).join('')) + (marine ? '<p style="font-size:12px;color:#606070">Marine ships are standard issue: only the figurehead at the bow can be changed.</p>' : '');
+  else if (sdTab === 'paint') body = sgRow('Hull paint', SXL.hull.map(p => opt(p[1] + (owns2('hull', p[0]) ? '' : price(p[2], p[3])), Lk.hull === p[0], 'data-sdl="hull" data-v="' + p[0] + '"')).join('')) + sgRow('Trim', SXL.trim.map(p => opt(p[1] + (owns2('trim', p[0]) ? '' : price(p[2], p[3])), Lk.trim === p[0], 'data-sdl="trim" data-v="' + p[0] + '"')).join('')) + '<p style="font-size:12px;color:#606070">"Flag colors" options use your Jolly Roger\'s colors, so the ship always matches your flag.</p>';
+  else if (sdTab === 'extras') body = sgRow('Extras (click to switch on or off)', SHIPPARTS.extra.filter(p => p[0] !== 'emblem').map(p => opt(p[1] + (p[2] && !S.shipParts.includes('extra:' + p[0]) ? price(p[2], p[3]) : '') + (Lk[p[0]] ? ' ✓' : ''), !!Lk[p[0]], 'data-sdx="' + p[0] + '"')).join(''));
+  else if (sdTab === 'name') body = '<div style="display:flex;gap:6px;align-items:center"><input data-sdname maxlength="22" value="' + esc(sp.name || (S.custom && S.custom.name) || '') + '" placeholder="Name your ship" style="font:inherit;padding:5px;border:2px solid #a0a0b0;border-radius:6px;flex:1"><button class="btn" data-sdnameok>Set name</button></div>';
+  else if (sdTab === 'boats') body = '<p style="font-size:12px;color:#606070">Plain boats with no special look, sold ready to sail. Buy one at any shipyard (Loguetown or Water 7) and take it today.</p>' + GENERIC_BOATS.map((b, i) => '<div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #e0e0d8"><canvas data-gbc="' + i + '" width="120" height="100" style="width:120px;image-rendering:pixelated;background:#78b8e8;border-radius:5px"></canvas><div style="flex:1"><b>' + b.name + '</b><br><span style="font-size:12px">' + SIZES[b.spec.size].name + ' · crew ' + SIZES[b.spec.size].crew + ' · hull ' + specMax(b.spec) + ' · speed ' + specSpeed(b.spec) + '</span></div><button class="btn" data-gbb="' + i + '">Buy · ฿' + b.cost.toLocaleString('en-US') + '</button></div>').join('');
+  const mats = Object.entries(q.mats || {}).map(([k, n]) => (ITEMS[k] ? ITEMS[k].name : k) + ' ' + invCount(k) + '/' + n).join(', ');
+  const stat = (marine && !S.flags.mShip) ? '' : '<div style="font-size:12px;line-height:1.5">' + SIZES[sp.size].name + ' · crew ' + SIZES[sp.size].crew + '<br>Hull ' + specMax(sp) + ' · speed ' + specSpeed(sp) + ' · armor ' + Math.round(specArmor(sp) * 100) + '%</div>' +
+    '<div style="font-size:13px;margin-top:6px;padding:6px;background:#fff;border:2px solid #d0d0c8;border-radius:8px"><b>' + (q.isNew ? 'New ship' : 'Refit') + ': ฿' + q.cost.toLocaleString('en-US') + '</b>' + (q.req ? '<br>Shipwright ' + q.req + ' (you: ' + L('shipwright') + ')' : '') + (mats ? '<br>Materials: ' + esc(mats) : '') + '<br><span style="color:#707080">' + (q.isNew ? 'Built by ' + q.where + ', ready tomorrow' : 'Done on the spot at ' + q.where) + '</span></div>' +
+    '<div style="display:flex;gap:6px;margin-top:6px"><button class="btn" data-sdgo style="flex:1;background:#3878d0;color:#fff">' + (q.isNew ? 'Commission it' : q.cost ? 'Pay & refit' : 'Apply') + '</button><button class="btn" data-sdreset>Reset</button></div>';
+  return '<div style="display:flex;gap:14px;height:100%"><div style="width:250px;flex:none;display:flex;flex-direction:column;gap:6px;overflow:auto"><canvas data-sdpv width="150" height="110" style="width:240px;height:176px;flex:none;image-rendering:pixelated;background:#78b8e8;border:3px solid #303040;border-radius:10px"></canvas>' + stat + '</div>' +
+    '<div style="flex:1;overflow:auto"><div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px">' + tabs.map(([k, n]) => sgOpt(n, sdTab === k, 'data-sdt="' + k + '"')).join('') + '</div>' + body + '</div></div>';
+}
+function sdDraw(cv, spec, look) { const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.clearRect(0, 0, cv.width, cv.height); const wl = cv.height * .8; R(x, 0, wl, cv.width, cv.height - wl, '#5898e8'); for (let i = 0; i < 7; i++) R(x, i * 22, wl + 5 + (i % 2) * 5, 10, 1, '#b8dcff'); const W = (spec ? SIZES[spec.size].W : 96) + 16, sc = Math.min(1, (cv.width - 8) / W), y = Math.max(46 * sc, wl - 48 * sc); _lookOv = look; try { drawShipFit(x, 4, y, cv.width - 8, spec); } finally { _lookOv = null; } }
+function bindCreator(mn) {
+  if (!SD) sdInit(); const re = () => renderMenu();
+  mn.querySelectorAll('[data-sdt]').forEach(b => b.onclick = () => { sdTab = b.dataset.sdt; re(); });
+  mn.querySelectorAll('[data-sdp]').forEach(b => b.onclick = () => { const p = SHIP_PRESETS[+b.dataset.sdp]; SD.spec = Object.assign({}, SD.spec, JSON.parse(JSON.stringify(p.spec))); SD.look = Object.assign(defaultShipLook(), { trim: 'none', sshape: 'square' }, p.look); sdTab = 'frame'; toast('Loaded ' + p.name + '. Change anything you like.'); re(); });
+  mn.querySelectorAll('[data-sds]').forEach(b => b.onclick = () => { SD.spec[b.dataset.sds] = b.dataset.v; const ok = min => !min || SIZE_ORDER.indexOf(SD.spec.size) >= SIZE_ORDER.indexOf(min); if (!ok(RIGS[SD.spec.rig].min)) SD.spec.rig = 'single'; SD.spec.specials = (SD.spec.specials || []).filter(s => ok(SPECIALS[s].min)); re(); });
+  mn.querySelectorAll('[data-sdsp]').forEach(b => b.onclick = () => { const k = b.dataset.sdsp, ok = !SPECIALS[k].min || SIZE_ORDER.indexOf(SD.spec.size) >= SIZE_ORDER.indexOf(SPECIALS[k].min); if (!ok) { toast(SPECIALS[k].name + ' needs a ' + SIZES[SPECIALS[k].min].name + ' or bigger.'); return; } const s = SD.spec.specials = SD.spec.specials || []; if (s.includes(k)) s.splice(s.indexOf(k), 1); else s.push(k); re(); });
+  mn.querySelectorAll('[data-sdl]').forEach(b => b.onclick = () => { SD.look[b.dataset.sdl] = b.dataset.v; re(); });
+  mn.querySelectorAll('[data-sdx]').forEach(b => b.onclick = () => { SD.look[b.dataset.sdx] = !SD.look[b.dataset.sdx]; re(); });
+  const nm = mn.querySelector('[data-sdname]'), nok = mn.querySelector('[data-sdnameok]'); if (nok) nok.onclick = () => { SD.spec.name = (nm.value || '').trim().slice(0, 22); if (S.ship === 'custom' && S.custom && !sdIsNew()) { S.custom.name = SD.spec.name || S.custom.name; saveGame(); toast('Renamed to the ' + S.custom.name + '.'); } re(); };
+  const go = mn.querySelector('[data-sdgo]'); if (go) go.onclick = () => sdCommit();
+  const rs = mn.querySelector('[data-sdreset]'); if (rs) rs.onclick = () => { sdInit(); re(); };
+  mn.querySelectorAll('[data-gbb]').forEach(b => b.onclick = () => buyGenericBoat(+b.dataset.gbb));
+  const pv = mn.querySelector('[data-sdpv]'); if (pv) sdDraw(pv, SD.spec, SD.look);
+  mn.querySelectorAll('[data-sdpc]').forEach(cv => { const p = SHIP_PRESETS[+cv.dataset.sdpc]; sdDraw(cv, p.spec, Object.assign(defaultShipLook(), { trim: 'none', sshape: 'square' }, p.look)); });
+  mn.querySelectorAll('[data-gbc]').forEach(cv => { const b = GENERIC_BOATS[+cv.dataset.gbc]; sdDraw(cv, b.spec, Object.assign(defaultShipLook(), { emblem: false }, b.look)); });
+}
+function hasMats(m) { return Object.entries(m).every(([k, n]) => invCount(k) >= n); }
+function payMats(m) { for (const [k, n] of Object.entries(m)) takeItem(k, n); }
+function ownLook(look) { for (const cat of ['fig', 'sail', 'sshape', 'hull', 'trim']) if (look[cat] && !owns2(cat, look[cat])) S.shipParts.push(cat + ':' + look[cat]); for (const ex of ['nest', 'lanterns', 'flag', 'stripe']) if (look[ex] && !S.shipParts.includes('extra:' + ex)) S.shipParts.push('extra:' + ex); }
+function sdCommit() {
+  const q = sdQuote(), marine = S.faction === 'marine';
+  if (marine && !S.flags.mShip) { toast('You get your own ship at ' + M_SHIP_RANK + '.'); return; }
+  if (q.req && L('shipwright') < q.req) { toast('This needs Shipwright ' + q.req + ' (you have ' + L('shipwright') + ').'); return; }
+  if (!hasMats(q.mats)) { toast('Missing materials: ' + Object.entries(q.mats).filter(([k, n]) => invCount(k) < n).map(([k, n]) => (ITEMS[k] ? ITEMS[k].name : k) + ' ' + invCount(k) + '/' + n).join(', ')); return; }
+  if (S.berries < q.cost) { toast('That costs ฿' + q.cost.toLocaleString('en-US') + ' (you have ฿' + S.berries.toLocaleString('en-US') + ').'); return; }
+  if (q.isNew) {
+    if (!atGalley()) { toast('Only Galley-La in Water 7 can build a new ship. Shipyards elsewhere can refit paint, sails and figureheads.'); return; }
+    if (S.shipBuild) { toast('Galley-La is already building your ship.'); return; }
+    S.berries -= q.cost; payMats(q.mats); ownLook(SD.look);
+    const name = (SD.spec.name || '').trim().slice(0, 22) || (S.name + '\'s ' + SIZES[SD.spec.size].name);
+    S.shipBuild = { spec: Object.assign(JSON.parse(JSON.stringify(SD.spec)), { name }), look: JSON.parse(JSON.stringify(SD.look)), ready: dayNow() + 1 };
+    gainXP('shipwright', Math.round(q.cost / 150)); SD = null; closeMenu();
+    say([['Iceburg', 'Nma. A ' + WOODS[S.shipBuild.spec.wood].name.toLowerCase() + ' ' + SIZES[S.shipBuild.spec.size].name.toLowerCase() + ', built to your design.'], ['Iceburg', 'Galley-La will work through the night. Come back to Dock 1 tomorrow.'], 'The ' + name + ' will be ready in one in-game day.']);
+    return;
+  }
+  if (!(atYard() || atGalley() || (marine && world.m.port))) { toast('Refit at a shipyard (Loguetown or Water 7).'); return; }
+  S.berries -= q.cost; payMats(q.mats); ownLook(SD.look);
+  S.shipLook = Object.assign(S.shipLook || defaultShipLook(), JSON.parse(JSON.stringify(SD.look))); if (marine) S.shipLook = marineLook(SD.look.fig);
+  if (S.custom && SD.spec.name) S.custom.name = SD.spec.name.slice(0, 22);
+  shipCanvases.player = null; saveGame(); toast(q.cost ? 'The shipwrights refit your ship. ฿' + q.cost.toLocaleString('en-US') + ' paid.' : 'Your ship\'s look is updated.'); renderMenu();
+}
+function buyGenericBoat(i) {
+  const b = GENERIC_BOATS[i]; if (S.faction === 'marine') { toast('Marines sail the ships HQ assigns.'); return; }
+  if (!(atYard() || atGalley())) { toast('Ready-made boats are sold at shipyards (Loguetown or Water 7).'); return; }
+  if (S.shipBuild) { toast('Wait until Galley-La finishes your new ship.'); return; }
+  if (S.berries < b.cost) { toast('The ' + b.name + ' costs ฿' + b.cost.toLocaleString('en-US') + '.'); return; }
+  ask('Trade in your ' + shipName() + ' for a ' + b.name + ' (฿' + b.cost.toLocaleString('en-US') + ')? Your old ship is sold for scrap.', [{ label: 'Buy it', fn: () => { S.berries -= b.cost; S.ship = 'custom'; S.custom = Object.assign(JSON.parse(JSON.stringify(b.spec)), { name: S.name + '\'s ' + b.name.toLowerCase(), generic: true }); S.shipLook = Object.assign(defaultShipLook(), { emblem: false, trim: 'none', sshape: 'square' }, b.look); S.shipHp = shipMax(); shipCanvases.player = null; SD = null; saveGame(); closeMenu(); say(['The ' + b.name + ' is yours. Crew capacity ' + crewCap() + ', hull ' + shipMax() + '.']); } }, { label: 'Not now', fn: null }]);
+}
+// launching a ship built from the creator brings its look with it
+var _launchShipAN = launchShip;
+launchShip = function () { const look = S.shipBuild && S.shipBuild.look; _launchShipAN(); if (look) { S.shipLook = Object.assign(defaultShipLook(), look); shipCanvases.player = null; saveGame(); } };
+// the Style menu: "Ship parts" and "Build a ship" become one Ship creator tab
+var _stylePaneAN = stylePane;
+stylePane = function () {
+  if (styleSub === 'build') styleSub = 'ship';
+  let out = _stylePaneAN();
+  out = out.replace(/<button[^>]*data-ssub="ship"[^>]*>[^<]*<\/button>/, sgOpt('Ship creator', styleSub === 'ship', 'data-ssub="ship"')).replace(/<button[^>]*data-ssub="build"[^>]*>[^<]*<\/button>/, '');
+  if (styleSub === 'ship') { const i = out.indexOf('</div>'); out = out.slice(0, i + 6) + creatorPane(); }
+  return out;
+};
+var _renderMenuAN = renderMenu;
+renderMenu = function () { _renderMenuAN(); const mn = $('#menu'); if (mn && menuTab === 'style' && styleSub === 'ship') bindCreator(mn); };
+var _closeMenuAN = closeMenu;
+closeMenu = function () { SD = null; return _closeMenuAN(); };
+// art export hook (used to render every sprite to PNG for artists)
+window.__art = { LOOKS, RACES, makeSprites, playerLook, FRUITS, ITEMS, drawIcon, makeIcon, ABIL, drawTree, drawBush, drawSign, drawTent, drawShip, drawFigure: (c, x, y, f) => drawFigure(c, x, y, f), J_PRESETS, drawJolly, PALETTE, SKINS, HAIRS, J_BG, J_FG, J_HC, SAILC, HULLC, spr: k => spr(k), getMap, ISLANDS, SHIP_PRESETS, GENERIC_BOATS, drawShipCustom: (c, x, y, s) => drawShipCustom(c, x, y, s), get S() { return S; } };
+
+Object.assign(window.__fl, { brewAll, BOOK, CREW, FRUITS, SEAS, BREW, forgeMenu, smeltAll, forge, RECIPES, excavate, readPG, openBox, steal, knockUp, cloudFall, SPOTS, hurtPlayer, buyPart, J_PRESETS, SHIPPARTS, drawJolly, drawShipCustom, refreshPlayerSprite, defaultLook, customLook, shipCanvas, atYard, setStyleSub: v => { styleSub = v; }, commission, launchShip, setSpec: v => { buildSpec = v; }, getSpec: () => buildSpec, shipMax, shipSpeed, crewCap, shipName, seaHostile, SIZES, WOODS, specMax, specSpeed, dayNow, battleOpts, turn, startBattle, FOES, rollRare, foundRare, offerRare, rareDay, pickRare, RARE, RARE_CH, useTechFx, takeFruit, treeInspect, fruitBagSection, fruitDetail, placeFruit, setFruitSel: v => { fruitSel = v; }, bagEat, bagStore, bagSell, plotMenu, searchChest: () => searchChest(), startFly, stopFly, flyInfo, canFly, pSolidAt, makeIcon, iconMotif, techTile, techPane, lockReason, renderHotbar, ICONS, setTechTab: v => { techTab = v; }, buildProps, spawnTownsfolk, TOWNS, skyWalkSecs, boardPane, waterFx, free, boardShip, leaveShip, galleyMenu, cookMeal, eatMeal, MEALS, assignJob, finishJobs, jobTick, gymMenu, gymBank, offlineGym, ORDERS, currentGoal, logPane, instructorTalk, makeShipMap, buffMul, GL_ORDER, maxHP, reverseMountain, enterSea, fm, fmBuy, fmFree, fmPointsTotal, fmSpent, buildTC, syncFruitBar, useFSlot, sigEditor, sigSave, setSigDraft: v => { sigDraft = v; }, getSigDraft: () => sigDraft, registerSigs, natureFx, fmRespec, VARIANTS, MODS, shapeOf, fruitTreePane2, genJobs, acceptJob, activeJobs, jobReward, turnInHere, jobsPaneHTML, abandonJob, boardIslands, turnInJob, groundsEnsure, GCFG, HFAM, BEAST, sellTrophies, trophyValue, hunterLogHTML, slayerMul, cbLv, makeBeast, killEnemy, txtBegin, hudPeek, toggleHelp, TXT, lotteryRoll, applyLottery, LTIER, NEWF, lotteryScreen, setLOT, fruitElsewhere, refreshUnlocks, fmTrees, fsAdd, fsRemove, fmA, fsTotalCost, fmDerive, fmFree, fmPointsTotal, FSPEC, fmHitMul, fmTick, fmSecondWind, fmReach, fmAggroMul, fmSailMul, fmGatherMul, natureFx, fmHpMul, sigSlots, buildTC, fsAll, fsCanAdd, fsLoc, feedWeapon, registerWeaponFruits, useWeaponFruit, readSlot, slotKey, showSlots, setSlot: i => { SLOT = i; }, getSlot: () => SLOT, barsTick, techReady, saveGame, say, showTitle, ALLF, trueRand, ZFORM, zFullSprite, zHybridSprite, cycleForm, zForm, zoanFx, isZoan, PLAN, themeOf, VFX, VRING, VSLASH, vfxTick, drawVFX, shapeOf, kibiTame, tameable, petsEnter, barMove, barDropTech, syncFruitBar, useSlot, useFSlot, aoe0, markHopefuls, hire, recruits, registerRecruits, recFx, recXP, crewCard, crewCap, talk7, CREW, fmSailMul, hydraSprite, drawHydras, POOLS, BODYF, bodySprite, startBody, fruitDefense, hasHaki, isSharp, isLogiaUser, hurtPlayer, shoot0, speed, NATURE, XPT, spawnEnemy, currentGoal, recFx, saltThrow, nightmare, mk, getSD: () => SD, setSD: v => { SD = v; }, sdInit, sdQuote, sdCommit, sdIsNew, SHIP_PRESETS, GENERIC_BOATS, buyGenericBoat, issueMarineShip, marineSpec, specMax, specSpeed, specCost, specMats, launchShip, drawShipCustom, creatorPane, useTech, speed, renderMenu, closeMenu, transportMenu, transportDests, takeTransport, marineNoShip, openVault, vaultMove, vaultOf, lunarWings, nekoTick, seaMenu, recruit, flyInfo, flyTick, drawWorldMap, worldPane, SEAS, updateSea, buildSeaBg, expandIsland, isoOf, wildTick, migrateIslandSave, BOULDERS, TERR, ISLANDS, getMap, MAPS, weakText, weakFx, fruitDefense, damageEnemy, KEYSHIFT, moriQ, moriCast, moriTick, moriFx, rootR, uproot, hurtPlayer, zAirborne, wingTick, shadowSprites, pSolidAt, pFree, onWaterTile, kageSteal, kageQ, sunTick, moriaTick, STORY, CREW, isNight, talk, damageEnemy, toggleFollow, crewFollowers, spawnFollowers, crewMaxHP, crewKO, ragnirDown, elbaphTalk, ragnirWorthy, ETYPES, ZFORM, zStats, petsEnter, masteryXP, fsAdd, withWeapon, wfEq, registerWeaponFruits, useWeaponFruit, fmTrees, addPZone, spawnPet, kiloThornMul, kiloLeapStart, feedWeapon, zoanFx, natureFx, kiloW, kiloSet, kiloShift, kiloFx, kiloAbsorb, bondLv, bondHit, bondAdd, bondPoints, livingWeapon, petStance, setPetStance, petGrab, flav, KEYMAP, SHOPS, recFx, crewJobOptions, crewHasFruit, fruitElsewhere, leaveToSea, registerRecruits, crewRec, crewXP, crewPower, crewEquip, feedCrewFruit, promote, promoCost, canPromote, crewReady, crewDies, crewShipwreck, crewJobRisk, crewJobMul, jobHrs, repInfo, repVal, memorialMenu, poseTarget, giveEternal, drawLogPose, crewGearDrop, crewFrame, sigUnlocked, CGEAR, SIG, PAIRS, crewPair, fruitB, crewCard, deathChance, tagY, uiScale, applyUiScale, setFbarCollapsed, fbarCollapsed, bodySprite, pFree, canEat, eatAny, eatSecond, withFruit, toggleBurrow, surfaceUp, earthRoad, zStats, zFruit, wildPick, wildChance, rollRare, oshiCast, wallAt, techReady, fruitTechIds, fm, LTIER });
 }
 
 </script>
