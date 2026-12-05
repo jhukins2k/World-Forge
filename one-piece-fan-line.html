@@ -114,7 +114,7 @@ textarea{width:100%;height:90px;font-family:monospace;font-size:12px;border:2px 
   <div id="hotbar" class="box"></div>
   <div id="feed"></div>
   <div id="boss" class="box hide"><span id="bossN"></span><div class="bar"><i id="bossHp" style="background:#e04848;width:100%"></i></div></div>
-  <div id="help" data-v="2"><b>WASD</b> move · <b>Click</b> attack · <b>Right click</b>/<b>Space</b> dodge · <b>1–0</b> hotbar · <b>Shift+1–6</b>/<b>R F C</b> fruit bar · <b>E</b> interact · <b>Tab</b> skills · <b>K</b> techniques<br><b>I</b> bag · <b>B</b> fruit book · <b>N</b> fruit tree · <b>H</b> Armament · <b>T</b> territory · <b>G</b> pickpocket · <b>Y</b> style · <b>V</b> fly · <b>M</b> map · <b>L</b> log · <b>Q</b>/<b>Shift+Q</b> fruit form (beast, burrow, weight, roots, shadows) · <b>P</b> pet orders · <b>?</b> hide</div>
+  <div id="help" data-v="2"><b>WASD</b> move · <b>Click</b> attack · <b>Right click</b>/<b>Space</b> dodge · <b>1–0</b> hotbar · <b>Shift+1–6</b>/<b>R F C</b> fruit bar · <b>E</b> interact · <b>Tab</b> skills · <b>K</b> techniques<br><b>I</b> bag · <b>B</b> fruit book · <b>N</b> fruit tree · <b>H</b> Armament · <b>T</b> territory · <b>G</b> pickpocket · <b>Y</b> style · <b>V</b> fly · <b>M</b> map · <b>L</b> log · <b>Q</b>/<b>Shift+Q</b> fruit form (beast, burrow, weight, roots, shadows) · <b>P</b> pet orders · <b>Shift+M</b> world map · <b>?</b> hide</div>
 </div>
 <div id="toast" class="box hide"></div>
 <div id="dialog" class="box hide"><span id="dText"></span> <span class="more" id="dMore">▼</span><div id="choices"></div></div>
@@ -123,7 +123,7 @@ textarea{width:100%;height:90px;font-family:monospace;font-size:12px;border:2px 
   <h1>One Piece<small>The Fan Line</small></h1>
   <div class="menu" id="tMenu"></div>
   <div class="box legends hide" id="tLegends"></div>
-  <p style="margin:0;font-size:13px;color:#303040">A free, non-commercial fan game · v0.36 · mouse and keyboard</p>
+  <p style="margin:0;font-size:13px;color:#303040">A free, non-commercial fan game · v0.38 · mouse and keyboard</p>
 </div>
 <div id="create" class="screen hide"></div>
 <div id="fade"></div>
@@ -1535,7 +1535,7 @@ function startPlay() {
   if (!S.hp || S.hp <= 0) S.hp = maxHP();
   $('#title').classList.add('hide'); $('#create').classList.add('hide'); $('#hud').classList.remove('hide');
   mode = 'play'; P.haki = maxHaki(); P.arm = false;
-  enterMap(S.map, S.x, S.y); P.dir = S.dir || 'down';
+  migrateIslandSave(); enterMap(S.map, S.x, S.y); P.dir = S.dir || 'down';
   P.cd = {}; refreshUnlocks(true); updateHakiRow();
 }
 
@@ -1843,7 +1843,9 @@ function render() {
     else if (it.e) {
       const e = it.e, t = e.t, sc = t.scale || 1;
       if (t.logia && (!e.fruitless || t.immortal)) for (let i = 0; i < 3; i++) E(ctx, e.x - 8 + Math.sin(now * 3 + i * 2) * 6, e.y - 30 + i * 8 + Math.cos(now * 2 + i) * 3, e.x + 8 + Math.sin(now * 3 + i * 2) * 6, e.y - 22 + i * 8, 'rgba(230,230,240,.35)');
+      const _inv = e.invis > 0; if (_inv) ctx.globalAlpha = P.sense > 0 ? .55 : .1;
       drawEntity(e.wither > 0 ? witherSprites(spr(t.look)) : spr(t.look), e.x, e.y, e.dir, ['chase', 'wander', 'dashing'].includes(e.state), e.anim, e.wither > 0 ? sc * .88 : sc, e.hurt > 0);
+      if (_inv) ctx.globalAlpha = 1;
       if (t.axe) { const ax = e.x + (e.dir === 'left' ? -14 : 12) * sc, ay = e.y - 18 * sc; BX(ctx, ax - 2, ay - 6, 5, 16, '#82563a'); BX(ctx, ax - 6, ay - 10, 13, 8, '#c8ccd8'); }
       if (e.stun > 0) txt('*', e.x, e.y - 34 * sc - 2, '#f8d030', 10);
       if (e.state === 'wind' || e.state === 'charge') txt(e.state === 'charge' ? '!!' : '!', e.x, e.y - 34 * sc - 4, '#ff4040', 12);
@@ -1982,8 +1984,9 @@ function unlocksFor(sk) {
 }
 const HAKIHOW = { observation: 'Awaken it: learn from a certain chef at the Baratie, or reach level 30 in any combat skill.', armament: 'Awaken it: a fateful fight in Loguetown, or reach level 30 in any combat skill.', conqueror: 'Some people are born with it. A storm in Loguetown will reveal whether you are one of them.' };
 function renderMenu() {
-  const tabs = [['skills', 'Skills (C)'], ['tech', 'Techniques (K)'], ['bag', 'Bag (I)'], ['book', 'Fruit Book (B)'], ['fruit', 'Fruit tree (N)'], ['terr', 'Territory (T)'], ['style', 'Style (Y)'], ['log', 'Log (L)'], ['crew', 'Crew'], ['save', 'Save'], ['controls', 'Controls']];
+  const tabs = [['skills', 'Skills (C)'], ['tech', 'Techniques (K)'], ['bag', 'Bag (I)'], ['book', 'Fruit Book (B)'], ['fruit', 'Fruit tree (N)'], ['terr', 'Territory (T)'], ['style', 'Style (Y)'], ['log', 'Log (L)'], ['crew', 'Crew'], ['world', 'World'], ['save', 'Save'], ['controls', 'Controls']];
   if (shopId) tabs.unshift(['shop', SHOPS[shopId].name]);
+  if (vaultKind) tabs.unshift(['vault', vaultKind === 'bank' ? 'Marine Depot' : 'Treasure stash']);
   let pane = '';
   if (menuTab === 'shop' && shopId) {
     const sh2 = SHOPS[shopId]; const owned = id => ITEMS[id].type === 'upgrade' && (S.shipUp[ITEMS[id].up] || 0) >= ITEMS[id].tier;
@@ -2040,10 +2043,14 @@ function renderMenu() {
   } else if (menuTab === 'fruit') { pane = fruitTreePane2();
   } else if (menuTab === 'terr') { pane = territoryPane();
   } else if (menuTab === 'style') { pane = stylePane();
+  } else if (menuTab === 'vault' && vaultKind) {
+    pane = vaultPane();
+  } else if (menuTab === 'world') {
+    pane = worldPane();
   } else if (menuTab === 'save') {
     pane = '<p>The game saves automatically to this browser when you change islands and every 30 seconds. Browser storage can be cleared, so copy a save code to keep a backup.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn" id="mSave">Save now</button><button class="btn" id="mCopy">Copy save code</button><button class="btn" id="mLoad">Load code below</button><button class="btn" id="mQuit">Save and quit to title</button></div><textarea id="mCode" placeholder="Paste a save code here to load it"></textarea><p id="mMsg" style="font-size:14px;color:#2f8a4a"></p>';
   } else {
-    pane = uiScaleRow() + '<div class="skills" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + [['WASD', 'Move'], ['Mouse', 'Aim attacks and techniques'], ['Left click (hold)', 'Attack toward the cursor. Click a person or object to interact'], ['Right click, Space or X', 'Dodge roll toward the cursor (stamina)'], ['1 to 0', 'Hotbar: techniques and food'], ['Shift+1 to 6, R, F, C', 'Devil Fruit bar (9 slots)'], ['H', 'Toggle Armament Haki'], ['E', 'Talk, read, fish, cook, dig, shop'], ['Tab', 'Skills and unlocks'], ['K', 'Techniques'], ['I', 'Bag and weapon'], ['B', 'Devil Fruit Book'], ['N', 'Fruit mastery tree'], ['T', 'Territory and fruit trees'], ['G', 'Pick a pocket (Thievery)'], ['Y', 'Style: outfit, Jolly Roger, ship'], ['V', 'Fly or Sky Walk (some fruits, Lunarians, Martial Arts 55)'], ['M', 'Show or hide the minimap'], ['Q / Shift+Q', 'Zoan form, Oshi burrow, or Kilo lighter / heavier'], ['P', 'Pet orders: Assist, Aggressive, Passive'], ['Z', 'Collapse or open the fruit bar'], ['L', 'Log: orders, goals, crew jobs, meal'], ['Esc', 'Menu']].map(([k, d]) => '<div class="sk"><div class="top"><span>' + k + '</span></div><div style="font-size:14px">' + d + '</div></div>').join('') + '</div>';
+    pane = uiScaleRow() + '<div class="skills" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + [['WASD', 'Move'], ['Mouse', 'Aim attacks and techniques'], ['Left click (hold)', 'Attack toward the cursor. Click a person or object to interact'], ['Right click, Space or X', 'Dodge roll toward the cursor (stamina)'], ['1 to 0', 'Hotbar: techniques and food'], ['Shift+1 to 6, R, F, C', 'Devil Fruit bar (9 slots)'], ['H', 'Toggle Armament Haki'], ['E', 'Talk, read, fish, cook, dig, shop'], ['Tab', 'Skills and unlocks'], ['K', 'Techniques'], ['I', 'Bag and weapon'], ['B', 'Devil Fruit Book'], ['N', 'Fruit mastery tree'], ['T', 'Territory and fruit trees'], ['G', 'Pick a pocket (Thievery)'], ['Y', 'Style: outfit, Jolly Roger, ship'], ['V', 'Fly or Sky Walk (some fruits, Lunarians, Martial Arts 55)'], ['O', 'Lunarians: put out or relight your back flame'], ['Shift+M', 'World map'], ['M', 'Show or hide the minimap'], ['Q / Shift+Q', 'Fruit form: Zoan beast, Oshi burrow, Kilo weight, Mori roots, Kage shadows'], ['P', 'Pet orders: Assist, Aggressive, Passive'], ['Z', 'Collapse or open the fruit bar'], ['L', 'Log: orders, goals, crew jobs, meal'], ['Esc', 'Menu']].map(([k, d]) => '<div class="sk"><div class="top"><span>' + k + '</span></div><div style="font-size:14px">' + d + '</div></div>').join('') + '</div>';
   }
   const mn = $('#menu');
   mn.innerHTML = '<div class="tabs">' + tabs.map(([k, n]) => '<button class="btn' + (k === menuTab ? ' sel' : '') + '" data-tab="' + k + '">' + esc(n) + '</button>').join('') + '<button class="btn" data-close="1" style="margin-left:auto">Close (Esc)</button></div><div class="pane">' + pane + '</div>';
@@ -2070,6 +2077,7 @@ function renderMenu() {
     if (dr) dr.onclick = () => { takeItem(bagSel); renderMenu(); renderHotbar(); };
     if (ue) ue.onclick = () => { unequip(); renderMenu(); renderHotbar(); };
   }
+  if (menuTab === 'world') drawWorldMap($('#worldmap'));
   if (menuTab === 'save') {
     const msg = t => { $('#mMsg').textContent = t; };
     $('#mSave').onclick = () => { saveGame(); msg('Saved.'); };
@@ -3206,7 +3214,7 @@ Object.assign(BOSSLINES, {
 });
 function afterBoss2(type) {
   if (type === 'wapol') { if (!S.flags.drumFree) { S.flags.drumFree = 1; S.berries += 20000; setTimeout(() => say(['The people of Bighorn cheer. Dalton presses ฿20,000 into your hands.', 'Up at the castle, Dr. Kureha is waiting to talk to you.']), 200); } }
-  if (type === 'crocodile') { S.flags.rain = 1; world.npcs.push({ id: 'vivi2', look: 'vivi', name: 'Vivi', x: 540, y: 168, dir: 'down' }); if (!S.flags.robinRival && !S.crew.includes('robin')) world.npcs.push({ id: 'robin', look: 'robin', name: 'Miss All Sunday', x: 420, y: 168, dir: 'down' }); }
+  if (type === 'crocodile') { S.flags.rain = 1; world.npcs.push({ id: 'vivi2', look: 'vivi', name: 'Vivi', x: 540 + (world.m.ox || 0), y: 168 + (world.m.oy || 0), dir: 'down' }); if (!S.flags.robinRival && !S.crew.includes('robin')) world.npcs.push({ id: 'robin', look: 'robin', name: 'Miss All Sunday', x: 420 + (world.m.ox || 0), y: 168 + (world.m.oy || 0), dir: 'down' }); }
 }
 // ---- items & shops ----
 Object.assign(ITEMS, {
@@ -3939,7 +3947,7 @@ function afterBoss4(type) {
 function afterEnterW7() {
   if (!world || world.m.id !== 'water7') return;
   if (S.flags.cp9) world.npcs = world.npcs.filter(n => !['lucci', 'kaku', 'kalifa'].includes(n.id));
-  if (S.defeated.franky && !S.crew.includes('franky') && !S.flags.frankyRival && !world.npcs.some(n => n.id === 'frankyN')) world.npcs.push({ id: 'frankyN', look: 'frankyN', name: 'Franky', x: 180, y: 470, dir: 'down', scale: 1.2 });
+  if (S.defeated.franky && !S.crew.includes('franky') && !S.flags.frankyRival && !world.npcs.some(n => n.id === 'frankyN')) world.npcs.push({ id: 'frankyN', look: 'frankyN', name: 'Franky', x: 180 + (world.m.ox || 0), y: 470 + (world.m.oy || 0), dir: 'down', scale: 1.2 });
 }
 // ---- materials & shops ----
 Object.assign(ITEMS, {
@@ -7203,7 +7211,7 @@ function zTick(dt) {
   if (!zFruit()) P.zform = 0;
   else if (zForm() === 2) { P.sta -= 25 * dt; // offsets normal regen (22/s): about 30s of Full Beast from full stamina
     if (P.sta <= 0) { P.sta = 0; const hp0 = maxHP(); P.zform = zHybridOK() ? 1 : 0; S.hp = Math.max(1, Math.round(S.hp * maxHP() / hp0)); toast('Out of stamina: back to ' + (P.zform ? 'Hybrid' : 'Human') + ' form.'); } }
-  _wallTick(dt); burrowTick(dt); kiloTick(dt); lwTick(dt); thrillerTick(dt); wingTick(); moriTick(dt); moriBadge(); weakTick(dt); badgeTick(); fbcTick(); crewFrame();
+  _wallTick(dt); burrowTick(dt); kiloTick(dt); lwTick(dt); thrillerTick(dt); wingTick(); moriTick(dt); moriBadge(); weakTick(dt); absalomTick(dt); wildTick(); nekoTick(dt); lunarTick(); marineShipCheck(); badgeTick(); fbcTick(); crewFrame();
 }
 function zDrawSprite() { const z = zForm(), f = zFruit(); if (!z) return null; return z === 1 ? zHybridSprite(f) : zFullSprite(f); }
 function zScale() { const z = zForm(), f = zFruit(); if (z === 2) return zSpec(f).s || 1.2; if (z === 1) return ['mammoth', 'brachio', 'daibutsu', 'bison', 'orochi'].includes(f) ? 1.15 : 1; return 1; }
@@ -8380,11 +8388,11 @@ afterBoss5 = function (type) {
 };
 // Moria cuts your shadow off when the fight turns against him
 function moriaTick() {
-  if (S.defeated.oars && !S.defeated.moria && !world.enemies.some(e => e.type === 'moria')) { const e = spawnEnemy({ type: 'moria', x: 480, y: 190, boss: true }, -1); world.enemies.push(e); splat(480, 150, 'Gecko Moria', '#b090ff'); }
+  if (S.defeated.oars && !S.defeated.moria && !world.enemies.some(e => e.type === 'moria')) { const e = spawnEnemy({ type: 'moria', x: 480 + (world.m.ox || 0), y: 190 + (world.m.oy || 0), boss: true }, -1); world.enemies.push(e); splat(480 + (world.m.ox || 0), 150 + (world.m.oy || 0), 'Gecko Moria', '#b090ff'); }
   const m = world.enemies.find(e => e.type === 'moria' && !e.dead); if (!m) return;
   if (!S.flags.noShadow && !S.defeated.moria && !S.flags.shadowBack && m.hp < m.t.hp * .75 && Math.hypot(m.x - P.x, m.y - P.y) < 200) {
     S.flags.noShadow = 1; const L0 = S.look ? customLook(S.race, S.look) : playerLook(S.race, S.faction); LOOKS['myshadow' + SLOT] = Object.assign({}, L0, { skin: [150, 170, 140] });
-    ETYPES.shadowZ.look = 'myshadow' + SLOT; const e = spawnEnemy({ type: 'shadowZ', x: 700, y: 440 }, -1); e.respawn = 0; world.enemies.push(e);
+    ETYPES.shadowZ.look = 'myshadow' + SLOT; const e = spawnEnemy({ type: 'shadowZ', x: 700 + (world.m.ox || 0), y: 440 + (world.m.oy || 0) }, -1); e.respawn = 0; world.enemies.push(e);
     say(['Moria\'s shadow rises behind you, holding a giant pair of scissors... SNIP!', ['Moria', 'Kishishishi! Your shadow is mine now! It\'s already walking around in one of my zombies.'], 'Your shadow is gone! Sunlight will burn you until you get it back: salt the zombie wearing it, or beat Moria.']);
   }
   if (!m.asgard && m.hp < m.t.hp * .5) { m.asgard = 1; m.t = Object.assign({}, m.t, { scale: 2.6, atk: m.t.atk * 1.3, max: m.t.max * 1.3 }); splat(m.x, m.y - 80, 'Shadows Asgard!', '#b090ff'); SHAKE = Math.max(SHAKE, .4); feed('Moria swallows a thousand shadows and grows to a giant!', '#b090ff'); }
@@ -8453,7 +8461,7 @@ function thrillerTick(dt) {
   if (P.kabsT > 0) { P.kabsT -= dt; if (P.kabsT <= 0) P.kabs = 0; } if (P.nm > 0) P.nm -= dt;
   for (const e of world.enemies) if (e.shadowPet) { e.spT -= dt; if (e.spT <= 0 && !e.dead) { e.dead = 1; e.respawn = 0; vfxEmit(VTH.dark || VTH.ghost, e.x, e.y - 10, 8, 30, { life: .5 }); } }
   world.enemies = world.enemies.filter(e => !(e.shadowPet && e.dead));
-  if (world.m.id === 'thriller' && mode === 'play') { moriaTick(); zombieTick(dt); if (S.flags.noShadow && !S.defeated.moria && !world.enemies.some(e => e.t && e.t.shadowZ && !e.dead)) { ETYPES.shadowZ.look = LOOKS['myshadow' + SLOT] ? 'myshadow' + SLOT : 'zombie'; const e = spawnEnemy({ type: 'shadowZ', x: 700, y: 440 }, -1); e.respawn = 0; world.enemies.push(e); } }
+  if (world.m.id === 'thriller' && mode === 'play') { moriaTick(); zombieTick(dt); if (S.flags.noShadow && !S.defeated.moria && !world.enemies.some(e => e.t && e.t.shadowZ && !e.dead)) { ETYPES.shadowZ.look = LOOKS['myshadow' + SLOT] ? 'myshadow' + SLOT : 'zombie'; const e = spawnEnemy({ type: 'shadowZ', x: 700 + (world.m.ox || 0), y: 440 + (world.m.oy || 0) }, -1); e.respawn = 0; world.enemies.push(e); } }
   sunTick(dt);
   // the item techniques sit on the hotbar while you can use them
   for (const [id, ok] of [['saltThrow', invCount('salt') > 0], ['nightmare', (S.freed || 0) >= 25]]) { const has = S.hotbar.includes(id) || (S.fbar || []).includes(id); if (ok && !has) { const k = S.hotbar.indexOf(''); if (k >= 0) { S.hotbar[k] = id; renderHotbar(); } } if (!ok && has && id === 'nightmare') { S.hotbar = S.hotbar.map(x => x === id ? '' : x); renderHotbar(); } }
@@ -8691,8 +8699,515 @@ damageEnemy = function (e, dmgMax, skill, kb, o) {
 // seastone sap: 30% weaker and slower for a few seconds
 function weakFx(k) { if (!(P.seaT > 0)) return 1; return k === 'dmg' ? .7 : k === 'speed' ? .7 : 1; }
 function weakTick(dt) { if (P.seaT > 0) P.seaT -= dt; }
+// ---- Usopp is already negative: Perona's hollows do nothing to him ----
+var _hurtPlayerAJ2 = hurtPlayer;
+hurtPlayer = function (from, maxOverride, o) {
+  if (from && from.type === 'perona' && o && o.stun && hasCrew('usopp')) {
+    o = Object.assign({}, o, { stun: 0 });
+    if (!from.usoppTip) { from.usoppTip = 1; say([['Usopp', 'Hah! Your Negative Hollows can\'t touch me! I was born negative!'], ['Perona', 'WHAT?! Who is this guy?!'], 'With Usopp jumping in front of you, Perona\'s hollows can\'t knock you down.']); }
+    else if (Math.random() < .3) splat(P.x, P.y - 44, 'Usopp blocks the hollow!', '#e0c060');
+  }
+  return _hurtPlayerAJ2(from, maxOverride, o);
+};
+// ---- Absalom turns invisible; Observation Haki (Sense Life) sees him ----
+function absalomTick(dt) {
+  for (const e of world.enemies) {
+    if (e.dead || e.type !== 'absalom') continue;
+    e.invT = (e.invT || 0) + dt;
+    if (!(e.invis > 0) && e.engaged && e.invT > 6) { e.invT = 0; e.invis = 4; splat(e.x, e.y - 40, 'He vanished!', '#c0a0e0'); if (!S.flags.absTip) { S.flags.absTip = 1; toast('Absalom turned invisible! Observation Haki (Sense Life) lets you see him.'); } }
+    if (e.invis > 0) e.invis -= dt;
+  }
+}
+function canSee(e) { return !(e && e.invis > 0) || P.sense > 0; }
+var _damageEnemyAJ2 = damageEnemy;
+damageEnemy = function (e, dmgMax, skill, kb, o) {
+  if (e && !canSee(e) && !(o && (o.sure || o.petHit))) { if (Math.random() < .7) { splat(e.x, e.y - 30, 'Can\'t see him!', '#c0a0e0'); return 0; } }
+  return _damageEnemyAJ2(e, dmgMax, skill, kb, o);
+};
+// ---- seastone at the judicial island: Enies Lobby guards carry seastone cuffs and batons ----
+if (ETYPES.eniesGuard) ETYPES.eniesGuard.seastone = true;
+WEAK.all = 'Seawater (you sink) and seastone (Smoker\'s jitte, Enies Lobby guards: it drains you and gets past your fruit\'s defenses).';
+WEAK.suke = 'Observation Haki sees through invisibility.';
+WEAK.horo = 'Someone already negative, like Usopp, shrugs off your Negative Hollows.';
+// ===================== fruit name check: names that read like real things =====================
+// 1) nouns that were verbs or adjectives ("Munch Body", "Clear Thirst", "Power Power")
+var NOUN_FIX = { bara: 'Split', baku: 'Maw', sube: 'Sheen', gomu: 'Rubber', suke: 'Veil', nagi: 'Silence', sui: 'Dive', pamu: 'Burst', shibo: 'Twist', juku: 'Harvest', kobu: 'Rally', dachshund: 'Hound', pachy: 'Skull', riki: 'Strength', choki: 'Scissor', shiku: 'Plague', hira: 'Wing', toshi: 'Years', kirin: 'Thunderhoof', woshu: 'Lather', kuku: 'Kitchen', fuwa: 'Drift' };
+for (const f in NOUN_FIX) { if (!FRUITS[f]) continue; if (!FSPEC[f]) FSPEC[f] = defaultSpec(f); FSPEC[f].noun = NOUN_FIX[f]; delete TREE_CACHE[f]; }
+// 2) templates that only fit some fruits
+STAT.thorns[0] = '{noun} Backlash';                 // was "{noun} Spines" (Bubble Spines, Healing Spines...)
+KEY.burn[0] = 'Lingering {noun}';                   // was "{noun} Scars" (Book Scars, Sound Scars...)
+KEY.burn[1] = 'Fruit hits keep hurting: 4% of the hit per second for 3 seconds (per rank)';
+// spiky and bladed fruits keep sharper names
+Object.assign(FLAVOR, {
+  toge: { thorns: ['Urchin Spines', 'Melee attackers hit your spikes: they take 6% of their damage back'] },
+  iba: { thorns: ['Bramble Hide', 'Melee attackers tear themselves on thorns: they take 6% of their damage back'] },
+  supa: { thorns: ['Razor Skin', 'Melee attackers cut themselves on your body: they take 6% of their damage back'] },
+  kira: { thorns: ['Diamond Facets', 'Melee attackers hit solid diamond: they take 6% of their damage back'] },
+  magu: { thorns: ['Molten Skin', 'Melee attackers burn their hands: they take 6% of their damage back'] },
+  mera: { thorns: ['Burning Body', 'Melee attackers burn their hands: they take 6% of their damage back'] },
+  mori: { thorns: ['Thorned Bark', 'Melee attackers hit rough, thorny wood: they take 6% of their damage back'] },
+  trice: { thorns: ['Horn Frill', 'Melee attackers run into your horns: they take 6% of their damage back'] }
+});
+for (const f in FLAVOR) delete TREE_CACHE[f];
+// 3) the "Lingering" modifier, named for what each fruit actually leaves behind
+(() => {
+  const Z = { supa: ['Blade Field', 'cuts hanging in the air'], sube: ['Slick Trail', 'a slippery trail'], mane: ['Afterimage', 'an afterimage that keeps kicking'], bane: ['Aftershock', 'shaking ground'],
+    doa: ['Slamming Doors', 'doors that keep slamming'], gomu: ['Aftershock', 'shaking ground'], falcon: ['Impact Crater', 'a crater'], ptera: ['Impact Crater', 'a crater'], uma: ['Impact Crater', 'a crater'],
+    bee: ['Venom Cloud', 'a cloud of venom'], guru: ['Whirlwind', 'a whirlwind'], fuku: ['Cloth Snare', 'snagging cloth'], maki: ['Scroll Trap', 'an open trap scroll'], bisu: ['Crumb Field', 'crumbling biscuit'],
+    hoya: ['Genie Smoke', 'genie smoke'], shiro: ['Rubble', 'rubble'], wapu: ['Warp Rift', 'a warp rift'], shima: ['Broken Ground', 'broken ground'], kobu: ['Battle Cry', 'a rallying battle cry'],
+    peto: ['Snare Ground', 'snaring leashes'], kibi: ['Scattered Dango', 'scattered dango'], chiyu: ['Tear Puddle', 'a puddle of tears'], toki: ['Time Ripple', 'a ripple in time'], mato: ['Target Zone', 'a marked zone'],
+    horu: ['Hormone Haze', 'a hormone haze'], ato: ['Living Art', 'living paint'], nidhoggr: ['Scorched Earth', 'scorched earth'], allosaurus: ['Impact Crater', 'a crater'], kabuto: ['Impact Crater', 'a crater'] };
+  for (const f in Z) { if (!FRUITS[f]) continue; FLAVOR[f] = FLAVOR[f] || {}; if (!FLAVOR[f].linger) FLAVOR[f].linger = [Z[f][0], 'Leaves ' + Z[f][1] + ' for 2.5s that damages enemies in it']; delete TREE_CACHE[f]; }
+})();
 
-Object.assign(window.__fl, { brewAll, BOOK, CREW, FRUITS, SEAS, BREW, forgeMenu, smeltAll, forge, RECIPES, excavate, readPG, openBox, steal, knockUp, cloudFall, SPOTS, hurtPlayer, buyPart, J_PRESETS, SHIPPARTS, drawJolly, drawShipCustom, refreshPlayerSprite, defaultLook, customLook, shipCanvas, atYard, setStyleSub: v => { styleSub = v; }, commission, launchShip, setSpec: v => { buildSpec = v; }, getSpec: () => buildSpec, shipMax, shipSpeed, crewCap, shipName, seaHostile, SIZES, WOODS, specMax, specSpeed, dayNow, battleOpts, turn, startBattle, FOES, rollRare, foundRare, offerRare, rareDay, pickRare, RARE, RARE_CH, useTechFx, takeFruit, treeInspect, fruitBagSection, fruitDetail, placeFruit, setFruitSel: v => { fruitSel = v; }, bagEat, bagStore, bagSell, plotMenu, searchChest: () => searchChest(), startFly, stopFly, flyInfo, canFly, pSolidAt, makeIcon, iconMotif, techTile, techPane, lockReason, renderHotbar, ICONS, setTechTab: v => { techTab = v; }, buildProps, spawnTownsfolk, TOWNS, skyWalkSecs, boardPane, waterFx, free, boardShip, leaveShip, galleyMenu, cookMeal, eatMeal, MEALS, assignJob, finishJobs, jobTick, gymMenu, gymBank, offlineGym, ORDERS, currentGoal, logPane, instructorTalk, makeShipMap, buffMul, GL_ORDER, maxHP, reverseMountain, enterSea, fm, fmBuy, fmFree, fmPointsTotal, fmSpent, buildTC, syncFruitBar, useFSlot, sigEditor, sigSave, setSigDraft: v => { sigDraft = v; }, getSigDraft: () => sigDraft, registerSigs, natureFx, fmRespec, VARIANTS, MODS, shapeOf, fruitTreePane2, genJobs, acceptJob, activeJobs, jobReward, turnInHere, jobsPaneHTML, abandonJob, boardIslands, turnInJob, groundsEnsure, GCFG, HFAM, BEAST, sellTrophies, trophyValue, hunterLogHTML, slayerMul, cbLv, makeBeast, killEnemy, txtBegin, hudPeek, toggleHelp, TXT, lotteryRoll, applyLottery, LTIER, NEWF, lotteryScreen, setLOT, fruitElsewhere, refreshUnlocks, fmTrees, fsAdd, fsRemove, fmA, fsTotalCost, fmDerive, fmFree, fmPointsTotal, FSPEC, fmHitMul, fmTick, fmSecondWind, fmReach, fmAggroMul, fmSailMul, fmGatherMul, natureFx, fmHpMul, sigSlots, buildTC, fsAll, fsCanAdd, fsLoc, feedWeapon, registerWeaponFruits, useWeaponFruit, readSlot, slotKey, showSlots, setSlot: i => { SLOT = i; }, getSlot: () => SLOT, barsTick, techReady, saveGame, say, showTitle, ALLF, trueRand, ZFORM, zFullSprite, zHybridSprite, cycleForm, zForm, zoanFx, isZoan, PLAN, themeOf, VFX, VRING, VSLASH, vfxTick, drawVFX, shapeOf, kibiTame, tameable, petsEnter, barMove, barDropTech, syncFruitBar, useSlot, useFSlot, aoe0, markHopefuls, hire, recruits, registerRecruits, recFx, recXP, crewCard, crewCap, talk7, CREW, fmSailMul, hydraSprite, drawHydras, POOLS, BODYF, bodySprite, startBody, fruitDefense, hasHaki, isSharp, isLogiaUser, hurtPlayer, shoot0, speed, NATURE, XPT, spawnEnemy, currentGoal, recFx, saltThrow, nightmare, weakText, weakFx, fruitDefense, damageEnemy, KEYSHIFT, moriQ, moriCast, moriTick, moriFx, rootR, uproot, hurtPlayer, zAirborne, wingTick, shadowSprites, pSolidAt, pFree, onWaterTile, kageSteal, kageQ, sunTick, moriaTick, STORY, CREW, isNight, talk, damageEnemy, toggleFollow, crewFollowers, spawnFollowers, crewMaxHP, crewKO, ragnirDown, elbaphTalk, ragnirWorthy, ETYPES, ZFORM, zStats, petsEnter, masteryXP, fsAdd, withWeapon, wfEq, registerWeaponFruits, useWeaponFruit, fmTrees, addPZone, spawnPet, kiloThornMul, kiloLeapStart, feedWeapon, zoanFx, natureFx, kiloW, kiloSet, kiloShift, kiloFx, kiloAbsorb, bondLv, bondHit, bondAdd, bondPoints, livingWeapon, petStance, setPetStance, petGrab, flav, KEYMAP, SHOPS, recFx, crewJobOptions, crewHasFruit, fruitElsewhere, leaveToSea, registerRecruits, crewRec, crewXP, crewPower, crewEquip, feedCrewFruit, promote, promoCost, canPromote, crewReady, crewDies, crewShipwreck, crewJobRisk, crewJobMul, jobHrs, repInfo, repVal, memorialMenu, poseTarget, giveEternal, drawLogPose, crewGearDrop, crewFrame, sigUnlocked, CGEAR, SIG, PAIRS, crewPair, fruitB, crewCard, deathChance, tagY, uiScale, applyUiScale, setFbarCollapsed, fbarCollapsed, bodySprite, pFree, canEat, eatAny, eatSecond, withFruit, toggleBurrow, surfaceUp, earthRoad, zStats, zFruit, wildPick, wildChance, rollRare, oshiCast, wallAt, techReady, fruitTechIds, fm, LTIER });
+// ===================== v0.37: bigger islands with real coastlines =====================
+// Each island's original town is kept exactly as it was, and set into a much larger island: sea on every side,
+// an irregular coast, and wilderness with named landmarks, trails, forests, rocky ground, ponds, camps and coves.
+var ISIZE = { foosha: [112, 76], shells: [104, 70], orange: [104, 70], syrup: [110, 74], arlong: [112, 76], logue: [110, 74], twin: [100, 68], whisky: [110, 74],
+  garden: [128, 86], drum: [128, 86], alabasta: [136, 92], jaya: [120, 80], angel: [110, 74], upper: [128, 86], water7: [124, 84], enies: [112, 76], thriller: [124, 84] };
+var OLDW = 960, OLDH = 640;
+function isoOf(id) { const s = ISIZE[id]; if (!s) return null; const W = s[0] * TS, H = s[1] * TS; return { W, H, ox: Math.round((W - OLDW) / 2 / TS) * TS, oy: Math.round((H - OLDH - 64) / TS) * TS }; }
+// landmarks: [name, kind, lore]. kinds: camp (enemies + loot), ruins, grove, lookout, cove, site (a friendly landmark)
+var WILD = {
+  foosha: [['Gray Terminal', 'ruins', 'The Goa Kingdom dumps its trash here. People live in the junk heaps, forgotten by the nobles behind the wall.'], ['Dadan\'s Hideout', 'camp', 'Curly Dadan\'s mountain bandits. They raised some troublesome kids here once.'], ['Goa Lookout', 'lookout', 'Far to the north the white walls of the Goa Kingdom shine. The nobles inside never look out.'], ['Windmill Cove', 'cove', 'A quiet cove where Foosha\'s fishermen pull up their boats.']],
+  shells: [['Old Watchtower', 'lookout', 'The Marines built this tower to watch for pirates. Now it watches the town for Morgan.'], ['Deserters\' Camp', 'camp', 'Sailors who fled Morgan\'s base hide out here.'], ['Abandoned Farm', 'ruins', 'Morgan taxed this farm until the family gave up and left.'], ['Smugglers\' Cove', 'cove', 'Boats slip in here at night to dodge Marine inspections.']],
+  orange: [['Clown Camp', 'camp', 'Buggy\'s crew set up tents out here to drink away from their captain.'], ['Ruined Street', 'ruins', 'Buggy\'s Special Buggy Ball flattened this whole street.'], ['Hilltop Lookout', 'lookout', 'You can see the whole of Orange Town from here, and every hole Buggy blew in it.'], ['Quiet Cove', 'cove', 'The townsfolk hid their boats here when Buggy came.']],
+  syrup: [['The Slope', 'ruins', 'The steep road up from the north beach. Kuro planned to march his crew right up it.'], ['Usopp\'s Lookout', 'lookout', '"Pirates are coming!" Usopp shouts from this spot every morning.'], ['Black Cat Hideout', 'camp', 'The Black Cat Pirates wait here for Captain Kuro\'s signal.'], ['North Cove', 'cove', 'The beach where pirates land when they want to surprise the village.']],
+  arlong: [['Nami\'s Tangerine Grove', 'grove', 'Bell-mère planted these tangerine trees. Nami tends them still.'], ['Gosa Village Ruins', 'ruins', 'Arlong flattened Gosa as a warning to every village on the island.'], ['Fishman Camp', 'camp', 'Arlong\'s fishmen collect "taxes" from here.'], ['Cocoyasi Cliffs', 'lookout', 'Below you, Arlong Park sits on the water like a fortress.']],
+  logue: [['Old Lighthouse', 'lookout', 'The last light of the East Blue. Past it waits Reverse Mountain.'], ['Smugglers\' Den', 'camp', 'Pirates resupply here before trying the Grand Line.'], ['Shipwreck Beach', 'cove', 'Ships that turned back from the Grand Line ended up here.'], ['Abandoned Warehouse', 'ruins', 'An old trading warehouse, half fallen in.']],
+  twin: [['Lighthouse Cape', 'lookout', 'Crocus keeps the lighthouse at the mouth of the Grand Line.'], ['Laboon\'s Bay', 'cove', 'The great whale Laboon waits here for a crew that promised to return.'], ['Rocky Point', 'ruins', 'Old timbers from ships that didn\'t make it down the mountain.']],
+  whisky: [['Cactus Graveyard', 'ruins', 'The crosses on the cactus rocks are fake graves. Baroque Works likes its jokes.'], ['Bounty Hunter Camp', 'camp', 'Baroque Works agents sleep here between "welcome parties".'], ['Cactus Peaks', 'lookout', 'Giant cactus-shaped mountains ring the town.'], ['Hidden Spring', 'grove', 'A cool spring hidden among the cactus rocks.']],
+  garden: [['Dorry and Brogy\'s Camp', 'site', 'Two giant warriors have dueled here every day for a hundred years. Their bones and campfires are everywhere.'], ['Wax Ruins', 'ruins', 'Strange white wax covers these stones. Mr. 3 has been here.'], ['Prehistoric Jungle', 'grove', 'Ferns as tall as houses. Something big moves between them.'], ['Volcano Lookout', 'lookout', 'When the volcano erupts, the giants\' duel begins again.'], ['Dino Nest', 'camp', 'Huge eggs and huge, angry parents.']],
+  drum: [['Drum Rockies', 'lookout', 'The castle sits on the highest peak. Dr. Kureha lives up there.'], ['Lapahn Den', 'camp', 'Lapahn, the giant snow rabbits, hunt in packs here.'], ['Frozen Lake', 'grove', 'A lake frozen so hard the villagers walk across it.'], ['Wapol\'s Ruined Outpost', 'ruins', 'Wapol\'s soldiers fled this post when Blackbeard attacked.']],
+  alabasta: [['Yuba Oasis', 'grove', 'Once the greatest oasis in Alabasta. Toto digs here every day hoping the water will return.'], ['Erumalu Ruins', 'ruins', 'Erumalu, the green city, dried up and was abandoned.'], ['Baroque Works Camp', 'camp', 'Billions agents gather here, waiting for orders from Mr. 0.'], ['Sandora Lookout', 'lookout', 'Endless dunes in every direction. The capital, Alubarna, lies beyond.'], ['Sandora River Mouth', 'cove', 'The Sandora River meets the sea here. Kung fu dugongs lurk in the shallows.']],
+  jaya: [['Montblanc Cricket\'s House', 'site', 'Half a house on the beach: just the front wall, painted like a castle. The other half is in the sky.'], ['Mock Town Outskirts', 'camp', 'Bellamy\'s crew and every rough pirate on Jaya drink out here.'], ['South Forest', 'grove', 'The South Bird lives somewhere in here. It always faces south.'], ['Cliff Lookout', 'lookout', 'Look up: the Knock Up Stream boils somewhere offshore.']],
+  angel: [['Cloud Beach', 'cove', 'Soft white island cloud meets the sea cloud.'], ['Cloud Lookout', 'lookout', 'Lovely Street and the Angel Beach glow below.'], ['Sky Rider Camp', 'camp', 'Shandian scouts and wild sky pirates camp out here.']],
+  upper: [['Shandora Ruins', 'ruins', 'The city of gold, Shandora, rose from the sea four hundred years ago with this island.'], ['Giant Jack', 'lookout', 'A beanstalk so tall it reaches past the clouds.'], ['Ordeal of Swamp', 'grove', 'One of Enel\'s priests\' trials: the cloud here swallows the unwary.'], ['Shandian Camp', 'camp', 'Wiper\'s warriors watch this land they lost.']],
+  water7: [['Scrapyard', 'ruins', 'Wrecked ships piled high. Franky\'s family scavenges here.'], ['Seaside Warehouses', 'camp', 'Gangs and pirates use these warehouses for shady deals.'], ['Seawall Lookout', 'lookout', 'Every year Aqua Laguna crashes over this wall.'], ['Shipwrights\' Cove', 'cove', 'Galley-La tests its finest ships in these waters.']],
+  enies: [['Gates of Justice Lookout', 'lookout', 'The Gates of Justice tower over the sea. Beyond them: Impel Down and Marineford.'], ['Marine Barracks', 'camp', 'Marines and guards off duty, still armed.'], ['Tower Ruins', 'ruins', 'An old watchtower, cracked by the waterfall\'s spray.']],
+  thriller: [['Haunted Forest', 'grove', 'Trees with faces and spiders that look like mice. Everything here is wrong.'], ['Zombie Den', 'camp', 'Hogback\'s rejected zombies wander around here.'], ['Perona\'s Garden', 'site', 'Stuffed animals and a ghost-shaped fountain. Perona thinks it\'s cute.'], ['Wreck of the Rumbar', 'cove', 'A ship that has drifted in the fog for fifty years. Brook\'s old crew sailed her.']]
+};
+function srngA(s) { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 1e6) / 1e6; }; }
+// ---- build ----
+function expandIsland(id, old) {
+  const g = isoOf(id); if (!g || !old || old.w !== 60 || old.h !== 40) return old;
+  const { W, H, ox, oy } = g, r = srngA('isl' + id), cx = W / 2;
+  const sA = r() * 6.28, sB = r() * 6.28, sC = r() * 6.28;
+  const rx = W * .45, sEdge = Math.sqrt(Math.max(.05, 1 - (OLDW / 2 / rx) ** 2)), ys = oy + (old.shore ? old.shore(0) : 540);
+  const ry = (ys - 96) / (1 + sEdge), cy = 96 + ry;
+  const coast = th => 1 + .07 * Math.sin(3 * th + sA) + .05 * Math.sin(5 * th + sB) + .03 * Math.sin(11 * th + sC);
+  const shoreOld = x => (old.shore ? old.shore(Math.max(0, Math.min(OLDW, x - ox))) : 540) + oy;
+  const inOld = (x, y) => x >= ox && x < ox + OLDW && y >= oy && y < oy + OLDH;
+  // landmarks around the north half of the island
+  const list = WILD[id] || [], pois = [];
+  list.forEach((L, i) => {
+    const a = Math.PI * (1.05 + .9 * (list.length > 1 ? i / (list.length - 1) : .5)) + (r() - .5) * .18;
+    let k = L[1] === 'cove' ? .86 : .6 + r() * .1, x = cx + Math.cos(a) * rx * k, y = cy + Math.sin(a) * ry * k;
+    if (inOld(x, y + 40)) y = oy - 90;
+    pois.push({ id: id + '_' + i, name: L[0], kind: L[1], lore: L[2], x: Math.round(x), y: Math.round(y), r: L[1] === 'cove' ? 70 : 78 });
+  });
+  // trails from the town to each landmark
+  const segs = [];
+  const entry = p => { const ex = Math.max(ox + 40, Math.min(ox + OLDW - 40, p.x)); return p.y < oy + 120 ? [ex, oy + 30] : [p.x < cx ? ox + 20 : ox + OLDW - 20, oy + 300]; };
+  pois.forEach(p => { const [ex, ey] = entry(p), mx = (ex + p.x) / 2 + (r() - .5) * 160, my = (ey + p.y) / 2 + (r() - .5) * 100; segs.push([ex, ey, mx, my], [mx, my, p.x, p.y]); });
+  const dSeg = (x, y, s) => { const [x1, y1, x2, y2] = s, dx = x2 - x1, dy = y2 - y1, L2 = dx * dx + dy * dy || 1; let t = ((x - x1) * dx + (y - y1) * dy) / L2; t = Math.max(0, Math.min(1, t)); return Math.hypot(x - x1 - dx * t, y - y1 - dy * t); };
+  const ponds = []; for (let i = 0; i < (W > 1900 ? 3 : 2); i++) { const a = Math.PI * (1.1 + r() * .8), k = .3 + r() * .25; ponds.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k, 40 + r() * 30, 26 + r() * 16]); }
+  const nz = (x, y, s, o) => Math.sin(x / s + o) * Math.cos(y / (s * .8) - o * 1.3) + .5 * Math.sin((x + y) / (s * .55) + o * 2.1);
+  const land = (x, y) => {
+    const dx = (x - cx) / rx, dy = (y - cy) / ry, v = dx * dx + dy * dy, c = coast(Math.atan2(dy, dx));
+    if (v < c) return v / c;
+    if (x > ox - 220 && x < ox + OLDW + 220 && y > oy - 10) { const d = Math.max(0, ox - x, x - ox - OLDW); if (y < shoreOld(x) - (d / 220) ** 2 * 300) return .5; }
+    return -1;
+  };
+  const coveCut = (x, y) => pois.some(p => p.kind === 'cove' && ((x - p.x) / 46) ** 2 + ((y - p.y - 10) / 30) ** 2 < 1);
+  const wildT = (x, y) => {
+    const v = land(x, y); if (v < 0) return T.WATER;
+    if (coveCut(x, y)) return T.WATER;
+    if (v > .86) return T.SAND;
+    for (const p of ponds) if (((x - p[0]) / p[2]) ** 2 + ((y - p[1]) / p[3]) ** 2 < 1) return T.WATER;
+    for (const s of segs) if (dSeg(x, y, s) < 13) return T.PATH;
+    for (const p of pois) if ((p.kind === 'ruins' || p.kind === 'lookout') && Math.hypot(x - p.x, (y - p.y) * 1.3) < (p.kind === 'ruins' ? 58 : 46)) return T.STONE;
+    return T.GRASS;
+  };
+  const m = Object.assign({}, old, { w: W / TS, h: H / TS, ox, oy, objects: [], expanded: true, pois, oldW: OLDW, oldH: OLDH });
+  delete m._isl; delete m.props; delete m.gdone; delete m.gpacks;
+  m.terrain = (x, y) => inOld(x, y) && !(y > oy + OLDH - 4) ? old.terrain(x - ox, y - oy) : wildT(x, y);
+  m.shore = x => shoreOld(x);
+  const sh = o => { if (o && typeof o.x === 'number') { o.x += ox; o.y += oy; } return o; };
+  const shA = a => (a || []).map(e => Array.isArray(e) ? [e[0] + ox, e[1] + oy].concat(e.slice(2)) : sh(Object.assign({}, e)));
+  m.npcs = shA(old.npcs); m.spawns = shA(old.spawns); m.signs = shA(old.signs); m.houses = shA(old.houses); m.fish = shA(old.fish); m.tspots = shA(old.tspots); m.flowers = shA(old.flowers);
+  for (const k of Object.keys(old)) { const v = old[k]; if (v && typeof v === 'object' && !Array.isArray(v) && typeof v.x === 'number' && typeof v.y === 'number' && !(v instanceof Uint8Array)) m[k] = sh(Object.assign({}, v)); }
+  shiftTables(id, ox, oy); const oldN = { spawns: m.spawns.length, tspots: m.tspots.length, fish: m.fish.length };
+  // meadow flowers in the wild
+  const fcols = ['#f05870', '#fafafa', '#fad25a', '#a070f0'];
+  for (let i = 0; i < 70; i++) { const x = 40 + r() * (W - 80), y = 40 + r() * (H - 80); if (!inOld(x, y) && wildT(x, y) === T.GRASS && wildT(x + 12, y + 8) === T.GRASS) m.flowers.push([Math.round(x), Math.round(y), fcols[Math.floor(r() * 4)]]); }
+  buildGround(m);
+  // keep the town exactly as it was drawn
+  try { const x = m.bg.getContext('2d'); x.drawImage(old.bg, 0, 0, OLDW, OLDH - 4, ox, oy, OLDW, OLDH - 4); } catch (e) {}
+  for (let ty = 0; ty < 40; ty++) for (let tx = 0; tx < 60; tx++) { const k = (ty + oy / TS) * m.w + tx + ox / TS; if (ty < 39) { m.solid[k] = old.solid[ty * 60 + tx]; m.water[k] = old.water[ty * 60 + tx]; } }
+  // the old border wall of trees goes; everything else in town moves over
+  const ring = o => o.w === 32 && o.h === 42 && (o.y === -14 || o.x === -12 || o.x === 936);
+  for (const o of old.objects) {
+    if (ring(o)) { for (const [sx, sy, sw, shh] of o.solid || []) for (let ty = Math.floor(sy / TS); ty <= Math.floor((sy + shh - 1) / TS); ty++) for (let tx = Math.floor(sx / TS); tx <= Math.floor((sx + sw - 1) / TS); tx++) { if (tx < 0 || ty < 0 || tx >= 60 || ty >= 40) continue; const k = (ty + oy / TS) * m.w + tx + ox / TS; if (!old.water[ty * 60 + tx]) m.solid[k] = 0; } continue; }
+    m.objects.push(Object.assign({}, o, { x: o.x + ox, y: o.y + oy, base: o.base + oy, solid: (o.solid || []).map(([a, b, c2, d]) => [a + ox, b + oy, c2, d]) }));
+  }
+  // wilderness objects share one picture each
+  const imgs = {}, pic = (k, w, h, fn) => imgs[k] || (imgs[k] = (() => { const [c, x] = mk(w, h); fn(x); return c; })());
+  const put = (k, w, h, fn, x, y, base, solid) => { const o = { x, y, w, h, base, img: pic(k, w, h, fn), solid, wild: 1 }; m.objects.push(o); for (const [sx, sy, sw, shh] of solid) for (let ty = Math.floor(sy / TS); ty <= Math.floor((sy + shh - 1) / TS); ty++) for (let tx = Math.floor(sx / TS); tx <= Math.floor((sx + sw - 1) / TS); tx++) if (tx >= 0 && ty >= 0 && tx < m.w && ty < m.h) m.solid[ty * m.w + tx] = 1; return o; };
+  const treeAt = (x, y) => put('tree', 32, 42, c => (m.treeFn || drawTree)(c, 0, 0), x, y, y + 35, [[x + 12, y + 30, 8, 6]]);
+  const rockAt = (x, y, big) => put(big ? 'rockB' : 'rock', big ? 30 : 20, big ? 24 : 16, c => { const w = big ? 30 : 20, h = big ? 24 : 16; E(c, 1, h - 6, w - 1, h, 'rgba(20,30,20,.3)'); EO(c, 1, 2, w - 1, h - 2, '#8e8e9a'); E(c, 4, 4, w - 8, h - 8, '#a8a8b4'); R(c, 6, 5, 4, 2, '#c4c4ce'); }, x, y, y + (big ? 20 : 13), [[x + 3, y + (big ? 10 : 6), (big ? 24 : 14), big ? 10 : 7]]);
+  const bushAt = (x, y) => put('bush', 18, 16, c => drawBush(c, 0, 0), x, y, y + 12, [[x + 3, y + 4, 10, 8]]);
+  const near = (x, y, d) => pois.some(p => Math.hypot(x - p.x, y - p.y) < p.r + d) || segs.some(s => dSeg(x, y, s) < 22 + d) || Math.hypot(x - m.port.x, y - m.port.y) < 120;
+  const open = (x, y) => !inOld(x - 20, y) && !inOld(x + 40, y + 46) && !inOld(x, y + 46) && wildT(x, y) === T.GRASS && wildT(x + 24, y + 36) === T.GRASS && wildT(x + 8, y + 36) === T.GRASS;
+  for (let y = 40; y < H - 60; y += 30) for (let x = 30; x < W - 50; x += 30) {
+    const jx = x + Math.floor((r() - .5) * 18), jy = y + Math.floor((r() - .5) * 14);
+    if (!open(jx, jy) || near(jx + 16, jy + 34, 6)) continue;
+    const f = nz(jx, jy, 90, sB);
+    if (f > .45 && r() < .8) treeAt(jx, jy); else if (f > .1 && r() < .12) treeAt(jx, jy); else if (r() < .025) bushAt(jx + 6, jy + 20);
+  }
+  // rocky outcrops: tight clusters of boulders
+  for (let i = 0, made = 0; i < 400 && made < Math.round(W * H / 220000); i++) { const x = 60 + r() * (W - 120), y = 60 + r() * (H - 120); if (inOld(x, y) || nz(x, y, 70, sA) < .6 || wildT(x, y) !== T.GRASS || near(x, y, 30)) continue; made++; for (let k = 0; k < 6; k++) { const rx2 = Math.round(x + (r() - .5) * 70), ry2 = Math.round(y + (r() - .5) * 46); if (wildT(rx2, ry2) === T.GRASS && wildT(rx2 + 24, ry2 + 20) === T.GRASS && !near(rx2, ry2, 0)) rockAt(rx2, ry2, r() < .45); } }
+  // landmarks
+  const common = [...new Set((old.spawns || []).filter(s => !s.boss && ETYPES[s.type] && !ETYPES[s.type].boss && !ETYPES[s.type].dummy && !ETYPES[s.type].shadowZ).map(s => s.type))];
+  const tents = c => drawTent(c, 2, 10, 40);
+  for (const p of pois) {
+    if (p.kind === 'camp') {
+      put('tent', 44, 84, tents, p.x - 50, p.y - 70, p.y + 10, [[p.x - 48, p.y - 22, 40, 26]]); put('tent', 44, 84, tents, p.x + 10, p.y - 60, p.y + 20, [[p.x + 12, p.y - 12, 40, 26]]);
+      const types = common.length ? common : ['bandit']; for (let i = 0; i < 4; i++) { const a = i * 1.6 + r(); m.spawns.push({ type: types[i % types.length], x: Math.round(p.x + Math.cos(a) * 40), y: Math.round(p.y + 34 + Math.sin(a) * 22), wild: p.id }); }
+    }
+    if (p.kind === 'ruins') for (let i = 0; i < 5; i++) { const a = i * 1.25 + r() * .4, x = Math.round(p.x + Math.cos(a) * 46), y = Math.round(p.y + Math.sin(a) * 30); put('ruin' + (i % 2), 16, 30 - (i % 2) * 10, c => { const h = 30 - (i % 2) * 10; BX(c, 2, 4, 12, h - 6, '#9a9488'); R(c, 4, 6, 8, 2, '#b4ae9e'); R(c, 2, h - 4, 12, 2, 'rgba(20,30,20,.35)'); }, x, y - 20, y + 6, [[x + 2, y - 2, 12, 6]]); }
+    if (p.kind === 'lookout') put('cairn', 22, 30, c => { E(c, 1, 24, 21, 30, 'rgba(20,30,20,.3)'); EO(c, 2, 16, 20, 28, '#8e8e9a'); EO(c, 5, 8, 17, 18, '#a0a0aa'); EO(c, 8, 1, 14, 10, '#b4b4be'); }, p.x - 11, p.y - 26, p.y + 3, [[p.x - 8, p.y - 6, 16, 8]]);
+    if (p.kind === 'grove') { for (let i = 0; i < 9; i++) { const a = i * .7 + r() * .3, x = Math.round(p.x + Math.cos(a) * 66) - 16, y = Math.round(p.y + Math.sin(a) * 44) - 36; if (wildT(x + 16, y + 34) === T.GRASS) treeAt(x, y); } for (let i = 0; i < 4; i++) m.flowers.push([p.x - 30 + Math.round(r() * 60), p.y - 20 + Math.round(r() * 40), fcols[i % 4]]); }
+    if (p.kind === 'cove') m.fish.push({ x: p.x, y: p.y - 18 });
+    if (p.kind === 'site') put('site', 34, 30, c => { E(c, 1, 24, 33, 30, 'rgba(20,30,20,.3)'); BX(c, 2, 10, 30, 16, '#a0703c'); R(c, 4, 12, 26, 2, '#c08850'); BX(c, 14, 0, 6, 12, '#82563a'); }, p.x - 17, p.y - 20, p.y + 8, [[p.x - 14, p.y - 6, 28, 10]]);
+    m.signs.push({ x: p.x + 30, y: p.y + 30, text: p.name.toUpperCase() + ' · ' + p.lore });
+    put('sign', 18, 22, c => drawSign(c, 0, 0), p.x + 22, p.y + 8, p.y + 28, [[p.x + 26, p.y + 20, 8, 8]]);
+    if (p.kind !== 'site') m.tspots.push([p.x + (r() < .5 ? -30 : 30), p.y + 22]);
+  }
+  // a few wanderers out in the wild, and extra dig spots
+  const types = common.length ? common : [];
+  for (let i = 0, made = 0; i < 400 && made < Math.round(W * H / 260000) && types.length; i++) { const x = 60 + r() * (W - 120), y = 60 + r() * (H - 120); if (!inOld(x, y) && wildT(x, y) === T.GRASS && !m.solid[Math.floor(y / TS) * m.w + Math.floor(x / TS)] && Math.hypot(x - m.port.x, y - m.port.y) > 300) { m.spawns.push({ type: types[made % types.length], x: Math.round(x), y: Math.round(y), wild: 'roam' }); made++; } }
+  for (let i = 0, made = 0; i < 300 && made < 4; i++) { const x = 60 + r() * (W - 120), y = 60 + r() * (H - 120); if (!inOld(x, y) && wildT(x, y) === T.GRASS && !m.solid[Math.floor(y / TS) * m.w + Math.floor(x / TS)]) { m.tspots.push([Math.round(x), Math.round(y)]); made++; } }
+  settleWild(m, oldN);
+  return m;
+}
+// everything added in the wild must be reachable from the dock: anything stranded moves to the nearest reachable spot
+function settleWild(m, oldN) {
+  const W = m.w, Hh = m.h, seen = new Uint8Array(W * Hh), solid = (tx, ty) => tx < 0 || ty < 0 || tx >= W || ty >= Hh || m.solid[ty * W + tx] === 1;
+  const q = [[Math.floor(m.port.x / TS), Math.floor(m.port.y / TS)]]; if (solid(q[0][0], q[0][1])) return; seen[q[0][1] * W + q[0][0]] = 1;
+  while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (!solid(nx, ny) && !seen[ny * W + nx]) { seen[ny * W + nx] = 1; q.push([nx, ny]); } } }
+  m.reach = seen;
+  const ok = (tx, ty) => tx > 0 && ty > 0 && tx < W - 1 && ty < Hh - 1 && seen[ty * W + tx] && seen[ty * W + tx + 1] && seen[ty * W + tx - 1] && seen[(ty + 1) * W + tx];
+  const nearest = (x, y, test) => { const cx = Math.floor(x / TS), cy = Math.floor(y / TS); for (let rr = 0; rr < 14; rr++) for (let dy = -rr; dy <= rr; dy++) for (let dx = -rr; dx <= rr; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== rr) continue; if (test(cx + dx, cy + dy)) return [(cx + dx) * TS + 8, (cy + dy) * TS + 8]; } return null; };
+  const fix = (o, isArr) => { const x = isArr ? o[0] : o.x, y = isArr ? o[1] : o.y; if (ok(Math.floor(x / TS), Math.floor(y / TS))) return o; const p = nearest(x, y, ok); if (!p) return null; if (isArr) { o[0] = p[0]; o[1] = p[1]; } else { o.x = p[0]; o.y = p[1]; } return o; };
+  m.spawns = m.spawns.filter((s, i) => i < oldN.spawns || fix(s, false));
+  m.tspots = m.tspots.filter((t, i) => i < oldN.tspots || fix(t, true));
+  // fishing spots: open water right next to reachable ground
+  m.fish = m.fish.filter((f, i) => { if (i < oldN.fish) return true; const p = nearest(f.x, f.y, (tx, ty) => m.water[ty * W + tx] && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => seen[(ty + dy) * W + tx + dx])); if (!p) return false; f.x = p[0]; f.y = p[1]; return true; });
+}
+// per-island coordinate tables, shifted once into the new map's space
+var _shifted = {};
+function shiftTables(id, ox, oy) {
+  if (_shifted[id]) return; _shifted[id] = 1;
+  const p2 = a => { if (Array.isArray(a) && typeof a[0] === 'number') { a[0] += ox; a[1] += oy; } };
+  if (ISLETS[id]) p2(ISLETS[id]); if (BOULDERS[id]) p2(BOULDERS[id]); if (TERR[id] && TERR[id].plot) p2(TERR[id].plot);
+  const s = SPOTS[id]; if (s) for (const k in s) { const v = s[k]; if (Array.isArray(v) && Array.isArray(v[0])) v.forEach(p2); else p2(v); }
+}
+// ---- hook into map building ----
+var _getMapAK = getMap;
+getMap = function (id) {
+  if (id === 'ship' || !ISIZE[id] || MAPS[id]) return _getMapAK(id);
+  const old = id === 'foosha' ? makeFoosha() : id === 'shells' ? makeShells() : ISLANDS[id]();
+  MAPS[id] = expandIsland(id, old); return MAPS[id];
+};
+// town props were laid out for the old town: build them in town space, then move them
+var _buildPropsAK = buildProps;
+buildProps = function (m) {
+  if (!m.expanded || m.props) return _buildPropsAK(m);
+  const ox = m.ox, oy = m.oy, W = m.w;
+  const lm = Object.assign({}, m, { w: 60, h: 40, props: null, id: m.id,
+    terrain: (x, y) => m.terrain(x + ox, y + oy), solid: new Proxy({}, { get: (_, k) => m.solid[(Math.floor(+k / 60) + oy / TS) * W + (+k % 60) + ox / TS] }),
+    npcs: (m.npcs || []).map(n => Object.assign({}, n, { x: n.x - ox, y: n.y - oy })), houses: (m.houses || []).map(h => Object.assign({}, h, { x: h.x - ox, y: h.y - oy })),
+    port: { x: m.port.x - ox, y: m.port.y - oy }, dock: m.dock && { x: m.dock.x - ox, y: m.dock.y - oy } });
+  const out = _buildPropsAK(lm).map(p => Object.assign({}, p, { x: p.x + ox, y: p.y + oy }));
+  m.props = out; return out;
+};
+// Foosha's training ground was placed in town coordinates
+var _trainingAK = trainingGrounds;
+trainingGrounds = function (m) { const n0 = (m.npcs || []).length, s0 = (m.spawns || []).length, had = m._tg; _trainingAK(m); if (!had && m._tg && m.expanded) { m.npcs.slice(n0).forEach(n => { n.x += m.ox; n.y += m.oy; }); m.spawns.slice(s0).forEach(s => { s.x += m.ox; s.y += m.oy; }); } };
+// townsfolk stay in town
+var _townsAK = spawnTownsfolk;
+spawnTownsfolk = function (id) {
+  const n0 = world.npcs.length; _townsAK(id); const m = world.m; if (!m.expanded) return;
+  world.npcs.slice(n0).forEach(n => { if (!n.tf) return; if (n.x < m.ox || n.x > m.ox + OLDW || n.y < m.oy) { const r = srngA('tfm' + n.id); for (let i = 0; i < 60; i++) { const x = m.ox + 60 + r() * (OLDW - 120), y = m.oy + 120 + r() * Math.max(40, m.port.y - m.oy - 160); if (free(x, y)) { n.x = n.home.x = x; n.y = n.home.y = y; break; } } } });
+};
+// more hunting grounds on the bigger islands
+for (const id in GCFG) if (ISIZE[id]) { const c = GCFG[id]; if (c.h.length) c.h = c.h.concat(c.h.slice(0, 1)); if (c.b.length) c.b = c.b.concat(c.b.slice(0, 1)); }
+// ---- landmarks: discover them for XP; dots on the minimap ----
+function wildTick() {
+  if (!world || !world.m || !world.m.pois || mode !== 'play') return; S.disc = S.disc || {};
+  for (const p of world.m.pois) { if (S.disc[p.id] || Math.hypot(P.x - p.x, P.y - p.y) > p.r) continue; S.disc[p.id] = 1; const n = world.m.pois.filter(q => S.disc[q.id]).length;
+    splat(P.x, P.y - 48, 'Discovered: ' + p.name, '#f8e070'); feed('Discovered ' + p.name + ' (' + n + '/' + world.m.pois.length + ' on ' + world.m.name + ')', '#f8e070'); toast(p.name + ': ' + p.lore); gainXP('sailing', 25); if (L('treasure') >= 1) gainXP('treasure', 15); }
+}
+var _senseAK = fmSenseDots;
+fmSenseDots = function (dot, m) { _senseAK(dot, m); if (m && m.pois && S.disc) for (const p of m.pois) if (S.disc[p.id]) dot(p.x, p.y, '#f8e070', 3); };
+// ---- old saves: move the player and the return port into the new layout ----
+function migrateIslandSave() {
+  if (!S || S.mapv === 2) return; S.mapv = 2;
+  const mv = (id, o) => { const g = isoOf(id); if (g && o && typeof o.x === 'number') { o.x += g.ox; o.y += g.oy; } };
+  if (S.port) mv(S.port.map, S.port);
+  if (S.map && isoOf(S.map) && typeof S.x === 'number') { const g = isoOf(S.map); S.x += g.ox; S.y += g.oy; }
+}
+// enemies from wild camps and roamers remember where they came from
+var _spawnEnemyAK = spawnEnemy;
+spawnEnemy = function (sp, i) { const e = _spawnEnemyAK(sp, i); if (e && sp && sp.wild) e.wildOrigin = sp.wild; return e; };
+
+// ===================== v0.37: sea charts laid out like the canon world =====================
+// East Blue is the north-east quarter of the world: the Red Line on its east side, the Calm Belt to its south,
+// and Reverse Mountain where they meet. Paradise runs WEST from Reverse Mountain to the Red Line at Mary Geoise,
+// with a Calm Belt on each side.
+(() => {
+  const place = (sea, id, x, y, r) => { const i = SEAS[sea].islands.find(q => q.id === id); if (i) { i.x = x; i.y = y; if (r) i.r = r; } };
+  const E = SEAS.east; E.w = 1800; E.h = 1100;
+  place('east', 'foosha', 230, 300); place('east', 'shells', 500, 210); place('east', 'orange', 760, 360); place('east', 'syrup', 540, 600);
+  place('east', 'baratie', 860, 640); place('east', 'arlong', 1110, 470); place('east', 'logue', 1360, 780);
+  E.gate.x = 1610; E.gate.y = 930; E.bounds = { x0: 20, y0: 20, x1: 1700, y1: 1000 };
+  const G = SEAS.grand; G.w = 2400; G.h = 1100;
+  place('grand', 'twin', 2200, 560); place('grand', 'whisky', 1960, 380); place('grand', 'garden', 1720, 700, 95); place('grand', 'drum', 1490, 330);
+  place('grand', 'alabasta', 1210, 720, 115); place('grand', 'jaya', 960, 420); place('grand', 'water7', 680, 760); place('grand', 'enies', 470, 900); place('grand', 'thriller', 380, 520);
+  if (G.gate) { G.gate.x = 1010; G.gate.y = 220; }
+  if (!G.islands.some(i => i.id === 'lrll')) G.islands.push({ id: 'lrll', x: 820, y: 560, r: 70, locked: 'Long Ring Long Land' });
+  if (!G.islands.some(i => i.id === 'sabaody')) G.islands.push({ id: 'sabaody', x: 190, y: 700, r: 85, locked: 'Sabaody Archipelago' });
+  G.bounds = { x0: 90, y0: 100, x1: 2300, y1: 1000 };
+})();
+var THEMECOL = { alabasta: ['#e8c878', '#c8a050'], drum: ['#f4f8ff', '#a0b0c8'], thriller: ['#5a5470', '#3a3450'], enies: ['#b8b8c4', '#8a8a96'], water7: ['#78c868', '#4078d0'], whisky: ['#c8b070', '#5aa848'], garden: ['#4a9a3a', '#2a6a2a'], jaya: ['#5ab048', '#2a7a3a'], twin: ['#c8b890', '#78c868'] };
+var _buildSeaBgAL = buildSeaBg;
+buildSeaBg = function (def) {
+  const c = _buildSeaBgAL(def), x = c.getContext('2d'); if (def.sky) return c;
+  const b = def.bounds || {};
+  // themed islands
+  for (const isl of def.islands) { const tc = THEMECOL[isl.id]; if (!tc || isl.boat) continue; const r = isl.r; E(x, isl.x - r, isl.y - r * .75, isl.x + r, isl.y + r * .75, tc[0]); for (let i = 0; i < 6; i++) { const a = i * 1.1 + isl.x, rr = r * .55; EO(x, isl.x + Math.cos(a) * rr - 6, isl.y + Math.sin(a) * rr * .7 - 6, isl.x + Math.cos(a) * rr + 6, isl.y + Math.sin(a) * rr * .7 + 4, tc[1]); } }
+  for (const isl of def.islands) if (isl.locked && !ISLANDS[isl.id]) { x.save(); x.globalAlpha = .55; x.fillStyle = '#c8d4e0'; x.beginPath(); x.ellipse(isl.x, isl.y, isl.r, isl.r * .75, 0, 0, 7); x.fill(); x.restore(); }
+  // Calm Belts
+  const calm = (y0, y1, lab) => { const g = x.createLinearGradient && x.createLinearGradient(0, y0, 0, y1); if (g && g.addColorStop) { g.addColorStop(0, 'rgba(30,90,110,.15)'); g.addColorStop(.5, 'rgba(30,90,110,.55)'); g.addColorStop(1, 'rgba(30,90,110,.15)'); x.fillStyle = g; } else x.fillStyle = 'rgba(30,90,110,.4)'; x.fillRect(0, y0, def.w, y1 - y0);
+    x.fillStyle = 'rgba(220,240,240,.8)'; x.font = 'bold 14px monospace'; x.textAlign = 'center'; for (let xx = 300; xx < def.w; xx += 600) x.fillText(lab, xx, (y0 + y1) / 2 + 5);
+    for (let xx = 140; xx < def.w; xx += 260) { const yy = (y0 + y1) / 2 + Math.sin(xx) * 12; x.fillStyle = 'rgba(20,50,60,.55)'; x.beginPath(); x.ellipse(xx, yy, 18, 6, 0, 0, 7); x.fill(); x.fillRect(xx + 12, yy - 12, 5, 12); } };
+  if (b.y1 && b.y1 < def.h) calm(b.y1, def.h, 'CALM BELT · no wind · Sea Kings');
+  if (b.y0 && b.y0 > 20) calm(0, b.y0, 'CALM BELT · no wind · Sea Kings');
+  // the Red Line
+  const redLine = (x0, x1, lab) => { x.fillStyle = '#9a3a2a'; x.fillRect(x0, 0, x1 - x0, def.h); x.fillStyle = '#b84e38'; for (let yy = 0; yy < def.h; yy += 24) x.fillRect(x0 + ((yy / 24) % 3) * 6, yy, x1 - x0 - 12, 10); x.fillStyle = '#6a2418'; x.fillRect(x0 < 10 ? x1 - 4 : x0, 0, 4, def.h);
+    x.save(); x.translate((x0 + x1) / 2 + 5, def.h / 2); x.rotate(-Math.PI / 2); x.fillStyle = '#ffe0c8'; x.font = 'bold 16px monospace'; x.textAlign = 'center'; x.fillText(lab, 0, 0); x.restore(); };
+  if (def === SEAS.east) redLine(b.x1 + 10, def.w, 'RED LINE');
+  if (def === SEAS.grand) {
+    redLine(0, b.x0 - 10, 'RED LINE · MARY GEOISE');
+    // Reverse Mountain, where you came down
+    x.fillStyle = '#7a3a2a'; x.beginPath(); x.moveTo(b.x1 + 10, def.h / 2 + 140); x.lineTo(def.w, def.h / 2 - 220); x.lineTo(def.w, def.h / 2 + 220); x.closePath(); x.fill();
+    x.fillStyle = '#5aa0e0'; x.fillRect(b.x1 + 40, def.h / 2 - 8, def.w - b.x1 - 40, 16);
+    x.save(); x.translate(def.w - 40, def.h / 2 - 40); x.rotate(-Math.PI / 2); x.fillStyle = '#ffe0c8'; x.font = 'bold 13px monospace'; x.textAlign = 'center'; x.fillText('REVERSE MOUNTAIN', 0, 0); x.restore();
+    // the Florian Triangle's fog around Thriller Bark
+    const t = def.islands.find(i => i.id === 'thriller'); if (t) { const g = x.createRadialGradient && x.createRadialGradient(t.x, t.y, 40, t.x, t.y, 230); if (g && g.addColorStop) { g.addColorStop(0, 'rgba(70,60,90,.55)'); g.addColorStop(1, 'rgba(70,60,90,0)'); x.fillStyle = g; } else x.fillStyle = 'rgba(70,60,90,.25)'; x.fillRect(t.x - 240, t.y - 240, 480, 480); x.fillStyle = '#e8e0f8'; x.font = 'bold 12px monospace'; x.textAlign = 'center'; x.fillText('FLORIAN TRIANGLE', t.x, t.y - 150); }
+  }
+  return c;
+};
+// ships can't sail into the Calm Belt or through the Red Line
+var _updateSeaAL = updateSea, _calmT = 0;
+updateSea = function (dt) {
+  _updateSeaAL(dt); if (!seaW || !seaW.def || !seaW.def.bounds) return; const b = seaW.def.bounds, sw = seaW;
+  const nx = clamp(sw.x, b.x0, b.x1), ny = clamp(sw.y, b.y0, b.y1);
+  if (nx !== sw.x || ny !== sw.y) { const red = nx !== sw.x; sw.x = nx; sw.y = ny; if (performance.now() - _calmT > 4000) { _calmT = performance.now(); toast(red ? 'The Red Line: a wall of rock that circles the world. No ship sails through it.' : 'The Calm Belt: no wind, and Sea Kings everywhere. Turn back.'); } }
+  for (const s of sw.ships) { s.x = clamp(s.x, b.x0 + 20, b.x1 - 20); s.y = clamp(s.y, b.y0 + 20, b.y1 - 20); s.tx = clamp(s.tx, b.x0 + 20, b.x1 - 20); s.ty = clamp(s.ty, b.y0 + 20, b.y1 - 20); }
+};
+// ---- the World map (menu tab, or Shift+M) ----
+function worldPane() { return '<div style="display:flex;flex-direction:column;gap:6px;height:100%"><canvas id="worldmap" width="900" height="370" style="width:100%;max-height:100%;image-rendering:pixelated;border:3px solid #303040;border-radius:10px;background:#3878ce"></canvas><div style="font-size:12px;color:#606070">The Red Line and the Grand Line split the sea into four Blues. Paradise runs west from Reverse Mountain to Mary Geoise; past it lies the New World.</div></div>'; }
+function drawWorldMap(cv) {
+  if (!cv) return; const x = cv.getContext('2d'), W = cv.width, H = cv.height, cx = W / 2, cy = H / 2 + 10, glH = 120, cbH = 22;
+  x.fillStyle = '#3878ce'; x.fillRect(0, 0, W, H);
+  x.strokeStyle = 'rgba(255,255,255,.08)'; x.lineWidth = 1; for (let i = 0; i < W; i += 50) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H); x.stroke(); } for (let i = 0; i < H; i += 50) { x.beginPath(); x.moveTo(0, i); x.lineTo(W, i); x.stroke(); }
+  x.fillStyle = 'rgba(30,90,110,.55)'; x.fillRect(0, cy - glH / 2 - cbH, W, cbH); x.fillRect(0, cy + glH / 2, W, cbH);
+  x.fillStyle = '#4a90dc'; x.fillRect(0, cy - glH / 2, W, glH);
+  x.fillStyle = '#9a3a2a'; x.fillRect(cx - 9, 0, 18, H); x.fillRect(0, cy - 60, 12, 120); x.fillRect(W - 12, cy - 60, 12, 120);
+  const lab = (t, X, Y, col, sz, al) => { x.fillStyle = col; x.font = 'bold ' + (sz || 12) + 'px monospace'; x.textAlign = al || 'center'; x.fillText(t, X, Y); };
+  lab('NORTH BLUE', cx / 2, 40, '#e8f0ff', 16); lab('EAST BLUE', cx + cx / 2, 40, '#e8f0ff', 16); lab('WEST BLUE', cx / 2, H - 20, '#e8f0ff', 16); lab('SOUTH BLUE', cx + cx / 2, H - 20, '#e8f0ff', 16);
+  lab('CALM BELT', cx / 2, cy - glH / 2 - 8, '#c8e8e8', 10); lab('CALM BELT', cx + cx / 2, cy + glH / 2 + 17, '#c8e8e8', 10);
+  lab('NEW WORLD', cx / 2, cy + 4, '#ffffff', 13); lab('PARADISE', cx + 70, cy + glH / 2 - 8, 'rgba(255,255,255,.75)', 11, 'left');
+  x.save(); x.translate(cx + 4, 110); x.rotate(-Math.PI / 2); lab('RED LINE', 0, 0, '#ffe0c8', 11); x.restore();
+  lab('Mary Geoise', cx, cy - glH / 2 - cbH - 6, '#ffe0c8', 10); lab('Reverse Mtn', W - 50, cy - glH / 2 - cbH - 6, '#ffe0c8', 10);
+  // East Blue islands (north-east quarter) and Paradise (right half of the Grand Line)
+  const eB = { x0: cx + 30, y0: 52, x1: W - 30, y1: cy - glH / 2 - cbH - 14 }, eS = SEAS.east, gS = SEAS.grand;
+  const toE = i => [eB.x0 + (i.x / eS.w) * (eB.x1 - eB.x0), eB.y0 + (i.y / eS.h) * (eB.y1 - eB.y0)];
+  const toG = i => [cx + 24 + (i.x / gS.w) * (W - cx - 48), cy - glH / 2 + 14 + (i.y / gS.h) * (glH - 26)];
+  const order = ROUTE.map(r => r[0]); const pts = [];
+  const dot = (p, id, name) => { const vis = S.visited && S.visited[id], here = S.map === id || (S.shipAt === id && S.map === 'ship'); x.fillStyle = vis ? '#f8e070' : 'rgba(255,255,255,.35)'; x.beginPath(); x.arc(p[0], p[1], here ? 6 : 4, 0, 7); x.fill(); x.strokeStyle = '#303040'; x.lineWidth = 1.5; x.stroke(); if (here) { x.strokeStyle = '#ff5050'; x.lineWidth = 2; x.beginPath(); x.arc(p[0], p[1], 10, 0, 7); x.stroke(); } if (vis || here) lab(name, p[0], p[1] - 9, '#ffffff', 9); };
+  eS.islands.forEach(i => { const p = toE(i); pts.push([order.indexOf(i.id), p, i]); });
+  gS.islands.forEach(i => { const p = toG(i); pts.push([order.indexOf(i.id), p, i]); });
+  const route = pts.filter(p => p[0] >= 0 && S.visited[p[2].id]).sort((a, b) => a[0] - b[0]);
+  x.strokeStyle = 'rgba(255,240,180,.7)'; x.setLineDash([4, 4]); x.lineWidth = 1.5; x.beginPath(); route.forEach((p, k) => k ? x.lineTo(p[1][0], p[1][1]) : x.moveTo(p[1][0], p[1][1])); x.stroke(); x.setLineDash([]);
+  for (const [, p, i] of pts) { const r = ROUTE.find(q => q[0] === i.id); dot(p, i.id, i.locked && !ISLANDS[i.id] ? i.locked + ' (later)' : r ? r[1].replace(/ \(.*\)/, '') : i.id); }
+  if (S.flags.sky) { const j = gS.islands.find(i => i.id === 'jaya'); if (j) { const p = toG(j); lab('Skypiea ↑', p[0], p[1] - 22, '#e0f0ff', 9); } }
+  if (S.map === 'ship' || baseMode === 'sea' || mode === 'sea') lab(baseMode === 'sea' || mode === 'sea' ? 'At sea: ' + (SEAS[S.sea] || {}).name : '', W - 10, H - 6, '#ffffff', 10, 'right');
+}
+// Shift+M opens the World map (M alone still toggles the minimap)
+var _livingTickAL = livingTick;
+livingTick = function (dt) { if (pressed.minimap && KEYSHIFT) { pressed.minimap = false; openMenu('world'); return; } return _livingTickAL(dt); };
+var _updateSeaAL2 = updateSea;
+updateSea = function (dt) { if (pressed.minimap && KEYSHIFT) { pressed.minimap = false; openMenu('world'); return; } return _updateSeaAL2(dt); };
+
+// ===================== v0.38 =====================
+// ---- Neko Neko no Mi, Model: Leopard: a real leopard, not Rokushiki ----
+var NEKO_T = [
+  ['Rending Claws', 'Two fast claw rakes in front of you. Anything you cut bleeds for 3 seconds.', 1.4, { t: 'melee', range: 32, arc: 120, mult: 1.15 }],
+  ['Pounce', 'Spring at your prey in a blur. The first enemy you land on is pinned to the ground for a moment.', 5, { t: 'dash', sp: 430, dur: .28, mult: 1.25 }],
+  ['Crushing Bite', 'Clamp your jaws on the enemy right in front of you: huge damage and a stun. Bites 60% harder into bleeding or stunned prey.', 7, { t: 'melee', range: 24, arc: 70, mult: 2.4, stun: 1 }]
+];
+(() => {
+  NEKO_T.forEach((t, i) => { const a = ABIL['neko' + (i + 1)]; if (a) { a.name = t[0]; a.desc = t[1]; a.cd = t[2]; a.fx = t[3]; } if (FTECH.neko && FTECH.neko[i]) { FTECH.neko[i][0] = t[0]; FTECH.neko[i][1] = t[1]; FTECH.neko[i][2] = t[2]; } });
+  if (FRUITS.neko) { FRUITS.neko.move = 'Rending Claws'; FRUITS.neko.desc = 'Become a leopard: blinding speed, a silent stalk, a crushing bite and claws that leave prey bleeding.'; }
+  if (WT.neko) { WT.neko = [['Spring Leap', 'A leopard\'s leap clears short gaps of water.', 6, 'blastjump'], ['Stalk', 'Drop low and go silent for 6 seconds. Your first hit from the shadows lands 80% harder.', 14, 'stealth', 6]]; }
+  if (ABIL.nekow1) { ABIL.nekow1.name = 'Spring Leap'; ABIL.nekow1.desc = WT.neko[0][1]; }
+  if (ABIL.nekow2) { ABIL.nekow2.name = 'Stalk'; ABIL.nekow2.desc = WT.neko[1][1]; ABIL.nekow2.dur = 6; ABIL.nekow2.g = 'ST'; }
+  AWN.neko = 'Awakened: Apex Predator'; if (ABIL.nekoaw) ABIL.nekoaw.name = AWN.neko;
+  delete FLY.neko;                                   // Geppo is Rokushiki, not a leopard thing
+  if (FSPEC.neko) Object.assign(FSPEC.neko, { adj: 'Predatory', noun: 'Leopard', trees: ['Rending Claws', 'Pounce', 'Crushing Bite'], caps: [['Apex Predator'], ['Silent Stalker', 'unstoppable'], ['Leopard Hide', 'colossus']] });
+  delete TREE_CACHE.neko;
+  NATURE.neko = ['Predator', '+10% fruit damage, +10% movement speed', { dmg: 1.1, speed: 1.1 }];
+  if (ZSTAT_FRUIT.neko) ZSTAT_FRUIT.neko[2] = 1.32;  // leopards are fast
+  const b = BOOK.find(x => x.id === 'neko'); if (b) b.hints[1] = 'A big cat that stalks its prey before it pounces. Rumor says a shipwright in Water 7 ate it.';
+})();
+var _useTechAM = useTech;
+useTech = function (id) {
+  if (!/^neko[123]$/.test(id)) return _useTechAM(id);
+  const cd0 = P.cd[id] || 0; if (id === 'neko3') P.bite = 1; if (id === 'neko2' && !(P.cd.neko2 > 0)) P.pounceT = .4;
+  let r; try { r = _useTechAM(id); } finally { P.bite = 0; }
+  if ((P.cd[id] || 0) <= cd0) return r;
+  if (id === 'neko1') { const d = Math.max(1, Math.round(maxHit('mastery') * .12)); for (const e of world.enemies) { if (e.dead || e.tame) continue; const dx = e.x - P.x, dy = e.y - P.y, L = Math.hypot(dx, dy); if (L < 58 && (dx * aim.x + dy * aim.y) / (L || 1) > .2) { e.bleed = 3; e.bleedD = d; } } }
+  if ((P.cd[id] || 0) <= cd0 && id === 'neko2') P.pounceT = 0;
+  return r;
+};
+function nekoTick(dt) {
+  if (!world) return;
+  if (P.pounceT > 0) { P.pounceT -= dt; const e = world.enemies.filter(x => !x.dead && !x.tame && Math.hypot(x.x - P.x, x.y - P.y) < 34).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y))[0];
+    if (e || P.pounceT <= 0) { P.pounceT = 0; if (e) { e.stun = Math.max(e.stun || 0, e.t.boss ? .4 : .9); splat(e.x, e.y - 32, 'Pinned!', '#e8b040'); } } }
+  for (const e of world.enemies) { if (!(e.bleed > 0) || e.dead) continue; e.bleed -= dt; e.bleedT = (e.bleedT || 0) + dt; if (e.bleedT >= .5) { e.bleedT = 0; damageEnemy(e, e.bleedD || 2, 'mastery', 0, { sure: true, bleedTick: 1 }); if (Math.random() < .5) vfxEmit(VTH.blood || VTH.fire, e.x, e.y - 12, 3, 20, { life: .3 }); } }
+}
+var _damageEnemyAM = damageEnemy;
+damageEnemy = function (e, dmgMax, skill, kb, o) {
+  o = o || {};
+  if (P.bite && e && (e.bleed > 0 || e.stun > 0)) { dmgMax *= 1.6; splat(e.x, e.y - 40, 'Crunch!', '#e8b040'); }
+  if (P.pounceT > 0 && e && !e.tame && !o.bleedTick) { P.pounceT = 0; e.stun = Math.max(e.stun || 0, e.t.boss ? .4 : .9); splat(e.x, e.y - 32, 'Pinned!', '#e8b040'); }
+  if (P.stealth > 0 && hasFruit('neko') && !o.bleedTick && e && !e.tame) { dmgMax *= 1.8; P.stealth = 0; splat(e.x, e.y - 40, 'Ambush!', '#e8b040'); }
+  return _damageEnemyAM(e, dmgMax, skill, kb, o);
+};
+// ---- Marines: transports instead of a ship until you're a Lieutenant Commander; no recruiting; a Marine depot ----
+var M_SHIP_RANK = 'Lieutenant Commander';
+function marineRankIdx() { let k = 0; RANKS.forEach(([m], i) => { if ((S.merit || 0) >= m) k = i; }); return k; }
+function marineNoShip() { return S && S.faction === 'marine' && marineRankIdx() < RANKS.findIndex(r => r[1] === M_SHIP_RANK) && !S.flags.mShip; }
+var _seaMenuAM = seaMenu;
+seaMenu = function () { if (marineNoShip()) return transportMenu(); return _seaMenuAM(); };
+function transportDests() {
+  const here = world.m.dockOf || world.m.id, goal = typeof currentGoal === 'function' ? currentGoal() : null, gl = S.flags.grandLine || (S.order || 0) > GL_ORDER;
+  return ROUTE.filter(([id]) => id !== here && !['angel', 'upper'].includes(id) && (S.visited[id] || (goal && goal.at === id)) && (SEA_OF[id] === 'east' || gl));
+}
+function transportMenu() {
+  const d = transportDests();
+  const opts = d.map(([id, name, lv]) => ({ label: name + ' · Lv ' + lv + '+' + (S.visited[id] ? '' : ' (new orders)'), fn: () => takeTransport(id, name) }));
+  opts.push({ label: 'Stay', fn: null });
+  ask('A Marine transport is taking on passengers. As a ' + RANKS[marineRankIdx()][1] + ' you ride where HQ sends the ship. (You get your own ship at ' + M_SHIP_RANK + '.) Where to?', opts, 'Transport officer');
+}
+function takeTransport(id, name) {
+  const attacked = Math.random() < .35;
+  const go = () => { S.hours = (S.hours || 0) + 6; S.time = (S.time + 6) % 24; if (SEA_OF[id] === 'grand') S.flags.grandLine = 1; sail(id); };
+  if (!attacked) { say(['You board the transport with a crowd of seamen. The voyage to ' + name + ' is quiet.'], go); return; }
+  const merit = 40 + Math.round(totalLevel() / 3);
+  say(['Halfway to ' + name + ', a pirate ship comes alongside the transport, cannons blazing!', 'You lead the boarding defense on deck and drive them off.', 'Merit +' + merit + '. The fight counts toward your sea patrol orders.'], () => { S.merit = (S.merit || 0) + merit; S.seaWins = (S.seaWins || 0) + 1; gainXP('sword', 40); gainXP('martial', 40); gainXP('marks', 40); go(); });
+}
+// promotion to Lieutenant Commander gives you a ship
+function marineShipCheck() {
+  if (!S || S.faction !== 'marine' || S.flags.mShip) return;
+  if (marineRankIdx() >= RANKS.findIndex(r => r[1] === M_SHIP_RANK)) { S.flags.mShip = 1; setTimeout(() => say(['A letter from Marine HQ:', '"' + S.name + ', for your service you are promoted to ' + M_SHIP_RANK + ' and given command of your own vessel."', 'You can now sail your own ship from any dock (Set sail).']), 300); }
+}
+// the moored ship isn't yours yet
+var _customIntAM = customInteractables;
+customInteractables = function (out, m) { const n0 = out.length; _customIntAM(out, m); if (marineNoShip()) for (let i = out.length - 1; i >= n0; i--) if (out[i].label === 'Board ship') out[i] = Object.assign({}, out[i], { label: 'Marine transport', fn: transportMenu }); };
+// Marines don't recruit
+var _recruitAM = recruit;
+recruit = function (id, line) {
+  if (S.faction === 'marine') { const c = CREW[id]; say([[c ? c.name : 'They', 'Join the Navy? No thanks.'], 'Marines don\'t recruit their own crews. HQ assigns your men.']); return; }
+  return _recruitAM(id, line);
+};
+var _hopefulAM = hopefulTalk;
+hopefulTalk = function (n) { if (S.faction === 'marine') { say([[n.name, 'I want to sail with a pirate crew, not the Navy! Get lost, Marine!']]); return; } return _hopefulAM(n); };
+// ---- storage: the Marine depot (any port) and a pirate treasure stash on a real ship ----
+var vaultKind = null;
+function stashCap() { return S.ship === 'custom' && S.custom ? 30 : S.ship === 'merry' ? 20 : 0; }
+function vaultOf(k) { if (k === 'bank') return (S.bank = S.bank || { items: [], berries: 0 }); return (S.stash = S.stash || { items: [], berries: 0 }); }
+function vaultCap(k) { return k === 'bank' ? 40 : stashCap(); }
+function openVault(k) { vaultKind = k; openMenu('vault'); }
+function vaultMove(k, id, toVault, all) {
+  const v = vaultOf(k), src = toVault ? S.inv : v.items, it = src.find(i => i.id === id); if (!it) return;
+  const n = all ? it.n : 1;
+  if (toVault) { if (!v.items.find(i => i.id === id) && v.items.length >= vaultCap(k)) { toast('It\'s full (' + vaultCap(k) + ' kinds of item).'); return; } takeItem(id, n); const t = v.items.find(i => i.id === id); if (t) t.n += n; else v.items.push({ id, n }); }
+  else { if (!addItem(id, n)) return; it.n -= n; if (it.n <= 0) v.items = v.items.filter(i => i !== it); }
+  saveGame(); renderMenu();
+}
+function vaultPane() {
+  const k = vaultKind, v = vaultOf(k), cap = vaultCap(k), row = (s, to) => { const it = ITEMS[s.id]; if (!it) return ''; return '<div style="display:flex;align-items:center;gap:8px;padding:3px 0;border-bottom:1px solid #e0e0d8"><canvas data-icon="' + s.id + '" width="16" height="16" style="width:24px;height:24px;image-rendering:pixelated"></canvas><span style="flex:1">' + esc(it.name) + ' ×' + s.n + '</span><button class="btn" data-vmv="' + s.id + '" data-to="' + to + '">1</button><button class="btn" data-vmv="' + s.id + '" data-to="' + to + '" data-all="1">All</button></div>'; };
+  const title = k === 'bank' ? 'Marine Supply Depot · shared by every Marine port' : 'Treasure stash · aboard the ' + shipName();
+  return '<div style="display:flex;gap:14px;height:100%"><div style="flex:1;overflow:auto"><h3 style="margin:0 0 6px">Your bag (' + S.inv.length + '/24)</h3>' + S.inv.map(s => row(s, 1)).join('') + '</div>' +
+    '<div style="flex:1;overflow:auto;border-left:2px solid #d0d0c8;padding-left:12px"><h3 style="margin:0 0 6px">' + esc(title) + ' (' + v.items.length + '/' + cap + ')</h3>' +
+    '<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">Berries stored: <b>฿' + v.berries.toLocaleString('en-US') + '</b> <button class="btn" data-vb="in">Deposit ฿10,000</button><button class="btn" data-vb="out">Withdraw ฿10,000</button></div>' +
+    (v.items.length ? v.items.map(s => row(s, 0)).join('') : '<div style="color:#707080">Nothing stored yet.</div>') + '</div></div>';
+}
+function bindVault(mn) {
+  mn.querySelectorAll('[data-vmv]').forEach(b => b.onclick = () => vaultMove(vaultKind, b.dataset.vmv, b.dataset.to === '1', !!b.dataset.all));
+  mn.querySelectorAll('[data-vb]').forEach(b => b.onclick = () => { const v = vaultOf(vaultKind), n = 10000; if (b.dataset.vb === 'in') { const m = Math.min(n, S.berries); S.berries -= m; v.berries += m; } else { const m = Math.min(n, v.berries); v.berries -= m; S.berries += m; } saveGame(); renderMenu(); });
+}
+// the depot desk at every port (Marines), and the stash station on a real ship (everyone else)
+function depotSpot(m) {
+  if (m.depot) return m.depot; const bx = m.port.x - 56, by = m.port.y - 80;
+  for (let r = 0; r < 120; r += 8) for (let a = 0; a < 6.28; a += .5) { const x = Math.round(bx + Math.cos(a) * r), y = Math.round(by + Math.sin(a) * r * .6); const ok = [[0, 0], [-12, 0], [12, 0], [0, 12], [0, -14]].every(([dx, dy]) => { const tx = Math.floor((x + dx) / TS), ty = Math.floor((y + dy) / TS); return tx >= 0 && ty >= 0 && tx < m.w && ty < m.h && !m.solid[ty * m.w + tx] && !m.water[ty * m.w + tx]; }) && !(BOULDERS[m.id] && Math.hypot(x - BOULDERS[m.id][0], y - BOULDERS[m.id][1]) < 34) && !(m.npcs || []).some(n => Math.hypot(n.x - x, n.y - y) < 30); if (ok) return (m.depot = { x, y }); }
+  return (m.depot = { x: bx, y: by });
+}
+var _extraIntAM = extraInteractables;
+extraInteractables = function (out, m) {
+  _extraIntAM(out, m);
+  if (S.faction === 'marine' && m.port && m.id !== 'ship') out.push({ x: depotSpot(m).x, y: depotSpot(m).y - 8, r: 22, label: 'Marine Supply Depot', fn: () => openVault('bank') });
+  if (m.id === 'ship' && S.faction !== 'marine' && stashCap()) out.push({ x: m.port.x + 40, y: m.port.y - 40, r: 22, label: 'Treasure stash', fn: () => openVault('stash') });
+};
+var _extraSortAM = extraSortables;
+extraSortables = function (list, m) {
+  _extraSortAM(list, m);
+  const crate = (x, y, flag) => list.push({ y, ex: () => { E(ctx, x - 11, y - 1, x + 11, y + 4, 'rgba(20,40,30,.3)'); BX(ctx, x - 10, y - 14, 20, 14, '#a0703c'); R(ctx, x - 9, y - 9, 18, 1, '#6e4628'); if (flag) { R(ctx, x + 6, y - 30, 2, 16, '#6e4628'); R(ctx, x + 8, y - 30, 10, 7, '#f0f0f0'); R(ctx, x + 10, y - 28, 6, 3, '#3060c0'); } else { R(ctx, x - 2, y - 12, 4, 3, '#f8d030'); } } });
+  if (S.faction === 'marine' && m.port && m.id !== 'ship') crate(depotSpot(m).x, depotSpot(m).y, true);
+  if (m.id === 'ship' && S.faction !== 'marine' && stashCap()) crate(m.port.x + 40, m.port.y - 32, false);
+};
+var _closeMenuAM = closeMenu;
+closeMenu = function () { vaultKind = null; return _closeMenuAM(); };
+// ---- menus keep their scroll position when they redraw (Style, Skills, Bag...) ----
+var _renderMenuAM = renderMenu, _menuKey = '';
+renderMenu = function () {
+  const mn = $('#menu'), key = menuTab + '|' + (typeof styleSub !== 'undefined' ? styleSub : '') + '|' + (menuTab === 'skills' ? skillSel : '');
+  const keep = mn && key === _menuKey ? [...mn.querySelectorAll('.pane, .pane *')].map((el, i) => [i, el.scrollTop, el.scrollLeft]).filter(a => a[1] > 0 || a[2] > 0) : [];
+  _renderMenuAM(); _menuKey = key;
+  if (keep.length && mn) { const els = [...mn.querySelectorAll('.pane, .pane *')]; keep.forEach(([i, t, l]) => { if (els[i]) { els[i].scrollTop = t; els[i].scrollLeft = l; } }); }
+  if (mn && menuTab === 'vault' && vaultKind) bindVault(mn);
+};
+// ---- Lunarians: wings made for flying, and a flame you can put out (O) ----
+KEYMAP.KeyO = 'flame';
+function lunarWings() { const fi = flyInfo(); return S && S.race === 'lunarian' && fi && fi.name === 'Lunarian wings'; }
+var _flyTickAM = flyTick;
+flyTick = function (dt) { const was = P.flyT; _flyTickAM(dt); if (P.fly && lunarWings() && was != null && P.flyT != null) P.flyT = Math.min(flyInfo().secs, P.flyT + dt * .95); };
+var _speedAM = speed;
+speed = function () { const s = _speedAM(); return P.fly && lunarWings() ? s * 1.2 : s; };
+function lunarTick() {
+  if (!S || S.race !== 'lunarian') return;
+  if (pressed.flame) { S.flags.flameOff = !S.flags.flameOff; toast(S.flags.flameOff ? 'You put out your back flame. (O to light it)' : 'Your back flame roars back to life! It halves damage while lit.'); }
+  if (S.flags.flameOff) P.flame = 0;
+}
+// Lunarian wings win out over weaker fruit flight
+var _flyInfoAM = flyInfo;
+flyInfo = function () { const fi = _flyInfoAM(); if (fi && S.race === 'lunarian' && fi.name !== 'Lunarian wings') { const ls = 3 + totalLevel() / 150; if (ls * 6 > fi.secs) return { secs: ls, name: 'Lunarian wings' }; } return fi; };
+
+Object.assign(window.__fl, { brewAll, BOOK, CREW, FRUITS, SEAS, BREW, forgeMenu, smeltAll, forge, RECIPES, excavate, readPG, openBox, steal, knockUp, cloudFall, SPOTS, hurtPlayer, buyPart, J_PRESETS, SHIPPARTS, drawJolly, drawShipCustom, refreshPlayerSprite, defaultLook, customLook, shipCanvas, atYard, setStyleSub: v => { styleSub = v; }, commission, launchShip, setSpec: v => { buildSpec = v; }, getSpec: () => buildSpec, shipMax, shipSpeed, crewCap, shipName, seaHostile, SIZES, WOODS, specMax, specSpeed, dayNow, battleOpts, turn, startBattle, FOES, rollRare, foundRare, offerRare, rareDay, pickRare, RARE, RARE_CH, useTechFx, takeFruit, treeInspect, fruitBagSection, fruitDetail, placeFruit, setFruitSel: v => { fruitSel = v; }, bagEat, bagStore, bagSell, plotMenu, searchChest: () => searchChest(), startFly, stopFly, flyInfo, canFly, pSolidAt, makeIcon, iconMotif, techTile, techPane, lockReason, renderHotbar, ICONS, setTechTab: v => { techTab = v; }, buildProps, spawnTownsfolk, TOWNS, skyWalkSecs, boardPane, waterFx, free, boardShip, leaveShip, galleyMenu, cookMeal, eatMeal, MEALS, assignJob, finishJobs, jobTick, gymMenu, gymBank, offlineGym, ORDERS, currentGoal, logPane, instructorTalk, makeShipMap, buffMul, GL_ORDER, maxHP, reverseMountain, enterSea, fm, fmBuy, fmFree, fmPointsTotal, fmSpent, buildTC, syncFruitBar, useFSlot, sigEditor, sigSave, setSigDraft: v => { sigDraft = v; }, getSigDraft: () => sigDraft, registerSigs, natureFx, fmRespec, VARIANTS, MODS, shapeOf, fruitTreePane2, genJobs, acceptJob, activeJobs, jobReward, turnInHere, jobsPaneHTML, abandonJob, boardIslands, turnInJob, groundsEnsure, GCFG, HFAM, BEAST, sellTrophies, trophyValue, hunterLogHTML, slayerMul, cbLv, makeBeast, killEnemy, txtBegin, hudPeek, toggleHelp, TXT, lotteryRoll, applyLottery, LTIER, NEWF, lotteryScreen, setLOT, fruitElsewhere, refreshUnlocks, fmTrees, fsAdd, fsRemove, fmA, fsTotalCost, fmDerive, fmFree, fmPointsTotal, FSPEC, fmHitMul, fmTick, fmSecondWind, fmReach, fmAggroMul, fmSailMul, fmGatherMul, natureFx, fmHpMul, sigSlots, buildTC, fsAll, fsCanAdd, fsLoc, feedWeapon, registerWeaponFruits, useWeaponFruit, readSlot, slotKey, showSlots, setSlot: i => { SLOT = i; }, getSlot: () => SLOT, barsTick, techReady, saveGame, say, showTitle, ALLF, trueRand, ZFORM, zFullSprite, zHybridSprite, cycleForm, zForm, zoanFx, isZoan, PLAN, themeOf, VFX, VRING, VSLASH, vfxTick, drawVFX, shapeOf, kibiTame, tameable, petsEnter, barMove, barDropTech, syncFruitBar, useSlot, useFSlot, aoe0, markHopefuls, hire, recruits, registerRecruits, recFx, recXP, crewCard, crewCap, talk7, CREW, fmSailMul, hydraSprite, drawHydras, POOLS, BODYF, bodySprite, startBody, fruitDefense, hasHaki, isSharp, isLogiaUser, hurtPlayer, shoot0, speed, NATURE, XPT, spawnEnemy, currentGoal, recFx, saltThrow, nightmare, useTech, speed, renderMenu, closeMenu, transportMenu, transportDests, takeTransport, marineNoShip, openVault, vaultMove, vaultOf, lunarWings, nekoTick, seaMenu, recruit, flyInfo, flyTick, drawWorldMap, worldPane, SEAS, updateSea, buildSeaBg, expandIsland, isoOf, wildTick, migrateIslandSave, BOULDERS, TERR, ISLANDS, getMap, MAPS, weakText, weakFx, fruitDefense, damageEnemy, KEYSHIFT, moriQ, moriCast, moriTick, moriFx, rootR, uproot, hurtPlayer, zAirborne, wingTick, shadowSprites, pSolidAt, pFree, onWaterTile, kageSteal, kageQ, sunTick, moriaTick, STORY, CREW, isNight, talk, damageEnemy, toggleFollow, crewFollowers, spawnFollowers, crewMaxHP, crewKO, ragnirDown, elbaphTalk, ragnirWorthy, ETYPES, ZFORM, zStats, petsEnter, masteryXP, fsAdd, withWeapon, wfEq, registerWeaponFruits, useWeaponFruit, fmTrees, addPZone, spawnPet, kiloThornMul, kiloLeapStart, feedWeapon, zoanFx, natureFx, kiloW, kiloSet, kiloShift, kiloFx, kiloAbsorb, bondLv, bondHit, bondAdd, bondPoints, livingWeapon, petStance, setPetStance, petGrab, flav, KEYMAP, SHOPS, recFx, crewJobOptions, crewHasFruit, fruitElsewhere, leaveToSea, registerRecruits, crewRec, crewXP, crewPower, crewEquip, feedCrewFruit, promote, promoCost, canPromote, crewReady, crewDies, crewShipwreck, crewJobRisk, crewJobMul, jobHrs, repInfo, repVal, memorialMenu, poseTarget, giveEternal, drawLogPose, crewGearDrop, crewFrame, sigUnlocked, CGEAR, SIG, PAIRS, crewPair, fruitB, crewCard, deathChance, tagY, uiScale, applyUiScale, setFbarCollapsed, fbarCollapsed, bodySprite, pFree, canEat, eatAny, eatSecond, withFruit, toggleBurrow, surfaceUp, earthRoad, zStats, zFruit, wildPick, wildChance, rollRare, oshiCast, wallAt, techReady, fruitTechIds, fm, LTIER });
 }
 
 </script>
