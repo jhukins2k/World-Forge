@@ -123,7 +123,7 @@ textarea{width:100%;height:90px;font-family:monospace;font-size:12px;border:2px 
   <h1>One Piece<small>The Fan Line</small></h1>
   <div class="menu" id="tMenu"></div>
   <div class="box legends hide" id="tLegends"></div>
-  <p style="margin:0;font-size:13px;color:#303040">A free, non-commercial fan game · v0.40 · mouse and keyboard</p>
+  <p style="margin:0;font-size:13px;color:#303040">A free, non-commercial fan game · v0.41.1 · mouse and keyboard</p>
 </div>
 <div id="create" class="screen hide"></div>
 <div id="fade"></div>
@@ -2050,7 +2050,7 @@ function renderMenu() {
   } else if (menuTab === 'save') {
     pane = '<p>The game saves automatically to this browser when you change islands and every 30 seconds. Browser storage can be cleared, so copy a save code to keep a backup.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn" id="mSave">Save now</button><button class="btn" id="mCopy">Copy save code</button><button class="btn" id="mLoad">Load code below</button><button class="btn" id="mQuit">Save and quit to title</button></div><textarea id="mCode" placeholder="Paste a save code here to load it"></textarea><p id="mMsg" style="font-size:14px;color:#2f8a4a"></p>';
   } else {
-    pane = uiScaleRow() + '<div class="skills" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + [['WASD', 'Move'], ['Mouse', 'Aim attacks and techniques'], ['Left click (hold)', 'Attack toward the cursor. Click a person or object to interact'], ['Right click, Space or X', 'Dodge roll toward the cursor (stamina)'], ['1 to 0', 'Hotbar: techniques and food'], ['Shift+1 to 6, R, F, C', 'Devil Fruit bar (9 slots)'], ['H', 'Toggle Armament Haki'], ['E', 'Talk, read, fish, cook, dig, shop'], ['Tab', 'Skills and unlocks'], ['K', 'Techniques'], ['I', 'Bag and weapon'], ['B', 'Devil Fruit Book'], ['N', 'Fruit mastery tree'], ['T', 'Territory and fruit trees'], ['G', 'Pick a pocket (Thievery)'], ['Y', 'Style: outfit, Jolly Roger, ship'], ['V', 'Fly or Sky Walk (some fruits, Lunarians, Martial Arts 55)'], ['O', 'Lunarians: put out or relight your back flame'], ['Shift+M', 'World map'], ['M', 'Show or hide the minimap'], ['Q / Shift+Q', 'Fruit form: Zoan beast, Oshi burrow, Kilo weight, Mori roots, Kage shadows'], ['P', 'Pet orders: Assist, Aggressive, Passive'], ['Z', 'Collapse or open the fruit bar'], ['L', 'Log: orders, goals, crew jobs, meal'], ['Esc', 'Menu']].map(([k, d]) => '<div class="sk"><div class="top"><span>' + k + '</span></div><div style="font-size:14px">' + d + '</div></div>').join('') + '</div>';
+    pane = uiScaleRow() + '<div class="skills" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + [['WASD', 'Move'], ['Mouse', 'Aim attacks and techniques'], ['Left click (hold)', 'Attack toward the cursor. Click a person or object to interact'], ['Right click, Space or X', 'Dodge roll toward the cursor (stamina)'], ['1 to 0', 'Hotbar: techniques and food'], ['Shift+1 to 6, R, F, C', 'Devil Fruit bar (9 slots)'], ['H', 'Toggle Armament Haki'], ['E', 'Talk, read, fish, cook, dig, shop'], ['Tab', 'Skills and unlocks'], ['K', 'Techniques'], ['I', 'Bag and weapon'], ['B', 'Devil Fruit Book'], ['N', 'Fruit mastery tree'], ['T', 'Territory and fruit trees'], ['G', 'Pick a pocket (Thievery)'], ['Y', 'Style: outfit, Jolly Roger, ship'], ['V', 'Fly or Sky Walk (some fruits, Lunarians, Martial Arts 55)'], ['O', 'Lunarians: put out or relight your back flame'], ['U', 'Sound on or off'], ['Shift+M', 'World map'], ['M', 'Show or hide the minimap'], ['Q / Shift+Q', 'Fruit form: Zoan beast, Oshi burrow, Kilo weight, Mori roots, Kage shadows'], ['P', 'Pet orders: Assist, Aggressive, Passive'], ['Z', 'Collapse or open the fruit bar'], ['L', 'Log: orders, goals, crew jobs, meal'], ['Esc', 'Menu']].map(([k, d]) => '<div class="sk"><div class="top"><span>' + k + '</span></div><div style="font-size:14px">' + d + '</div></div>').join('') + '</div>';
   }
   const mn = $('#menu');
   mn.innerHTML = '<div class="tabs">' + tabs.map(([k, n]) => '<button class="btn' + (k === menuTab ? ' sel' : '') + '" data-tab="' + k + '">' + esc(n) + '</button>').join('') + '<button class="btn" data-close="1" style="margin-left:auto">Close (Esc)</button></div><div class="pane">' + pane + '</div>';
@@ -7211,7 +7211,7 @@ function zTick(dt) {
   if (!zFruit()) P.zform = 0;
   else if (zForm() === 2) { P.sta -= 25 * dt; // offsets normal regen (22/s): about 30s of Full Beast from full stamina
     if (P.sta <= 0) { P.sta = 0; const hp0 = maxHP(); P.zform = zHybridOK() ? 1 : 0; S.hp = Math.max(1, Math.round(S.hp * maxHP() / hp0)); toast('Out of stamina: back to ' + (P.zform ? 'Hybrid' : 'Human') + ' form.'); } }
-  _wallTick(dt); burrowTick(dt); kiloTick(dt); lwTick(dt); thrillerTick(dt); wingTick(); moriTick(dt); moriBadge(); weakTick(dt); absalomTick(dt); wildTick(); nekoTick(dt); lunarTick(); marineShipCheck(); badgeTick(); fbcTick(); crewFrame();
+  _wallTick(dt); burrowTick(dt); kiloTick(dt); lwTick(dt); thrillerTick(dt); wingTick(); moriTick(dt); moriBadge(); weakTick(dt); absalomTick(dt); wildTick(); nekoTick(dt); lunarTick(); marineShipCheck(); plankTick(); badgeTick(); fbcTick(); crewFrame();
 }
 function zDrawSprite() { const z = zForm(), f = zFruit(); if (!z) return null; return z === 1 ? zHybridSprite(f) : zFullSprite(f); }
 function zScale() { const z = zForm(), f = zFruit(); if (z === 2) return zSpec(f).s || 1.2; if (z === 1) return ['mammoth', 'brachio', 'daibutsu', 'bison', 'orochi'].includes(f) ? 1.15 : 1; return 1; }
@@ -9539,7 +9539,272 @@ showCreate = function (hasSave) {
   const back = $('#cBack'); if (back) back.onclick = () => { C.flow = null; LOT = null; el.classList.add('hide'); chooserScreen(hasSave); };
 };
 
-Object.assign(window.__fl, { brewAll, BOOK, CREW, FRUITS, SEAS, BREW, forgeMenu, smeltAll, forge, RECIPES, excavate, readPG, openBox, steal, knockUp, cloudFall, SPOTS, hurtPlayer, buyPart, J_PRESETS, SHIPPARTS, drawJolly, drawShipCustom, refreshPlayerSprite, defaultLook, customLook, shipCanvas, atYard, setStyleSub: v => { styleSub = v; }, commission, launchShip, setSpec: v => { buildSpec = v; }, getSpec: () => buildSpec, shipMax, shipSpeed, crewCap, shipName, seaHostile, SIZES, WOODS, specMax, specSpeed, dayNow, battleOpts, turn, startBattle, FOES, rollRare, foundRare, offerRare, rareDay, pickRare, RARE, RARE_CH, useTechFx, takeFruit, treeInspect, fruitBagSection, fruitDetail, placeFruit, setFruitSel: v => { fruitSel = v; }, bagEat, bagStore, bagSell, plotMenu, searchChest: () => searchChest(), startFly, stopFly, flyInfo, canFly, pSolidAt, makeIcon, iconMotif, techTile, techPane, lockReason, renderHotbar, ICONS, setTechTab: v => { techTab = v; }, buildProps, spawnTownsfolk, TOWNS, skyWalkSecs, boardPane, waterFx, free, boardShip, leaveShip, galleyMenu, cookMeal, eatMeal, MEALS, assignJob, finishJobs, jobTick, gymMenu, gymBank, offlineGym, ORDERS, currentGoal, logPane, instructorTalk, makeShipMap, buffMul, GL_ORDER, maxHP, reverseMountain, enterSea, fm, fmBuy, fmFree, fmPointsTotal, fmSpent, buildTC, syncFruitBar, useFSlot, sigEditor, sigSave, setSigDraft: v => { sigDraft = v; }, getSigDraft: () => sigDraft, registerSigs, natureFx, fmRespec, VARIANTS, MODS, shapeOf, fruitTreePane2, genJobs, acceptJob, activeJobs, jobReward, turnInHere, jobsPaneHTML, abandonJob, boardIslands, turnInJob, groundsEnsure, GCFG, HFAM, BEAST, sellTrophies, trophyValue, hunterLogHTML, slayerMul, cbLv, makeBeast, killEnemy, txtBegin, hudPeek, toggleHelp, TXT, lotteryRoll, applyLottery, LTIER, NEWF, lotteryScreen, setLOT, fruitElsewhere, refreshUnlocks, fmTrees, fsAdd, fsRemove, fmA, fsTotalCost, fmDerive, fmFree, fmPointsTotal, FSPEC, fmHitMul, fmTick, fmSecondWind, fmReach, fmAggroMul, fmSailMul, fmGatherMul, natureFx, fmHpMul, sigSlots, buildTC, fsAll, fsCanAdd, fsLoc, feedWeapon, registerWeaponFruits, useWeaponFruit, readSlot, slotKey, showSlots, setSlot: i => { SLOT = i; }, getSlot: () => SLOT, barsTick, techReady, saveGame, say, showTitle, ALLF, trueRand, ZFORM, zFullSprite, zHybridSprite, cycleForm, zForm, zoanFx, isZoan, PLAN, themeOf, VFX, VRING, VSLASH, vfxTick, drawVFX, shapeOf, kibiTame, tameable, petsEnter, barMove, barDropTech, syncFruitBar, useSlot, useFSlot, aoe0, markHopefuls, hire, recruits, registerRecruits, recFx, recXP, crewCard, crewCap, talk7, CREW, fmSailMul, hydraSprite, drawHydras, POOLS, BODYF, bodySprite, startBody, fruitDefense, hasHaki, isSharp, isLogiaUser, hurtPlayer, shoot0, speed, NATURE, XPT, spawnEnemy, currentGoal, recFx, saltThrow, nightmare, mk, chooserScreen, fruitPicker, showCreate, pickable, getSD: () => SD, setSD: v => { SD = v; }, sdInit, sdQuote, sdCommit, sdIsNew, SHIP_PRESETS, GENERIC_BOATS, buyGenericBoat, issueMarineShip, marineSpec, specMax, specSpeed, specCost, specMats, launchShip, drawShipCustom, creatorPane, useTech, speed, renderMenu, closeMenu, transportMenu, transportDests, takeTransport, marineNoShip, openVault, vaultMove, vaultOf, lunarWings, nekoTick, seaMenu, recruit, flyInfo, flyTick, drawWorldMap, worldPane, SEAS, updateSea, buildSeaBg, expandIsland, isoOf, wildTick, migrateIslandSave, BOULDERS, TERR, ISLANDS, getMap, MAPS, weakText, weakFx, fruitDefense, damageEnemy, KEYSHIFT, moriQ, moriCast, moriTick, moriFx, rootR, uproot, hurtPlayer, zAirborne, wingTick, shadowSprites, pSolidAt, pFree, onWaterTile, kageSteal, kageQ, sunTick, moriaTick, STORY, CREW, isNight, talk, damageEnemy, toggleFollow, crewFollowers, spawnFollowers, crewMaxHP, crewKO, ragnirDown, elbaphTalk, ragnirWorthy, ETYPES, ZFORM, zStats, petsEnter, masteryXP, fsAdd, withWeapon, wfEq, registerWeaponFruits, useWeaponFruit, fmTrees, addPZone, spawnPet, kiloThornMul, kiloLeapStart, feedWeapon, zoanFx, natureFx, kiloW, kiloSet, kiloShift, kiloFx, kiloAbsorb, bondLv, bondHit, bondAdd, bondPoints, livingWeapon, petStance, setPetStance, petGrab, flav, KEYMAP, SHOPS, recFx, crewJobOptions, crewHasFruit, fruitElsewhere, leaveToSea, registerRecruits, crewRec, crewXP, crewPower, crewEquip, feedCrewFruit, promote, promoCost, canPromote, crewReady, crewDies, crewShipwreck, crewJobRisk, crewJobMul, jobHrs, repInfo, repVal, memorialMenu, poseTarget, giveEternal, drawLogPose, crewGearDrop, crewFrame, sigUnlocked, CGEAR, SIG, PAIRS, crewPair, fruitB, crewCard, deathChance, tagY, uiScale, applyUiScale, setFbarCollapsed, fbarCollapsed, bodySprite, pFree, canEat, eatAny, eatSecond, withFruit, toggleBurrow, surfaceUp, earthRoad, zStats, zFruit, wildPick, wildChance, rollRare, oshiCast, wallAt, techReady, fruitTechIds, fm, LTIER });
+// ===================== v0.41: sound and music =====================
+// Everything is synthesized in the browser: chiptune channels (pulse, triangle, noise) layered with
+// detune, filters, echo and reverb for a richer sound. All music and effects are original.
+var AU = { ctx: null, on: false, master: null, music: null, sfx: null, rev: null, echo: null, noise: null, waves: {}, last: {}, set: null };
+(() => { try { AU.set = Object.assign({ master: .7, music: .55, sfx: .8, mute: false }, JSON.parse(localStorage.getItem('fl_audio') || '{}')); } catch (e) { AU.set = { master: .7, music: .55, sfx: .8, mute: false }; } })();
+function auSave() { try { localStorage.setItem('fl_audio', JSON.stringify(AU.set)); } catch (e) {} }
+function auInit() {
+  if (AU.ctx || !(window.AudioContext || window.webkitAudioContext)) return !!AU.ctx;
+  try { auBuild(new (window.AudioContext || window.webkitAudioContext)()); return true; } catch (e) { AU.ctx = null; return false; }
+}
+function auBuild(c0) {
+  {
+    const c = AU.ctx = c0;
+    const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4; comp.connect(c.destination);
+    AU.master = c.createGain(); AU.master.connect(comp);
+    AU.music = c.createGain(); AU.sfx = c.createGain(); AU.music.connect(AU.master); AU.sfx.connect(AU.master);
+    // reverb: a generated room
+    const len = c.sampleRate * 1.8, ir = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+    AU.rev = c.createConvolver(); AU.rev.buffer = ir; const rg = c.createGain(); rg.gain.value = .32; AU.rev.connect(rg); rg.connect(AU.master);
+    // echo for leads
+    AU.echo = c.createDelay(1); AU.echo.delayTime.value = .27; const fb = c.createGain(); fb.gain.value = .28; const eg = c.createGain(); eg.gain.value = .22; const ef = c.createBiquadFilter(); ef.type = 'lowpass'; ef.frequency.value = 2400;
+    AU.echo.connect(ef); ef.connect(fb); fb.connect(AU.echo); ef.connect(eg); eg.connect(AU.master);
+    const nb = c.createBuffer(1, c.sampleRate, c.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1; AU.noise = nb;
+    AU.waves = {}; for (const duty of [.125, .25, .5]) { const n = 32, re = new Float32Array(n), im = new Float32Array(n); for (let k = 1; k < n; k++) im[k] = (2 / (k * Math.PI)) * Math.sin(k * Math.PI * duty); AU.waves[duty] = c.createPeriodicWave(re, im); }
+    auVolumes();
+  }
+}
+// render a track (or an effect list) offline, for previews and checking levels
+async function auRender(id, secs, effects) {
+  const keep = { ctx: AU.ctx, master: AU.master, music: AU.music, sfx: AU.sfx, rev: AU.rev, echo: AU.echo, noise: AU.noise, waves: AU.waves, on: AU.on, set: AU.set };
+  const c = new OfflineAudioContext(2, Math.ceil(44100 * secs), 44100); AU.set = Object.assign({}, AU.set, { mute: false, master: .8, music: .6, sfx: .8 }); auBuild(c);
+  if (effects) { let t = .1; for (const e of effects) { try { SFX[e](t); } catch (err) {} t += .7; } }
+  else { const T = TRACKS[id], song = buildSong(id), st = 60 / T.bpm / (T.six ? 1.5 : 2); const g = c.createGain(); g.connect(AU.music); let tt = .05, i = 0; while (tt < secs - .5) { musStep(T, song, i, tt, st); i++; tt += st * (T.six && i % 2 ? 1.06 : T.six ? .94 : 1); } }
+  const buf = await c.startRendering(); Object.assign(AU, keep); return [buf.getChannelData(0), buf.getChannelData(1)];
+}
+function auVolumes() { if (!AU.ctx) return; const s = AU.set, t = AU.ctx.currentTime; AU.master.gain.setTargetAtTime(s.mute ? 0 : s.master, t, .05); AU.music.gain.setTargetAtTime(s.music * 1.4, t, .05); AU.sfx.gain.setTargetAtTime(s.sfx, t, .05); }
+function auWake() { if (!auInit()) return; if (AU.ctx.state === 'suspended') AU.ctx.resume(); AU.on = true; }
+addEventListener('keydown', auWake, true); addEventListener('pointerdown', auWake, true);
+const NOTE = n => 440 * Math.pow(2, (n - 69) / 12);
+// one synth voice: kind = pulse12/pulse25/pulse50/tri/saw/sine; opts: dest, vol, a, d, s, r, vib, bend, detune, cut, pan, wet, echo
+function voice(kind, f, t, dur, o) {
+  const c = AU.ctx; if (!c) return; o = o || {};
+  const g = c.createGain(), osc = c.createOscillator(), vol = o.vol || .2, a = o.a || .005, d = o.d || .08, s = o.s == null ? .6 : o.s, r = o.r || .06;
+  if (kind.startsWith('pulse')) osc.setPeriodicWave(AU.waves[{ pulse12: .125, pulse25: .25, pulse50: .5 }[kind]]); else osc.type = kind === 'tri' ? 'triangle' : kind === 'saw' ? 'sawtooth' : 'sine';
+  osc.frequency.setValueAtTime(f, t); if (o.bend) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.bend), t + (o.bendT || dur));
+  if (o.detune) osc.detune.value = o.detune;
+  if (o.vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = o.vibF || 5.5; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * o.vib, t + Math.min(.25, dur * .6)); l.connect(lg); lg.connect(osc.frequency); l.start(t); l.stop(t + dur + r + .05); }
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + a); g.gain.linearRampToValueAtTime(vol * s, t + a + d); g.gain.setValueAtTime(vol * s, t + Math.max(a + d, dur)); g.gain.linearRampToValueAtTime(0, t + Math.max(a + d, dur) + r);
+  let node = osc; if (o.cut) { const fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = o.cut; fl.Q.value = o.q || .7; osc.connect(fl); node = fl; }
+  node.connect(g); let out = g; if (o.pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = o.pan; g.connect(p); out = p; }
+  out.connect(o.dest || AU.sfx); if (o.wet) { const w = c.createGain(); w.gain.value = o.wet; out.connect(w); w.connect(AU.rev); } if (o.echo) { const w = c.createGain(); w.gain.value = o.echo; out.connect(w); w.connect(AU.echo); }
+  osc.start(t); osc.stop(t + Math.max(a + d, dur) + r + .05);
+}
+function noise(t, dur, o) {
+  const c = AU.ctx; if (!c) return; o = o || {};
+  const src = c.createBufferSource(); src.buffer = AU.noise; src.loop = true; const g = c.createGain(), f = c.createBiquadFilter(); f.type = o.type || 'bandpass'; f.frequency.setValueAtTime(o.f || 1200, t); if (o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, t + dur); f.Q.value = o.q || 1;
+  const vol = o.vol || .2; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + (o.a || .003)); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+  src.connect(f); f.connect(g); g.connect(o.dest || AU.sfx); if (o.wet) { const w = c.createGain(); w.gain.value = o.wet; g.connect(w); w.connect(AU.rev); }
+  src.start(t, Math.random() * .5); src.stop(t + dur + .05);
+}
+// ---- sound effects ----
+var SFX = {
+  slash: t => { noise(t, .12, { f: 3200, f2: 900, q: 2, vol: .22, type: 'bandpass' }); voice('pulse12', 1400, t, .05, { bend: 500, vol: .06, r: .03 }); },
+  punch: t => { voice('sine', 170, t, .08, { bend: 60, vol: .5, r: .04 }); noise(t, .07, { f: 900, vol: .18, type: 'lowpass' }); },
+  gun: t => { noise(t, .14, { f: 2600, f2: 500, vol: .3, type: 'bandpass', q: .8 }); voice('pulse50', 300, t, .05, { bend: 90, vol: .12 }); },
+  hit: t => { voice('pulse25', 260, t, .05, { bend: 120, vol: .14 }); noise(t, .05, { f: 1600, vol: .12 }); },
+  hurt: t => { voice('pulse50', 330, t, .14, { bend: 110, vol: .16, r: .05 }); noise(t, .1, { f: 700, vol: .1 }); },
+  kill: t => { voice('pulse25', 520, t, .07, { bend: 260, vol: .12 }); voice('pulse25', 390, t + .07, .09, { bend: 160, vol: .1 }); noise(t, .18, { f: 500, f2: 120, vol: .14, type: 'lowpass' }); },
+  boss: t => { [0, 4, 7, 12].forEach((n, i) => voice('pulse25', NOTE(67 + n), t + i * .09, .12, { vol: .12, echo: .4 })); voice('tri', NOTE(43), t, .5, { vol: .25 }); },
+  boom: t => { noise(t, .7, { f: 900, f2: 60, vol: .5, type: 'lowpass', wet: .4 }); voice('sine', 90, t, .4, { bend: 30, vol: .5 }); },
+  cannon: t => { voice('sine', 120, t, .3, { bend: 40, vol: .55 }); noise(t, .5, { f: 600, f2: 80, vol: .35, type: 'lowpass', wet: .3 }); },
+  whoosh: t => noise(t, .2, { f: 500, f2: 2600, q: 1.5, vol: .13 }),
+  roll: t => noise(t, .16, { f: 1800, f2: 600, q: 1.2, vol: .08 }),
+  coin: t => { voice('pulse25', NOTE(88), t, .05, { vol: .08 }); voice('pulse25', NOTE(93), t + .05, .1, { vol: .08, r: .1 }); },
+  pickup: t => voice('pulse12', NOTE(84), t, .06, { bend: NOTE(91), vol: .07 }),
+  level: t => { [0, 4, 7, 12, 16].forEach((n, i) => voice('pulse25', NOTE(72 + n), t + i * .07, .1, { vol: .1, echo: .35, wet: .2 })); voice('tri', NOTE(48), t, .4, { vol: .2 }); },
+  die: t => { [12, 7, 3, 0].forEach((n, i) => voice('pulse50', NOTE(60 + n), t + i * .22, .2, { vol: .12, vib: .01, wet: .3 })); },
+  click: t => voice('pulse12', 1300, t, .02, { vol: .05, r: .02 }),
+  open: t => { voice('pulse25', NOTE(79), t, .04, { vol: .06 }); voice('pulse25', NOTE(84), t + .04, .05, { vol: .06 }); },
+  close: t => { voice('pulse25', NOTE(84), t, .04, { vol: .06 }); voice('pulse25', NOTE(77), t + .04, .05, { vol: .06 }); },
+  blip: t => voice('pulse12', NOTE(76 + Math.floor(Math.random() * 3)), t, .02, { vol: .035, r: .02 }),
+  splash: t => { noise(t, .4, { f: 1400, f2: 300, vol: .25, type: 'lowpass' }); noise(t + .05, .25, { f: 3000, vol: .08 }); },
+  // fruit elements
+  fire: t => { noise(t, .35, { f: 300, f2: 1800, q: .6, vol: .26, type: 'lowpass', wet: .2 }); voice('saw', 110, t, .25, { bend: 220, vol: .06, cut: 900 }); },
+  bluefire: t => SFX.fire(t),
+  ice: t => { for (let i = 0; i < 5; i++) voice('pulse12', NOTE(90 + i * 2), t + i * .025, .04, { vol: .05, wet: .3 }); noise(t, .15, { f: 5000, vol: .1, type: 'highpass' }); },
+  light: t => { voice('sine', NOTE(96), t, .3, { bend: NOTE(84), vol: .1, wet: .5 }); voice('pulse12', NOTE(91), t, .2, { vol: .05, echo: .4 }); },
+  bolt: t => { for (let i = 0; i < 6; i++) noise(t + i * .03, .04, { f: 2000 + Math.random() * 3000, vol: .2, type: 'bandpass', q: 3 }); voice('saw', 70, t, .3, { vol: .08, cut: 600 }); },
+  smoke: t => noise(t, .45, { f: 700, f2: 300, q: .5, vol: .16, type: 'lowpass' }), gas: t => SFX.smoke(t),
+  sand: t => noise(t, .4, { f: 2400, f2: 1200, q: .7, vol: .14 }), wind: t => noise(t, .5, { f: 400, f2: 1600, q: 2, vol: .12 }),
+  dark: t => { voice('saw', 55, t, .5, { bend: 40, vol: .14, cut: 400, wet: .3 }); noise(t, .4, { f: 200, vol: .12, type: 'lowpass' }); },
+  ghost: t => { voice('sine', NOTE(76), t, .45, { vib: .03, vibF: 7, vol: .08, wet: .6 }); voice('sine', NOTE(79), t + .1, .4, { vib: .03, vibF: 6, vol: .06, wet: .6 }); },
+  poison: t => { for (let i = 0; i < 4; i++) voice('sine', 300 + Math.random() * 400, t + i * .05, .06, { bend: 150, vol: .07 }); },
+  water: t => SFX.splash(t), sweet: t => SFX.pickup(t), heart: t => voice('sine', NOTE(84), t, .3, { vib: .02, vol: .08, wet: .4 }),
+  petal: t => noise(t, .3, { f: 3500, q: 2, vol: .06 }), leaf: t => noise(t, .3, { f: 2200, f2: 1200, q: 1.5, vol: .1 }), ink: t => noise(t, .2, { f: 800, vol: .1, type: 'lowpass' }),
+  metal: t => { voice('pulse50', NOTE(81), t, .15, { vol: .08, wet: .4 }); voice('pulse50', NOTE(81) * 1.41, t, .12, { vol: .05, wet: .4 }); },
+  sound: t => [0, 7, 12].forEach((n, i) => voice('pulse25', NOTE(72 + n), t + i * .04, .08, { vol: .07, echo: .5 })),
+  string: t => voice('tri', NOTE(76), t, .2, { bend: NOTE(64), vol: .14 }), quake: t => { voice('sine', 45, t, .7, { vib: .1, vibF: 12, vol: .55 }); noise(t, .7, { f: 160, vol: .3, type: 'lowpass', wet: .4 }); },
+  beast: t => { voice('saw', 120, t, .3, { bend: 70, vol: .14, cut: 700, vib: .05, vibF: 25 }); noise(t, .25, { f: 500, vol: .12, type: 'lowpass' }); },
+  bomb: t => SFX.boom(t), rubber: t => { voice('tri', 180, t, .1, { bend: 520, vol: .25 }); voice('tri', 520, t + .1, .15, { bend: 140, vol: .2, vib: .04, vibF: 14 }); },
+  haki: t => { voice('sine', 62, t, .35, { vol: .45 }); voice('saw', 124, t, .25, { vol: .06, cut: 500, wet: .3 }); }
+};
+function sfx(name, minGap) {
+  if (!AU.on || !AU.ctx || AU.set.mute || !SFX[name]) return; const now = AU.ctx.currentTime;
+  if (AU.last[name] && now - AU.last[name] < (minGap == null ? .05 : minGap)) return; AU.last[name] = now;
+  try { SFX[name](now + .005); } catch (e) {}
+}
+function fruitSfx(f) { if (f === 'gomu') return 'rubber'; const k = FTH[f] || (FRUITS[f] && ftype(f) === 'Zoan' ? 'beast' : null); return k && SFX[k] ? k : 'whoosh'; }
+// ---- music: original loops ----
+// each track: bpm (8th-note steps), bars of chords (root note + quality), a rhythm for the melody, instruments and drums
+var TRACKS = {
+  title: { bpm: 112, key: 62, chords: ['D', 'G', 'A', 'D', 'Bm', 'G', 'A', 'Asus'], rhy: 'x.x.xxx.|x...x.x.', lead: 'pulse25', arp: true, drums: 'rock', pad: true },
+  east: { bpm: 138, key: 67, six: true, chords: ['G', 'C', 'D', 'G', 'Em', 'C', 'D', 'G'], rhy: 'x.xx.x|x..x.x', lead: 'pulse25', arp: false, drums: 'jig', pad: false },
+  grand: { bpm: 124, key: 69, mode: 'mixo', chords: ['A', 'G', 'D', 'A', 'F#m', 'D', 'E', 'A'], rhy: 'x..xx.x.|x.x.x...', lead: 'pulse25', arp: true, drums: 'rock', pad: true },
+  town: { bpm: 98, key: 65, chords: ['F', 'Dm', 'Bb', 'C', 'F', 'Am', 'Bb', 'C'], rhy: 'x.x.x...|x..x.x..', lead: 'pulse50', arp: false, drums: 'light', pad: true },
+  adventure: { bpm: 116, key: 64, mode: 'dorian', chords: ['Em', 'D', 'C', 'D', 'Em', 'D', 'C', 'B'], rhy: 'x.xx..x.|x...x.xx', lead: 'pulse25', arp: true, drums: 'rock', pad: true },
+  battle: { bpm: 152, key: 57, chords: ['Am', 'F', 'G', 'E', 'Am', 'F', 'G', 'E'], rhy: 'xx.xx.x.|x.xxx.x.', lead: 'pulse25', arp: true, drums: 'fast', pad: false },
+  boss: { bpm: 164, key: 62, chords: ['Dm', 'Bb', 'C', 'A', 'Dm', 'Bb', 'Gm', 'A'], rhy: 'x.xxx.xx|x..xx.x.', lead: 'pulse50', arp: true, drums: 'fast', pad: true },
+  spooky: { bpm: 96, key: 59, waltz: true, chords: ['Bm', 'F#', 'Bm', 'G', 'Em', 'F#', 'Bm', 'F#'], rhy: 'x.x.x.|x...x.', lead: 'pulse12', arp: false, drums: 'waltz', pad: true },
+  sky: { bpm: 104, key: 60, mode: 'lydian', chords: ['C', 'D', 'Em', 'D', 'C', 'D', 'G', 'D'], rhy: 'x...x.x.|x.x.x...', lead: 'pulse12', arp: true, drums: 'light', pad: true },
+  water7: { bpm: 128, key: 58, chords: ['Bb', 'Gm', 'Eb', 'F', 'Bb', 'Gm', 'C', 'F'], rhy: 'x.xx.xx.|x.x..x.x', lead: 'pulse25', arp: false, drums: 'swing', pad: false },
+  marine: { bpm: 112, key: 60, chords: ['C', 'F', 'G', 'C', 'Am', 'F', 'G', 'C'], rhy: 'x.x.x.x.|xx.xx.x.', lead: 'pulse50', arp: false, drums: 'march', pad: true },
+  deck: { bpm: 84, key: 67, chords: ['G', 'Em', 'C', 'D', 'G', 'Em', 'C', 'D'], rhy: 'x...x...|x.x.x...', lead: 'pulse12', arp: true, drums: 'none', pad: true }
+};
+const QUAL = { '': [0, 4, 7], m: [0, 3, 7], sus: [0, 5, 7], '7': [0, 4, 7, 10] };
+function chordNotes(name) { const m = name.match(/^([A-G][b#]?)(m|sus|7)?$/); const base = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 }[m[1]]; return { root: base, tones: QUAL[m[2] || ''].map(n => base + n) }; }
+// melody: seeded motifs built from chord tones, with call-and-response phrasing (A A' B A'')
+function buildSong(id) {
+  const T = TRACKS[id]; if (T.song) return T.song;
+  const bar = T.six || T.waltz ? 6 : 8, seed = srngA('song' + id), rh = T.rhy.split('|');
+  const MODES = { major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10], mixo: [0, 2, 4, 5, 7, 9, 10], dorian: [0, 2, 3, 5, 7, 9, 10], lydian: [0, 2, 4, 6, 7, 9, 11] };
+  const scaleOf = () => (MODES[T.mode] || (T.chords[0].includes('m') ? MODES.minor : MODES.major)).map(s => (T.key % 12) + s);
+  const sc = scaleOf(), pick = (pc, near) => { let best = null, bd = 99; for (let o = 4; o <= 6; o++) { const n = o * 12 + pc + 12; const d = Math.abs(n - near); if (d < bd && n >= T.key + 3 && n <= T.key + 24) { bd = d; best = n; } } return best || T.key + 12; };
+  const motif = (bars, start) => { const out = []; let cur = start; for (let b = 0; b < bars.length; b++) { const ch = chordNotes(bars[b]), r = rh[b % rh.length]; for (let s = 0; s < bar; s++) { if (r[s] !== 'x') { out.push(r[s] === '.' && s && out.length && out[out.length - 1] != null ? -1 : null); continue; }
+        const strong = s === 0 || s === bar / 2; let pc; if (strong) pc = ch.tones[Math.floor(seed() * ch.tones.length)] % 12; else { const step = seed() < .5 ? 1 : -1, idx = sc.findIndex(p => p % 12 === ((cur % 12) + 12) % 12); pc = sc[((idx < 0 ? 0 : idx) + step + 7) % 7] % 12; }
+        cur = pick(pc, cur); out.push(cur); } } return out; };
+  const A = motif(T.chords.slice(0, 2), T.key + 12), A2 = motif(T.chords.slice(2, 4), T.key + 14), B = motif(T.chords.slice(4, 6), T.key + 16), A3 = motif(T.chords.slice(6, 8), T.key + 12);
+  const mel = A.concat(A2, B, A3); for (let i = mel.length - 1; i >= 0; i--) { if (mel[i] != null && mel[i] !== -1) { mel[i] = pick(chordNotes(T.chords[7]).root, mel[i]); break; } }
+  return (T.song = { bar, mel });
+}
+var MUS = { cur: null, want: null, step: 0, next: 0, timer: null, gain: null, fade: 0 };
+function musicTick() {
+  if (!AU.on || !AU.ctx) return; const c = AU.ctx;
+  if (MUS.want !== MUS.cur) { if (!MUS.gain || MUS.cur == null) { musStart(MUS.want); } else if (!MUS.fading) { MUS.fading = true; MUS.gain.gain.setTargetAtTime(0, c.currentTime, .25); setTimeout(() => { MUS.fading = false; musStart(MUS.want); }, 700); } }
+  if (!MUS.cur || MUS.fading) return; const T = TRACKS[MUS.cur], song = buildSong(MUS.cur), st = 60 / T.bpm / (T.six ? 1.5 : 2);
+  while (MUS.next < c.currentTime + .2) { musStep(T, song, MUS.step, MUS.next, st); MUS.step++; MUS.next += st * (T.six && MUS.step % 2 ? 1.06 : T.six ? .94 : 1); }
+}
+function musStart(id) {
+  const c = AU.ctx; if (MUS.gain) { try { MUS.gain.disconnect(); } catch (e) {} } MUS.cur = id; if (!id) { MUS.gain = null; return; }
+  MUS.gain = c.createGain(); MUS.gain.gain.value = 0; MUS.gain.gain.setTargetAtTime(1, c.currentTime, .4); MUS.gain.connect(AU.music); MUS.step = 0; MUS.next = c.currentTime + .1;
+}
+function musStep(T, song, i, t, st) {
+  const dest = (MUS.gain && MUS.gain.context === AU.ctx) ? MUS.gain : AU.music, bar = song.bar, len = song.mel.length, k = i % len, b = Math.floor(k / bar), s = k % bar, ch = chordNotes(T.chords[b % T.chords.length]), root = T.key - 24 + ((ch.root - T.key % 12 + 12) % 12);
+  // melody (with echo) and a quiet octave-up shadow on the second pass for depth
+  const n = song.mel[k]; if (n != null && n !== -1) { let hold = 1; while (song.mel[(k + hold) % len] === -1 && hold < 4) hold++; const dur = st * hold * .9; voice(T.lead, NOTE(n), t, dur, { dest, vol: .085, vib: .012, echo: .5, wet: .15, r: .05, s: .7 }); voice(T.lead === 'pulse12' ? 'pulse25' : 'pulse12', NOTE(n), t, dur, { dest, vol: .03, detune: 9, pan: .3 }); if (Math.floor(i / len) % 2) voice('pulse12', NOTE(n + 12), t, dur, { dest, vol: .018, pan: -.3, wet: .3 }); }
+  // bass: root on the beat, fifth on the off-beats
+  const bassPat = T.six || T.waltz ? [1, 0, 0, 1, 0, 0] : [1, 0, 0, 1, 1, 0, 1, 0]; if (bassPat[s]) voice('tri', NOTE(root + (s && s % 3 === 0 && !T.waltz ? 7 : 0)), t, st * 1.6, { dest, vol: .22, s: .5, r: .04 });
+  // arpeggio: fast chip arps for the classic sound
+  if (T.arp) for (let a = 0; a < 2; a++) voice('pulse12', NOTE(T.key + ch.tones[(s * 2 + a) % ch.tones.length] - T.key % 12 + (T.key % 12 > 5 ? 0 : 12)), t + a * st / 2, st / 2 * .8, { dest, vol: .026, pan: -.25, wet: .25 });
+  // soft pad on each bar for warmth
+  if (T.pad && s === 0) ch.tones.forEach((p, j) => voice('saw', NOTE(T.key - 12 + ((p - T.key % 12 + 12) % 12)), t, st * bar * .95, { dest, vol: .022, a: .25, s: .8, r: .3, cut: 900, detune: j * 6 - 6, wet: .4 }));
+  // drums
+  const D = { rock: ['k...s.k.k.s....', 'h.h.h.h.'], fast: ['k.s.k.s.', 'hhhhhhhh'], light: ['k.......s.......', 'h...h...'], jig: ['k..s..', 'h.hh.h'], waltz: ['k.....', '..h.h.'], swing: ['k..sk.s.', 'h.hh.hh.'], march: ['k.s.k.ss', 'h.h.h.h.'], none: ['', ''] }[T.drums || 'none'];
+  const kp = D[0], hp = D[1]; const ks = kp ? kp[i % kp.length] : '.', hs = hp ? hp[i % hp.length] : '.';
+  if (ks === 'k') { voice('sine', 130, t, .12, { dest, bend: 45, bendT: .1, vol: .4, r: .03 }); }
+  if (ks === 's') { noise(t, .12, { dest, f: 1800, vol: .14, type: 'bandpass', q: .8 }); voice('tri', 190, t, .05, { dest, bend: 120, vol: .1 }); }
+  if (hs === 'h') noise(t, .035, { dest, f: 7000, vol: .05, type: 'highpass' });
+}
+function musicFor() {
+  if (typeof mode === 'undefined') return null;
+  if (mode === 'title' || mode === 'create' || !S) return 'title';
+  if (mode === 'battle') return 'battle';
+  if (mode === 'sea' || (typeof baseMode !== 'undefined' && baseMode === 'sea')) return S.sea === 'sky' ? 'sky' : S.sea === 'grand' ? 'grand' : 'east';
+  if (!world || !world.m) return MUS.want;
+  const id = world.m.id; const now = performance.now();
+  for (const e of world.enemies) { if (e.dead || e.tame || !e.t.hostile() || e.t.dummy) continue; const d = Math.hypot(e.x - P.x, e.y - P.y); if ((e.state === 'chase' || e.state === 'attack' || e.engaged) && d < (e.t.boss ? 340 : 230)) { MUS.fightT = now; if (e.t.boss) MUS.bossT = now; } }
+  if (MUS.bossT && now - MUS.bossT < 6000) return 'boss';
+  if (MUS.fightT && now - MUS.fightT < 6000) return 'battle';
+  if (id === 'ship') return 'deck';
+  return { foosha: 'town', shells: 'marine', orange: 'town', syrup: 'town', baratie: 'town', arlong: 'adventure', logue: 'town', twin: 'adventure', whisky: 'adventure', garden: 'adventure', drum: 'adventure', alabasta: 'adventure', jaya: 'adventure', angel: 'sky', upper: 'sky', water7: 'water7', enies: 'marine', thriller: 'spooky' }[id] || 'adventure';
+}
+// ---- hooking effects into the game ----
+var _damageEnemyAP = damageEnemy;
+damageEnemy = function (e, dmg, skill, kb, o) {
+  const hp0 = e ? e.hp : 0, r = _damageEnemyAP(e, dmg, skill, kb, o);
+  if (e && e.hp < hp0 && !(o && (o.bleedTick || o.silent))) sfx(skill === 'sword' ? 'slash' : skill === 'marks' ? 'gun' : skill === 'martial' ? 'punch' : 'hit', .06);
+  return r;
+};
+var _killEnemyAP = killEnemy;
+killEnemy = function (e) { const r = _killEnemyAP(e); sfx(e && e.t && e.t.boss ? 'boss' : 'kill', .08); return r; };
+var _useTechAP = useTech;
+useTech = function (id) { const cd0 = P.cd[id] || 0, r = _useTechAP(id); if ((P.cd[id] || 0) > cd0) { const a = ABIL[id]; sfx(a && a.fruit ? fruitSfx(a.fruit) : /haki|arm|conq/.test(id) ? 'haki' : 'whoosh', .1); } return r; };
+var _hurtPlayerAP = hurtPlayer;
+hurtPlayer = function (from, m, o) { const hp0 = S.hp, r = _hurtPlayerAP(from, m, o); if (S.hp < hp0) sfx('hurt', .12); return r; };
+var _dieAP = die;
+die = function () { sfx('die', 1); return _dieAP(); };
+var _gainXPAP = gainXP;
+gainXP = function (skill, amt) { const l0 = S && S.xp ? L(skill) : 0, r = _gainXPAP(skill, amt); if (S && S.xp && L(skill) > l0) sfx('level', .5); return r; };
+var _addItemAP = addItem;
+addItem = function (id, n) { const r = _addItemAP(id, n); if (r !== false && mode === 'play') sfx('pickup', .08); return r; };
+var _openMenuAP = openMenu;
+openMenu = function (tab) { const was = mode === 'menu'; const r = _openMenuAP(tab); sfx(was ? 'click' : 'open', .05); return r; };
+var _closeMenuAP = closeMenu;
+closeMenu = function () { const r = _closeMenuAP(); sfx('close', .05); return r; };
+var _nextLineAP = nextLine;
+nextLine = function () { const r = _nextLineAP(); if (mode === 'dialog') sfx('blip', .04); return r; };
+addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('button')) sfx('click', .03); }, true);
+// things noticed by watching the game each frame: rolls, coins, explosions, cannonballs, sea waves
+var AUW = { roll: 0, ber: null, fx: new WeakSet(), zones: new WeakSet(), waveT: 0 };
+function audioTick() {
+  if (!AU.on) return; MUS.want = musicFor(); musicTick();
+  if (!S || !world) return;
+  if (P.roll > 0 && !AUW.roll) sfx('roll', .1); AUW.roll = P.roll > 0 ? 1 : 0;
+  if (AUW.ber != null && S.berries > AUW.ber) sfx('coin', .08); AUW.ber = S.berries;
+  for (const f of world.fx || []) { if (AUW.fx.has(f)) continue; AUW.fx.add(f); if (f.type === 'boom') sfx('boom', .1); }
+  for (const z of world.zones || []) { if (AUW.zones.has(z)) continue; AUW.zones.add(z); if (z.kind === 'ball') sfx('cannon', .2); }
+  if (mode === 'sea' && AU.ctx && performance.now() - AUW.waveT > 2600) { AUW.waveT = performance.now(); noise(AU.ctx.currentTime, 2.4, { f: 500, f2: 220, q: .4, vol: .05 * AU.set.sfx, type: 'lowpass', a: .9 }); }
+}
+if (typeof setInterval === 'function' && typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext)) setInterval(audioTick, 50);
+// ---- settings: Controls tab sliders, U to mute ----
+KEYMAP.KeyU = 'mute';
+var _livingTickAP = livingTick;
+livingTick = function (dt) { if (pressed.mute) { pressed.mute = false; AU.set.mute = !AU.set.mute; auVolumes(); auSave(); toast(AU.set.mute ? 'Sound off (U to turn it back on)' : 'Sound on'); } return _livingTickAP(dt); };
+function audioPane() {
+  const sl = (k, label) => '<label style="display:flex;align-items:center;gap:10px;margin:4px 0"><span style="width:120px">' + label + '</span><input type="range" min="0" max="100" value="' + Math.round(AU.set[k] * 100) + '" data-au="' + k + '" style="flex:1"><span data-auv="' + k + '" style="width:40px;text-align:right">' + Math.round(AU.set[k] * 100) + '%</span></label>';
+  return '<div style="background:#fff;border:2px solid #d8d2c0;border-radius:10px;padding:8px 12px;margin-bottom:10px"><b>Sound</b> <span style="color:#707080;font-size:12px">original chiptune music and effects · U turns sound on and off</span>' + sl('master', 'Master') + sl('music', 'Music') + sl('sfx', 'Effects') + '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-aumute' + (AU.set.mute ? ' checked' : '') + '> Mute everything</label></div>';
+}
+var _renderMenuAP = renderMenu;
+renderMenu = function () {
+  _renderMenuAP(); const mn = $('#menu'); if (!mn || menuTab !== 'controls') return;
+  const pane = mn.querySelector('.pane'); if (!pane || pane.querySelector('[data-au]')) return; pane.insertAdjacentHTML('afterbegin', audioPane());
+  pane.querySelectorAll('[data-au]').forEach(r => r.oninput = () => { AU.set[r.dataset.au] = r.value / 100; pane.querySelector('[data-auv="' + r.dataset.au + '"]').textContent = r.value + '%'; auWake(); auVolumes(); auSave(); if (r.dataset.au === 'sfx') sfx('coin', .1); });
+  const m = pane.querySelector('[data-aumute]'); m.onchange = () => { AU.set.mute = m.checked; auVolumes(); auSave(); };
+};
+
+// ===================== v0.41.1: getting off your ship is obvious =====================
+// Walk down the gangplank to go ashore; the helm also offers it; job reminders say what to do next.
+var _makeShipMapAQ = makeShipMap;
+makeShipMap = function () {
+  const m = _makeShipMapAQ(), pl = (m.stations || []).find(s => s.id === 'plank'); if (!pl) return m;
+  const isl = nm(S.shipAt || 'foosha');
+  pl.label = 'Go ashore to ' + isl;
+  // make the drawn gangplank walkable down to its end
+  const px = pl.x, top = pl.y + 4, bot = top + 34; m.plank = { x: px, top, bot };
+  for (let y = top - 8; y <= bot; y += 4) for (const dx of [-6, 0, 6]) { const tx = Math.floor((px + dx) / TS), ty = Math.floor(y / TS); if (tx >= 0 && ty >= 0 && tx < m.w && ty < m.h) { m.solid[ty * m.w + tx] = 0; m.water[ty * m.w + tx] = 0; } }
+  const t0 = m.terrain; m.terrain = (x, y) => (Math.abs(x - px) < 9 && y >= top - 8 && y <= bot + 4) ? T.DOCK : t0(x, y);
+  // the helm asks where you're going
+  const helm = m.stations.find(s => s.id === 'helm'); if (helm) { const go = helm.fn; helm.fn = () => ask('At the helm of the ' + shipName() + ', docked at ' + isl + '.', [{ label: 'Set sail', fn: go }, { label: 'Go ashore to ' + isl, fn: () => leaveShip() }, { label: 'Stay on deck', fn: null }], 'Helm'); }
+  return m;
+};
+function plankTick() {
+  if (!world || !world.m || world.m.id !== 'ship' || mode !== 'play') return; const pk = world.m.plank; if (!pk) return;
+  if (Math.abs(P.x - pk.x) < 12 && P.y >= pk.bot - 6 && !P.leaving) { P.leaving = 1; leaveShip(); setTimeout(() => { P.leaving = 0; }, 1200); }
+}
+// the pointer for new captains, and a reminder after giving out jobs
+var _boardShipAQ = boardShip;
+boardShip = function () { _boardShipAQ(); if (!S.flags.plankTip) { S.flags.plankTip = 1; setTimeout(() => toast('Walk down the gangplank (or use the helm) to go back ashore.'), 1400); } };
+var _assignJobAQ = assignJob;
+assignJob = function (c, k) {
+  const had = !!S.jobs[c], r = _assignJobAQ(c, k);
+  if (!had && S.jobs[c] && world.m.id === 'ship') setTimeout(() => toast(CREW[baseC(c)].name + ' heads out. Jobs run on in-game hours: go ashore and explore, then come back aboard in about ' + Math.round(jobHrs(c) * JOB_MAX) + ' hours to collect the haul.'), 700);
+  return r;
+};
+
+Object.assign(window.__fl, { brewAll, BOOK, CREW, FRUITS, SEAS, BREW, forgeMenu, smeltAll, forge, RECIPES, excavate, readPG, openBox, steal, knockUp, cloudFall, SPOTS, hurtPlayer, buyPart, J_PRESETS, SHIPPARTS, drawJolly, drawShipCustom, refreshPlayerSprite, defaultLook, customLook, shipCanvas, atYard, setStyleSub: v => { styleSub = v; }, commission, launchShip, setSpec: v => { buildSpec = v; }, getSpec: () => buildSpec, shipMax, shipSpeed, crewCap, shipName, seaHostile, SIZES, WOODS, specMax, specSpeed, dayNow, battleOpts, turn, startBattle, FOES, rollRare, foundRare, offerRare, rareDay, pickRare, RARE, RARE_CH, useTechFx, takeFruit, treeInspect, fruitBagSection, fruitDetail, placeFruit, setFruitSel: v => { fruitSel = v; }, bagEat, bagStore, bagSell, plotMenu, searchChest: () => searchChest(), startFly, stopFly, flyInfo, canFly, pSolidAt, makeIcon, iconMotif, techTile, techPane, lockReason, renderHotbar, ICONS, setTechTab: v => { techTab = v; }, buildProps, spawnTownsfolk, TOWNS, skyWalkSecs, boardPane, waterFx, free, boardShip, leaveShip, galleyMenu, cookMeal, eatMeal, MEALS, assignJob, finishJobs, jobTick, gymMenu, gymBank, offlineGym, ORDERS, currentGoal, logPane, instructorTalk, makeShipMap, buffMul, GL_ORDER, maxHP, reverseMountain, enterSea, fm, fmBuy, fmFree, fmPointsTotal, fmSpent, buildTC, syncFruitBar, useFSlot, sigEditor, sigSave, setSigDraft: v => { sigDraft = v; }, getSigDraft: () => sigDraft, registerSigs, natureFx, fmRespec, VARIANTS, MODS, shapeOf, fruitTreePane2, genJobs, acceptJob, activeJobs, jobReward, turnInHere, jobsPaneHTML, abandonJob, boardIslands, turnInJob, groundsEnsure, GCFG, HFAM, BEAST, sellTrophies, trophyValue, hunterLogHTML, slayerMul, cbLv, makeBeast, killEnemy, txtBegin, hudPeek, toggleHelp, TXT, lotteryRoll, applyLottery, LTIER, NEWF, lotteryScreen, setLOT, fruitElsewhere, refreshUnlocks, fmTrees, fsAdd, fsRemove, fmA, fsTotalCost, fmDerive, fmFree, fmPointsTotal, FSPEC, fmHitMul, fmTick, fmSecondWind, fmReach, fmAggroMul, fmSailMul, fmGatherMul, natureFx, fmHpMul, sigSlots, buildTC, fsAll, fsCanAdd, fsLoc, feedWeapon, registerWeaponFruits, useWeaponFruit, readSlot, slotKey, showSlots, setSlot: i => { SLOT = i; }, getSlot: () => SLOT, barsTick, techReady, saveGame, say, showTitle, ALLF, trueRand, ZFORM, zFullSprite, zHybridSprite, cycleForm, zForm, zoanFx, isZoan, PLAN, themeOf, VFX, VRING, VSLASH, vfxTick, drawVFX, shapeOf, kibiTame, tameable, petsEnter, barMove, barDropTech, syncFruitBar, useSlot, useFSlot, aoe0, markHopefuls, hire, recruits, registerRecruits, recFx, recXP, crewCard, crewCap, talk7, CREW, fmSailMul, hydraSprite, drawHydras, POOLS, BODYF, bodySprite, startBody, fruitDefense, hasHaki, isSharp, isLogiaUser, hurtPlayer, shoot0, speed, NATURE, XPT, spawnEnemy, currentGoal, recFx, saltThrow, nightmare, mk, plankTick, boardShip, leaveShip, assignJob, auRender, AU, MUS, TRACKS, buildSong, musicFor, sfx, SFX, audioPane, chooserScreen, fruitPicker, showCreate, pickable, getSD: () => SD, setSD: v => { SD = v; }, sdInit, sdQuote, sdCommit, sdIsNew, SHIP_PRESETS, GENERIC_BOATS, buyGenericBoat, issueMarineShip, marineSpec, specMax, specSpeed, specCost, specMats, launchShip, drawShipCustom, creatorPane, useTech, speed, renderMenu, closeMenu, transportMenu, transportDests, takeTransport, marineNoShip, openVault, vaultMove, vaultOf, lunarWings, nekoTick, seaMenu, recruit, flyInfo, flyTick, drawWorldMap, worldPane, SEAS, updateSea, buildSeaBg, expandIsland, isoOf, wildTick, migrateIslandSave, BOULDERS, TERR, ISLANDS, getMap, MAPS, weakText, weakFx, fruitDefense, damageEnemy, KEYSHIFT, moriQ, moriCast, moriTick, moriFx, rootR, uproot, hurtPlayer, zAirborne, wingTick, shadowSprites, pSolidAt, pFree, onWaterTile, kageSteal, kageQ, sunTick, moriaTick, STORY, CREW, isNight, talk, damageEnemy, toggleFollow, crewFollowers, spawnFollowers, crewMaxHP, crewKO, ragnirDown, elbaphTalk, ragnirWorthy, ETYPES, ZFORM, zStats, petsEnter, masteryXP, fsAdd, withWeapon, wfEq, registerWeaponFruits, useWeaponFruit, fmTrees, addPZone, spawnPet, kiloThornMul, kiloLeapStart, feedWeapon, zoanFx, natureFx, kiloW, kiloSet, kiloShift, kiloFx, kiloAbsorb, bondLv, bondHit, bondAdd, bondPoints, livingWeapon, petStance, setPetStance, petGrab, flav, KEYMAP, SHOPS, recFx, crewJobOptions, crewHasFruit, fruitElsewhere, leaveToSea, registerRecruits, crewRec, crewXP, crewPower, crewEquip, feedCrewFruit, promote, promoCost, canPromote, crewReady, crewDies, crewShipwreck, crewJobRisk, crewJobMul, jobHrs, repInfo, repVal, memorialMenu, poseTarget, giveEternal, drawLogPose, crewGearDrop, crewFrame, sigUnlocked, CGEAR, SIG, PAIRS, crewPair, fruitB, crewCard, deathChance, tagY, uiScale, applyUiScale, setFbarCollapsed, fbarCollapsed, bodySprite, pFree, canEat, eatAny, eatSecond, withFruit, toggleBurrow, surfaceUp, earthRoad, zStats, zFruit, wildPick, wildChance, rollRare, oshiCast, wallAt, techReady, fruitTechIds, fm, LTIER });
 }
 
 </script>
