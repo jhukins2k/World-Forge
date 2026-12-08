@@ -123,7 +123,7 @@ textarea{width:100%;height:90px;font-family:monospace;font-size:12px;border:2px 
   <h1>One Piece<small>The Fan Line</small></h1>
   <div class="menu" id="tMenu"></div>
   <div class="box legends hide" id="tLegends"></div>
-  <p style="margin:0;font-size:13px;color:#303040">A free, non-commercial fan game · v0.41.1 · mouse and keyboard</p>
+  <p style="margin:0;font-size:13px;color:#303040">A free, non-commercial fan game · v0.43 · mouse and keyboard</p>
 </div>
 <div id="create" class="screen hide"></div>
 <div id="fade"></div>
@@ -7211,7 +7211,7 @@ function zTick(dt) {
   if (!zFruit()) P.zform = 0;
   else if (zForm() === 2) { P.sta -= 25 * dt; // offsets normal regen (22/s): about 30s of Full Beast from full stamina
     if (P.sta <= 0) { P.sta = 0; const hp0 = maxHP(); P.zform = zHybridOK() ? 1 : 0; S.hp = Math.max(1, Math.round(S.hp * maxHP() / hp0)); toast('Out of stamina: back to ' + (P.zform ? 'Hybrid' : 'Human') + ' form.'); } }
-  _wallTick(dt); burrowTick(dt); kiloTick(dt); lwTick(dt); thrillerTick(dt); wingTick(); moriTick(dt); moriBadge(); weakTick(dt); absalomTick(dt); wildTick(); nekoTick(dt); lunarTick(); marineShipCheck(); plankTick(); badgeTick(); fbcTick(); crewFrame();
+  _wallTick(dt); burrowTick(dt); kiloTick(dt); lwTick(dt); thrillerTick(dt); wingTick(); moriTick(dt); moriBadge(); weakTick(dt); absalomTick(dt); wildTick(); nekoTick(dt); lunarTick(); marineShipCheck(); plankTick(); dispTick(); badgeTick(); fbcTick(); crewFrame();
 }
 function zDrawSprite() { const z = zForm(), f = zFruit(); if (!z) return null; return z === 1 ? zHybridSprite(f) : zFullSprite(f); }
 function zScale() { const z = zForm(), f = zFruit(); if (z === 2) return zSpec(f).s || 1.2; if (z === 1) return ['mammoth', 'brachio', 'daibutsu', 'bison', 'orochi'].includes(f) ? 1.15 : 1; return 1; }
@@ -9804,7 +9804,280 @@ assignJob = function (c, k) {
   return r;
 };
 
-Object.assign(window.__fl, { brewAll, BOOK, CREW, FRUITS, SEAS, BREW, forgeMenu, smeltAll, forge, RECIPES, excavate, readPG, openBox, steal, knockUp, cloudFall, SPOTS, hurtPlayer, buyPart, J_PRESETS, SHIPPARTS, drawJolly, drawShipCustom, refreshPlayerSprite, defaultLook, customLook, shipCanvas, atYard, setStyleSub: v => { styleSub = v; }, commission, launchShip, setSpec: v => { buildSpec = v; }, getSpec: () => buildSpec, shipMax, shipSpeed, crewCap, shipName, seaHostile, SIZES, WOODS, specMax, specSpeed, dayNow, battleOpts, turn, startBattle, FOES, rollRare, foundRare, offerRare, rareDay, pickRare, RARE, RARE_CH, useTechFx, takeFruit, treeInspect, fruitBagSection, fruitDetail, placeFruit, setFruitSel: v => { fruitSel = v; }, bagEat, bagStore, bagSell, plotMenu, searchChest: () => searchChest(), startFly, stopFly, flyInfo, canFly, pSolidAt, makeIcon, iconMotif, techTile, techPane, lockReason, renderHotbar, ICONS, setTechTab: v => { techTab = v; }, buildProps, spawnTownsfolk, TOWNS, skyWalkSecs, boardPane, waterFx, free, boardShip, leaveShip, galleyMenu, cookMeal, eatMeal, MEALS, assignJob, finishJobs, jobTick, gymMenu, gymBank, offlineGym, ORDERS, currentGoal, logPane, instructorTalk, makeShipMap, buffMul, GL_ORDER, maxHP, reverseMountain, enterSea, fm, fmBuy, fmFree, fmPointsTotal, fmSpent, buildTC, syncFruitBar, useFSlot, sigEditor, sigSave, setSigDraft: v => { sigDraft = v; }, getSigDraft: () => sigDraft, registerSigs, natureFx, fmRespec, VARIANTS, MODS, shapeOf, fruitTreePane2, genJobs, acceptJob, activeJobs, jobReward, turnInHere, jobsPaneHTML, abandonJob, boardIslands, turnInJob, groundsEnsure, GCFG, HFAM, BEAST, sellTrophies, trophyValue, hunterLogHTML, slayerMul, cbLv, makeBeast, killEnemy, txtBegin, hudPeek, toggleHelp, TXT, lotteryRoll, applyLottery, LTIER, NEWF, lotteryScreen, setLOT, fruitElsewhere, refreshUnlocks, fmTrees, fsAdd, fsRemove, fmA, fsTotalCost, fmDerive, fmFree, fmPointsTotal, FSPEC, fmHitMul, fmTick, fmSecondWind, fmReach, fmAggroMul, fmSailMul, fmGatherMul, natureFx, fmHpMul, sigSlots, buildTC, fsAll, fsCanAdd, fsLoc, feedWeapon, registerWeaponFruits, useWeaponFruit, readSlot, slotKey, showSlots, setSlot: i => { SLOT = i; }, getSlot: () => SLOT, barsTick, techReady, saveGame, say, showTitle, ALLF, trueRand, ZFORM, zFullSprite, zHybridSprite, cycleForm, zForm, zoanFx, isZoan, PLAN, themeOf, VFX, VRING, VSLASH, vfxTick, drawVFX, shapeOf, kibiTame, tameable, petsEnter, barMove, barDropTech, syncFruitBar, useSlot, useFSlot, aoe0, markHopefuls, hire, recruits, registerRecruits, recFx, recXP, crewCard, crewCap, talk7, CREW, fmSailMul, hydraSprite, drawHydras, POOLS, BODYF, bodySprite, startBody, fruitDefense, hasHaki, isSharp, isLogiaUser, hurtPlayer, shoot0, speed, NATURE, XPT, spawnEnemy, currentGoal, recFx, saltThrow, nightmare, mk, plankTick, boardShip, leaveShip, assignJob, auRender, AU, MUS, TRACKS, buildSong, musicFor, sfx, SFX, audioPane, chooserScreen, fruitPicker, showCreate, pickable, getSD: () => SD, setSD: v => { SD = v; }, sdInit, sdQuote, sdCommit, sdIsNew, SHIP_PRESETS, GENERIC_BOATS, buyGenericBoat, issueMarineShip, marineSpec, specMax, specSpeed, specCost, specMats, launchShip, drawShipCustom, creatorPane, useTech, speed, renderMenu, closeMenu, transportMenu, transportDests, takeTransport, marineNoShip, openVault, vaultMove, vaultOf, lunarWings, nekoTick, seaMenu, recruit, flyInfo, flyTick, drawWorldMap, worldPane, SEAS, updateSea, buildSeaBg, expandIsland, isoOf, wildTick, migrateIslandSave, BOULDERS, TERR, ISLANDS, getMap, MAPS, weakText, weakFx, fruitDefense, damageEnemy, KEYSHIFT, moriQ, moriCast, moriTick, moriFx, rootR, uproot, hurtPlayer, zAirborne, wingTick, shadowSprites, pSolidAt, pFree, onWaterTile, kageSteal, kageQ, sunTick, moriaTick, STORY, CREW, isNight, talk, damageEnemy, toggleFollow, crewFollowers, spawnFollowers, crewMaxHP, crewKO, ragnirDown, elbaphTalk, ragnirWorthy, ETYPES, ZFORM, zStats, petsEnter, masteryXP, fsAdd, withWeapon, wfEq, registerWeaponFruits, useWeaponFruit, fmTrees, addPZone, spawnPet, kiloThornMul, kiloLeapStart, feedWeapon, zoanFx, natureFx, kiloW, kiloSet, kiloShift, kiloFx, kiloAbsorb, bondLv, bondHit, bondAdd, bondPoints, livingWeapon, petStance, setPetStance, petGrab, flav, KEYMAP, SHOPS, recFx, crewJobOptions, crewHasFruit, fruitElsewhere, leaveToSea, registerRecruits, crewRec, crewXP, crewPower, crewEquip, feedCrewFruit, promote, promoCost, canPromote, crewReady, crewDies, crewShipwreck, crewJobRisk, crewJobMul, jobHrs, repInfo, repVal, memorialMenu, poseTarget, giveEternal, drawLogPose, crewGearDrop, crewFrame, sigUnlocked, CGEAR, SIG, PAIRS, crewPair, fruitB, crewCard, deathChance, tagY, uiScale, applyUiScale, setFbarCollapsed, fbarCollapsed, bodySprite, pFree, canEat, eatAny, eatSecond, withFruit, toggleBurrow, surfaceUp, earthRoad, zStats, zFruit, wildPick, wildChance, rollRare, oshiCast, wallAt, techReady, fruitTechIds, fm, LTIER });
+// ===================== v0.42: Settings: display, sound, and rebind any action =====================
+// Every action can have two bindings. A binding is any keyboard key (letters, numpad, F1-F24, media keys a gaming keypad sends),
+// optionally with Shift / Ctrl / Alt, or a mouse button (left, right, middle, back, forward) or the scroll wheel.
+var ACTIONS = [
+  ['Movement', [['up', 'Move up', ['KeyW', 'ArrowUp']], ['down', 'Move down', ['KeyS', 'ArrowDown']], ['left', 'Move left', ['KeyA', 'ArrowLeft']], ['right', 'Move right', ['KeyD', 'ArrowRight']]]],
+  ['Combat', [['atk', 'Attack', ['Mouse1', 'KeyJ']], ['roll', 'Dodge roll', ['Mouse2', 'Space']], ['act', 'Interact / talk', ['KeyE', 'Enter']], ['armt', 'Armament Haki', ['KeyH']], ['fly', 'Fly / Sky Walk', ['KeyV']], ['steal', 'Pickpocket', ['KeyG']]]],
+  ['Hotbar', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => ['h' + n, 'Hotbar slot ' + n, ['Digit' + (n % 10)]])],
+  ['Fruit bar', [1, 2, 3, 4, 5, 6].map(n => ['f' + n, 'Fruit slot ' + n, ['Shift+Digit' + n]]).concat([['f7', 'Fruit slot 7', ['KeyR']], ['f8', 'Fruit slot 8', ['KeyF']], ['f9', 'Fruit slot 9', ['KeyC']], ['form', 'Fruit form (Zoan / burrow / lighter / roots / shadow servant)', ['KeyQ']], ['form2', 'Fruit form, alternate (heavier / stride / absorb)', ['Shift+KeyQ']], ['fbar', 'Collapse the fruit bar', ['KeyZ']], ['pet', 'Pet orders', ['KeyP']], ['flame', 'Lunarian flame on / off', ['KeyO']]])],
+  ['Menus', [['skills', 'Skills', ['Tab']], ['tech', 'Techniques', ['KeyK']], ['bag', 'Bag', ['KeyI']], ['book', 'Fruit Book', ['KeyB']], ['ftree', 'Fruit tree', ['KeyN']], ['terr', 'Territory', ['KeyT']], ['style', 'Style', ['KeyY']], ['log', 'Log', ['KeyL']], ['menu', 'Open / close menu', ['Escape']], ['minimap', 'Minimap on / off', ['KeyM']], ['world', 'World map', ['Shift+KeyM']], ['help', 'Help bar on / off', ['Slash', 'F1']], ['mute', 'Sound on / off', ['KeyU']]]]
+];
+var ACT = {}; ACTIONS.forEach(([, list]) => list.forEach(a => { ACT[a[0]] = a; }));
+var BIND = {};
+function bindDefaults() { const b = {}; for (const k in ACT) b[k] = ACT[k][2].slice(0, 2); return b; }
+(() => { BIND = bindDefaults(); try { const s = JSON.parse(localStorage.getItem('fl_keys') || 'null'); if (s) for (const k in s) if (ACT[k]) BIND[k] = s[k].slice(0, 2); } catch (e) {} })();
+function bindSave() { try { localStorage.setItem('fl_keys', JSON.stringify(BIND)); } catch (e) {} bindRefreshLabels(); }
+var COMBO = {}; function bindIndex() { COMBO = {}; for (const k in BIND) for (const c of BIND[k] || []) if (c) (COMBO[c] = COMBO[c] || []).push(k); } bindIndex();
+// readable names
+function comboName(c) {
+  if (!c) return '—'; const parts = c.split('+'), key = parts.pop();
+  const MB = { Mouse1: 'Left click', Mouse2: 'Right click', Mouse3: 'Middle click', Mouse4: 'Mouse back', Mouse5: 'Mouse forward', WheelUp: 'Wheel up', WheelDown: 'Wheel down' };
+  let n = MB[key] || key.replace(/^Key/, '').replace(/^Digit/, '').replace(/^Numpad(\d)$/, 'Num $1').replace(/^Numpad/, 'Num ').replace(/^Arrow/, '').replace('Escape', 'Esc').replace('Slash', '/').replace('Backquote', '`').replace('Minus', '-').replace('Equal', '=').replace('BracketLeft', '[').replace('BracketRight', ']').replace('Semicolon', ';').replace('Quote', "'").replace('Comma', ',').replace('Period', '.').replace('Backslash', '\\');
+  return parts.concat([n]).join('+');
+}
+function keyLabel(action) { const c = (BIND[action] || []).find(Boolean); return c ? comboName(c) : ''; }
+function comboOf(e, mouseBtn) { const m = []; if (e.ctrlKey) m.push('Ctrl'); if (e.altKey) m.push('Alt'); if (e.shiftKey && !/^Shift/.test(e.code || '')) m.push('Shift'); if (e.metaKey) m.push('Meta'); m.push(mouseBtn || e.code); return m.join('+'); }
+// the old fixed key table goes quiet; everything now runs through the bindings
+for (const k of Object.keys(KEYMAP)) delete KEYMAP[k];
+var HELD = {}, LISTEN = null;   // code -> actions held down by it
+var _fromBind = false;
+const direct = { form: () => { KEYSHIFT = false; _fromBind = true; try { cycleForm(); } finally { _fromBind = false; } }, form2: () => { KEYSHIFT = true; _fromBind = true; try { cycleForm(); } finally { _fromBind = false; KEYSHIFT = false; } },
+  pet: () => { _fromBind = true; try { if (mode === 'play' && S) cyclePetStance(); } finally { _fromBind = false; } }, help: () => { _fromBind = true; try { toggleHelp(); } finally { _fromBind = false; } },
+  fbar: () => { _fromBind = true; try { if (mode === 'play' && S && S.fruit) setFbarCollapsed(!fbarCollapsed()); } finally { _fromBind = false; } }, world: () => { if (S && (mode === 'play' || mode === 'sea' || mode === 'menu')) openMenu('world'); } };
+// the old one-key listeners only run when a binding asked for them
+const fromOldKey = () => !_fromBind && typeof window !== 'undefined' && window.event && window.event.type === 'keydown';
+var _cycleFormAR = cycleForm; cycleForm = function () { if (fromOldKey()) return; return _cycleFormAR.apply(this, arguments); };
+var _cyclePetAR = cyclePetStance; cyclePetStance = function () { if (fromOldKey()) return; return _cyclePetAR.apply(this, arguments); };
+var _toggleHelpAR = toggleHelp; toggleHelp = function () { if (fromOldKey()) return; return _toggleHelpAR.apply(this, arguments); };
+var _setFbarAR = setFbarCollapsed; setFbarCollapsed = function () { if (fromOldKey()) return; return _setFbarAR.apply(this, arguments); };
+function fire(actions, down, repeat) {
+  for (const a of actions) {
+    if (down) { if (direct[a]) { if (!repeat) direct[a](); continue; } if (!keys[a]) pressed[a] = true; keys[a] = true; if (a === 'atk' && !repeat) { pressed.click = true; } }
+    else { if (direct[a]) continue; keys[a] = false; }
+  }
+}
+function actionsFor(c) { if (COMBO[c]) return COMBO[c]; const bare = c.replace(/^(Ctrl\+|Alt\+|Shift\+|Meta\+)+/, ''); return c !== bare ? (COMBO[bare] || []).filter(a => ['up', 'down', 'left', 'right', 'roll', 'atk'].includes(a)) : []; }
+addEventListener('keydown', e => {
+  if (LISTEN) { e.preventDefault(); e.stopImmediatePropagation(); if (/^(Shift|Control|Alt|Meta)(Left|Right)$/.test(e.code)) return; LISTEN(e.code === 'Escape' ? null : (e.code === 'Backspace' || e.code === 'Delete') ? '' : comboOf(e)); return; }
+  if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  const c = comboOf(e), acts = actionsFor(c); if (!acts.length) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  HELD[e.code] = acts; fire(acts, true, e.repeat);
+}, true);
+addEventListener('keyup', e => { const acts = HELD[e.code]; if (acts) { fire(acts, false); delete HELD[e.code]; } if (/^Shift/.test(e.code)) for (const code in HELD) { } }, true);
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; HELD = {}; });
+// mouse buttons: left and right keep their usual jobs (steering at sea, advancing dialog) unless you move them in play
+const MBTN = b => 'Mouse' + ({ 0: 1, 2: 2, 1: 3, 3: 4, 4: 5 }[b] || (b + 1));
+addEventListener('mousedown', e => {
+  if (LISTEN && e.target && e.target.closest && !e.target.closest('[data-kb]')) { e.preventDefault(); e.stopImmediatePropagation(); LISTEN(comboOf(e, MBTN(e.button))); return; }
+  if (e.target !== cv) { if (e.button === 3 || e.button === 4) e.preventDefault(); return; }
+  const c = comboOf(e, MBTN(e.button)), acts = actionsFor(c), legacy = (e.button === 0 && acts.includes('atk')) || (e.button === 2 && acts.includes('roll'));
+  if (e.button === 0 && mode !== 'play') return;               // menus, dialog, sea steering
+  if (legacy) return;                                          // the built-in click / right-click handling does it
+  if (e.button === 0 || e.button === 2) { e.preventDefault(); e.stopImmediatePropagation(); mpos(e); }
+  if (e.button === 3 || e.button === 4) e.preventDefault();
+  if (!acts.length) return; HELD['mb' + e.button] = acts; fire(acts, true, false);
+}, true);
+addEventListener('mouseup', e => { const acts = HELD['mb' + e.button]; if (acts) { fire(acts, false); delete HELD['mb' + e.button]; } if (e.button === 3 || e.button === 4) e.preventDefault(); }, true);
+addEventListener('auxclick', e => { if (e.button === 3 || e.button === 4) e.preventDefault(); }, true);
+cv.addEventListener('wheel', e => { const c = comboOf(e, e.deltaY < 0 ? 'WheelUp' : 'WheelDown'); if (LISTEN) { e.preventDefault(); LISTEN(c); return; } const acts = actionsFor(c); if (!acts.length) return; e.preventDefault(); fire(acts, true, false); setTimeout(() => fire(acts, false), 60); }, { passive: false });
+// key labels follow your bindings
+function bindRefreshLabels() {
+  bindIndex(); for (let i = 0; i < 9; i++) FKEYS[i] = keyLabel('f' + (i + 1)) || '·';
+  try { if (S) renderHotbar(); } catch (e) {}
+  const help = $('#help'); if (help) help.innerHTML = helpText();
+}
+function helpText() {
+  const k = a => '<b>' + esc(keyLabel(a) || '(unbound)') + '</b>';
+  return k('up') + k('left') + k('down') + k('right') + ' move · ' + k('atk') + ' attack · ' + k('roll') + ' dodge · ' + k('h1') + '–' + k('h10') + ' hotbar · ' + k('act') + ' interact · ' + k('skills') + ' skills · ' + k('tech') + ' techniques · ' + k('bag') + ' bag · ' + k('book') + ' fruit book · ' + k('ftree') + ' fruit tree · ' + k('armt') + ' Armament · ' + k('fly') + ' fly · ' + k('form') + '/' + k('form2') + ' fruit form · ' + k('pet') + ' pet orders · ' + k('minimap') + ' map · ' + k('world') + ' world map · ' + k('menu') + ' menu (Settings to rebind keys) · ' + k('help') + ' hide';
+}
+var _renderHotbarAR = renderHotbar;
+renderHotbar = function () { _renderHotbarAR(); const hb = $('#hotbar'); if (!hb) return; [...hb.children].forEach((el, i) => { const b = el.querySelector('b'); const lab = keyLabel('h' + (i + 1)); if (b && lab) b.textContent = lab.length > 4 ? lab.slice(0, 4) : lab; }); };
+// ---- display options ----
+var DISP = (() => { try { return Object.assign({ shake: true, help: true, minimap: true, dmg: true }, JSON.parse(localStorage.getItem('fl_disp') || '{}')); } catch (e) { return { shake: true, help: true, minimap: true, dmg: true }; } })();
+function dispSave() { try { localStorage.setItem('fl_disp', JSON.stringify(DISP)); } catch (e) {} }
+function dispTick() { if (!DISP.shake && typeof SHAKE !== 'undefined') SHAKE = 0; }
+var _splatAR = splat;
+splat = function (x, y, txt, col) { if (!DISP.dmg && /^-?\d+$|^-\d+/.test(String(txt))) return; return _splatAR(x, y, txt, col); };
+// ---- the Settings tab (was Controls) ----
+var setSub = 'display';
+function settingsPane() {
+  const tabs = [['display', 'Display'], ['sound', 'Sound'], ['keys', 'Key bindings']];
+  let h = '<div style="display:flex;gap:6px;margin-bottom:10px">' + tabs.map(([k, n]) => sgOpt(n, setSub === k, 'data-setsub="' + k + '"')).join('') + '</div>';
+  if (setSub === 'display') {
+    const tog = (k, label, note) => '<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" data-disp="' + k + '"' + (DISP[k] ? ' checked' : '') + '> <span><b>' + label + '</b>' + (note ? ' <span style="color:#707080;font-size:12px">' + note + '</span>' : '') + '</span></label>';
+    h += '<div data-uiscale-slot></div>' + tog('shake', 'Screen shake', 'big hits and explosions shake the view') + tog('dmg', 'Damage numbers', 'numbers that pop up when you hit or get hit') + tog('minimap', 'Minimap', 'the island map in the corner') + tog('help', 'Help bar', 'the list of keys at the bottom');
+  } else if (setSub === 'sound') h += audioPane();
+  else {
+    h += '<p style="margin:0 0 6px;font-size:12px;color:#606070">Click a box, then press any key, number-pad key, gaming-keypad key or mouse button (back and forward buttons and the scroll wheel work too). Hold Shift, Ctrl or Alt for a combo. Esc cancels, Backspace clears. Each action can have two bindings; a key moved here is taken off whatever used it before.</p><div style="margin-bottom:8px"><button class="btn" data-kbreset>Reset all to defaults</button></div>';
+    for (const [grp, list] of ACTIONS) {
+      h += '<h3 style="margin:10px 0 4px">' + grp + '</h3><div style="display:grid;grid-template-columns:1fr 140px 140px;gap:3px 8px;align-items:center">';
+      for (const [k, label] of list) h += '<span>' + esc(label) + '</span>' + [0, 1].map(i => '<button data-kb="' + k + '" data-kbi="' + i + '" style="font:inherit;font-size:12px;height:26px;padding:0 6px;border:2px solid #404050;border-radius:6px;cursor:pointer;background:#fff' + (LISTEN && LISTEN.k === k && LISTEN.i === i ? ';background:#f8d030' : '') + '">' + (LISTEN && LISTEN.k === k && LISTEN.i === i ? 'Press a key…' : esc(comboName((BIND[k] || [])[i]))) + '</button>').join('');
+      h += '</div>';
+    }
+  }
+  return h;
+}
+function bindSettings(mn) {
+  mn.querySelectorAll('[data-setsub]').forEach(b => b.onclick = () => { setSub = b.dataset.setsub; LISTEN = null; renderMenu(); });
+  mn.querySelectorAll('[data-disp]').forEach(b => b.onchange = () => { DISP[b.dataset.disp] = b.checked; dispSave(); dispApply(); });
+  mn.querySelectorAll('[data-kb]').forEach(b => b.onclick = ev => {
+    ev.stopPropagation(); const k = b.dataset.kb, i = +b.dataset.kbi;
+    const L2 = c => { LISTEN = null; if (c === null) { renderMenu(); return; } BIND[k] = BIND[k] || ['', '']; while (BIND[k].length < 2) BIND[k].push('');
+      if (c) { let note = ''; for (const o in BIND) BIND[o] = BIND[o].map((x, j) => { if (x === c && !(o === k && j === i)) { note = ACT[o][1]; return ''; } return x; }); BIND[k][i] = c; if (note) toast(comboName(c) + ' moved from "' + note + '" to "' + ACT[k][1] + '".'); } else BIND[k][i] = '';
+      bindSave(); renderMenu(); };
+    L2.k = k; L2.i = i; LISTEN = L2; renderMenu();
+  });
+  const rs = mn.querySelector('[data-kbreset]'); if (rs) rs.onclick = () => { BIND = bindDefaults(); bindSave(); toast('All keys reset to their defaults.'); renderMenu(); };
+  if (setSub === 'sound') { const pane = mn.querySelector('.pane'); pane.querySelectorAll('[data-au]').forEach(r => r.oninput = () => { AU.set[r.dataset.au] = r.value / 100; const v = pane.querySelector('[data-auv="' + r.dataset.au + '"]'); if (v) v.textContent = r.value + '%'; auWake(); auVolumes(); auSave(); if (r.dataset.au === 'sfx') sfx('coin', .1); }); const m = pane.querySelector('[data-aumute]'); if (m) m.onchange = () => { AU.set.mute = m.checked; auVolumes(); auSave(); }; }
+}
+function dispApply() { const help = $('#help'); if (help) help.style.display = DISP.help ? '' : 'none'; if (typeof S !== 'undefined' && S && S.flags) S.flags.noMinimap = !DISP.minimap; }
+// the Controls tab becomes Settings; its old key list is replaced by the bindings page
+var _renderMenuAR = renderMenu;
+var _setScroll = { key: '', top: 0 };
+renderMenu = function () {
+  const mn0 = $('#menu'), p0 = mn0 && mn0.querySelector('.pane'); if (p0 && menuTab === 'controls' && _setScroll.key === setSub) _setScroll.top = p0.scrollTop;
+  _renderMenuAR(); const mn = $('#menu'); if (!mn) return;
+  const tb = [...mn.querySelectorAll('button')].find(b => /^Controls/.test(b.textContent.trim())); if (tb) tb.textContent = 'Settings';
+  const TABK = { Skills: 'skills', Techniques: 'tech', Bag: 'bag', 'Fruit Book': 'book', 'Fruit tree': 'ftree', Territory: 'terr', Style: 'style', Log: 'log', Close: 'menu' };
+  mn.querySelectorAll('button').forEach(b => { const m = b.textContent.trim().match(/^(Skills|Techniques|Bag|Fruit Book|Fruit tree|Territory|Style|Log|Close)( \(.*\))?$/); if (m) { const k = keyLabel(TABK[m[1]]); b.textContent = m[1] + (k ? ' (' + k + ')' : ''); } });
+  if (menuTab !== 'controls') return;
+  const pane = mn.querySelector('.pane'); if (!pane) return;
+  const ui = pane.innerHTML.match(/<div[^>]*>\s*<b>Interface size:?<\/b>[\s\S]*?<\/div>\s*(<div[^>]*>Scales[\s\S]*?<\/div>)?/);
+  const keepUi = [...pane.children].filter(el => /Interface size/.test(el.textContent) || /Scales the status panel/.test(el.textContent));
+  const html = settingsPane(); const holder = document.createElement('div'); holder.innerHTML = html;
+  const slot = holder.querySelector('[data-uiscale-slot]'); if (slot) keepUi.forEach(el => slot.appendChild(el));
+  pane.innerHTML = ''; pane.appendChild(holder);
+  try { if (setSub === 'display' && typeof bindUiScale === 'function') bindUiScale(pane); } catch (e) {}
+  bindSettings(mn);
+  if (_setScroll.key === setSub) pane.scrollTop = _setScroll.top; else { _setScroll.key = setSub; _setScroll.top = 0; }
+};
+// Help bar and labels match the saved bindings from the start
+try { bindRefreshLabels(); dispApply(); } catch (e) {}
+// ---- v0.43: RuneScape-style bank screen for the Marine depot and the pirate ship stash ----
+// Every kind of item takes one slot no matter how many you have. Ships hold far more kinds now.
+var HOLD_BY_SIZE = { sloop: 150, schooner: 200, caravel: 250, brig: 300, galleon: 400 };
+function stashCap() { if (S.ship === 'custom' && S.custom) return HOLD_BY_SIZE[S.custom.size] || 200; return S.ship === 'merry' ? 120 : 0; }
+function vaultCap(k) { return k === 'bank' ? 500 : stashCap(); }
+var VQ = { mode: 1, x: 1, tab: 0, search: '', btxt: '' };
+function vaultMove(k, id, toVault, all, count) {
+  const v = vaultOf(k), src = toVault ? S.inv : v.items, it = src.find(i => i.id === id); if (!it) return 0;
+  let n = all ? it.n : Math.max(1, Math.floor(count || 1)); n = Math.min(n, it.n); if (n <= 0) return 0;
+  if (toVault) {
+    let t = v.items.find(i => i.id === id);
+    if (!t && v.items.length >= vaultCap(k)) { toast('It\'s full (' + vaultCap(k) + ' kinds of item).'); return 0; }
+    takeItem(id, n); if (t) t.n += n; else v.items.push({ id, n, tab: VQ.tab || 0 });
+  } else { if (!addItem(id, n)) return 0; it.n -= n; if (it.n <= 0) { v.items = v.items.filter(i => i !== it); tidyTabs(v); } }
+  if (typeof sfx === 'function') sfx('coin', .05);
+  saveGame(); renderMenu(); return n;
+}
+function tidyTabs(v) { // empty custom tabs close up, like RS
+  const used = [...new Set(v.items.map(i => i.tab || 0).filter(t => t > 0))].sort((a, b) => a - b), map = {};
+  used.forEach((t, i) => map[t] = i + 1); v.items.forEach(i => { if (i.tab) i.tab = map[i.tab] || 0; });
+  v.tabs = used.length; if (VQ.tab > v.tabs) VQ.tab = 0;
+}
+function parseAmt(s) {
+  const m = String(s || '').replace(/[,\s฿_]/g, '').toLowerCase().match(/^(\d+(?:\.\d+)?)([kmb]?)$/); if (!m) return NaN;
+  return Math.floor(parseFloat(m[1]) * ({ '': 1, k: 1e3, m: 1e6, b: 1e9 })[m[2]]);
+}
+function rsQty(n) {
+  if (n < 100000) return ['' + n, '#ffff00'];
+  if (n < 1e7) return [Math.floor(n / 1000) + 'K', '#ffffff'];
+  if (n < 1e10) return [Math.floor(n / 1e6) + 'M', '#00ff80'];
+  return [Math.floor(n / 1e9) + 'B', '#00ff80'];
+}
+function shortB(n) { return n >= 1e9 ? +(Math.floor(n / 1e6) / 1e3).toFixed(3) + 'B' : n >= 1e6 ? +(Math.floor(n / 1e3) / 1e3).toFixed(3) + 'M' : n >= 1e3 ? +(n / 1e3).toFixed(1) + 'K' : '' + n; }
+function moveBerries(k, inn, amt) {
+  const v = vaultOf(k), have = inn ? S.berries : v.berries; amt = amt === 'all' ? have : Math.floor(amt);
+  if (!(amt > 0)) { toast('Type an amount like 250000, 2.5m or 1b.'); return 0; }
+  const m = Math.min(amt, have); if (!m) { toast(inn ? 'You have no berries on you.' : 'Nothing stored.'); return 0; }
+  if (inn) { S.berries -= m; v.berries += m; } else { v.berries -= m; S.berries += m; }
+  if (typeof sfx === 'function') sfx('coin', .05); saveGame(); renderMenu(); return m;
+}
+var BANK_CAT = { weapon: 0, tool: 0, cgear: 1, scroll: 2, map: 2, food: 3, meal: 3, raw: 3, herb: 4, water: 4, ore: 5, lumber: 5, shipfix: 5, sapling: 5, trophy: 6, relic: 6, upgrade: 7 };
+function bankSort(k) { const v = vaultOf(k); v.items.sort((a, b) => { const A = ITEMS[a.id] || {}, B = ITEMS[b.id] || {}; return ((BANK_CAT[A.type] ?? 8) - (BANK_CAT[B.type] ?? 8)) || String(A.name).localeCompare(B.name); }); saveGame(); renderMenu(); }
+function depositBag(k) { let moved = 0; for (const s of [...S.inv]) { const v = vaultOf(k); if (!v.items.find(i => i.id === s.id) && v.items.length >= vaultCap(k)) continue; const n = s.n; takeItem(s.id, n); const t = v.items.find(i => i.id === s.id); if (t) t.n += n; else v.items.push({ id: s.id, n, tab: VQ.tab || 0 }); moved++; } if (!moved) toast(S.inv.length ? 'It\'s full.' : 'Your bag is empty.'); saveGame(); renderMenu(); }
+function vaultPane() {
+  const k = vaultKind, v = vaultOf(k), cap = vaultCap(k); v.tabs = v.tabs || 0;
+  const slot = (s, where) => { const it = ITEMS[s.id]; if (!it) return ''; const [q, c] = rsQty(s.n);
+    return '<div class="bk-s" draggable="' + (where === 'v') + '" data-bk="' + s.id + '" data-w="' + where + '" data-name="' + esc(it.name.toLowerCase()) + '" title="' + esc(it.name) + ' ×' + s.n.toLocaleString('en-US') + '"><canvas data-icon="' + s.id + '" width="32" height="32"></canvas>' + (s.n > 1 || where === 'v' ? '<i style="color:' + c + '">' + q + '</i>' : '') + '</div>'; };
+  const shown = VQ.tab ? v.items.filter(i => (i.tab || 0) === VQ.tab) : v.items;
+  let tabs = '<div class="bk-t' + (VQ.tab === 0 ? ' on' : '') + '" data-bt="0" title="All items">∞</div>';
+  for (let t = 1; t <= v.tabs; t++) { const f = v.items.find(i => i.tab === t); tabs += '<div class="bk-t' + (VQ.tab === t ? ' on' : '') + '" data-bt="' + t + '" title="Tab ' + t + '">' + (f ? '<canvas data-icon="' + f.id + '" width="32" height="32"></canvas>' : t) + '</div>'; }
+  if (v.tabs < 9) tabs += '<div class="bk-t" data-bt="new" title="Drag an item here to make a new tab">+</div>';
+  const qb = (m, l) => '<button class="bk-b' + (VQ.mode === m ? ' on' : '') + '" data-bq="' + m + '">' + l + '</button>';
+  const title = k === 'bank' ? 'Marine Supply Depot' : 'Treasure stash · ' + esc(shipName());
+  const quick = [1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9];
+  const bag = []; for (let i = 0; i < 24; i++) bag.push(S.inv[i] ? slot(S.inv[i], 'i') : '<div class="bk-s empty"></div>');
+  return '<style>' +
+    '.bk{display:flex;gap:10px;height:100%;color:#ffcf40;font-size:13px;user-select:none;position:relative}' +
+    '.bk-main{flex:1;display:flex;flex-direction:column;min-height:0;background:#3e3529;border:3px solid #5d4c35;border-radius:6px;padding:8px;min-width:0}' +
+    '.bk-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}.bk-head h3{margin:0;color:#ff981f;font-size:16px;flex:1}' +
+    '.bk-tabs{display:flex;gap:3px;margin-bottom:6px;flex-wrap:wrap}.bk-t{width:40px;height:36px;background:#2b241b;border:2px solid #5a4a36;border-radius:4px 4px 0 0;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;color:#c8b48c}' +
+    '.bk-t.on{background:#4a3d2c;border-color:#c8a050}.bk-t.over,.bk-s.over{outline:2px dashed #ffcf40}.bk-t canvas{width:28px;height:28px;image-rendering:pixelated}' +
+    '.bk-grid{flex:1;min-height:96px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,46px);grid-auto-rows:46px;gap:4px;align-content:start;background:#2b241b;border:2px solid #5a4a36;padding:6px}' +
+    '.bk-s{position:relative;background:rgba(0,0,0,.18);border-radius:3px;cursor:pointer;display:flex;align-items:center;justify-content:center}.bk-s:hover{background:rgba(255,255,255,.12)}' +
+    '.bk-s canvas{width:32px;height:32px;image-rendering:pixelated}.bk-s i{position:absolute;left:2px;top:0;font-style:normal;font-size:12px;font-weight:bold;text-shadow:1px 1px 0 #000,-1px 0 0 #000}.bk-s.empty{cursor:default;background:rgba(0,0,0,.08)}' +
+    '.bk-foot{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:6px}.bk-b{font:inherit;font-size:12px;background:#5a4a36;color:#ffcf40;border:2px solid #2b241b;border-radius:4px;padding:3px 7px;cursor:pointer}.bk-b.on{background:#a0782c;color:#fff}.bk-b:hover{filter:brightness(1.2)}' +
+    '.bk input{font:inherit;font-size:12px;background:#1f1a13;color:#fff;border:2px solid #5a4a36;border-radius:4px;padding:3px 6px}' +
+    '.bk-side{width:224px;flex:none;display:flex;flex-direction:column;gap:6px;min-height:0}.bk-inv{background:#3e3529;border:3px solid #5d4c35;border-radius:6px;padding:6px;display:grid;grid-template-columns:repeat(4,46px);grid-auto-rows:40px;gap:3px;justify-content:center;align-content:start;overflow:auto;min-height:0;flex:1}' +
+    '.bk-money{background:#3e3529;border:3px solid #5d4c35;border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:5px}.bk-money .row{display:flex;flex-wrap:wrap;gap:3px}.bk-money .bk-b{padding:2px 5px}' +
+    '.bk-menu{position:absolute;z-index:5;background:#5d4c35;border:2px solid #2b241b;min-width:150px;box-shadow:2px 2px 0 #0006}.bk-menu div{padding:3px 8px;cursor:pointer;color:#fff}.bk-menu div:hover{background:#a0782c}.bk-menu div b{color:#ff981f;font-weight:normal}' +
+    '.bk-pop{position:absolute;z-index:6;left:50%;top:40%;transform:translate(-50%,-50%);background:#3e3529;border:3px solid #c8a050;padding:10px;border-radius:6px;display:flex;gap:6px;align-items:center}' +
+    '</style><div class="bk">' +
+    '<div class="bk-main"><div class="bk-head"><h3>' + title + '</h3><span>' + v.items.length + ' / ' + cap + ' slots</span><input id="bkSearch" placeholder="Search" value="' + esc(VQ.search) + '" style="width:120px"></div>' +
+    '<div class="bk-tabs">' + tabs + '</div>' +
+    '<div class="bk-grid" id="bkGrid">' + (shown.length ? shown.map(s => slot(s, 'v')).join('') : '<div style="grid-column:1/-1;color:#a89878;padding:8px">' + (v.items.length ? 'This tab is empty.' : 'Nothing stored yet. Click an item in your bag to put it in.') + '</div>') + '</div>' +
+    '<div class="bk-foot"><span style="cursor:help" title="Click an item to move this many. Right-click for more options. Drag items to rearrange, or onto a tab; + makes a new tab.">Quantity ⓘ</span> ' + qb(1, '1') + qb(5, '5') + qb(10, '10') + qb('x', 'X') + '<input id="bkX" value="' + VQ.x + '" style="width:70px" title="Your X amount (1000, 2.5k...)">' + qb('all', 'All') +
+    '<span style="flex:1"></span><button class="bk-b" data-bsort="1" title="Sort by type, then name">Sort</button><button class="bk-b" data-bdep="1">Deposit bag</button></div>' +
+    '<div class="bk-foot" style="border-top:2px solid #5a4a36;padding-top:6px"><span title="On you: ฿' + S.berries.toLocaleString('en-US') + '">On you <b style="color:#fff">฿' + shortB(S.berries) + '</b></span><span title="Stored: ฿' + v.berries.toLocaleString('en-US') + '">· Stored <b style="color:#fff">฿' + shortB(v.berries) + '</b></span><span style="flex:1"></span>' +
+    '<input id="bkAmt" placeholder="2.5m, 1b…" value="' + esc(VQ.btxt) + '" style="width:90px">' + quick.map(q => '<button class="bk-b" data-bset="' + shortB(q) + '">' + shortB(q) + '</button>').join('') + '<button class="bk-b" data-bset="all">All</button>' +
+    '<button class="bk-b" data-bm="in" style="background:#2f6a3a;color:#fff">Deposit</button><button class="bk-b" data-bm="out" style="background:#6a3a2f;color:#fff">Withdraw</button></div></div>' +
+    '<div class="bk-side"><div style="color:#ff981f;font-weight:bold">Your bag (' + S.inv.length + '/24)</div><div class="bk-inv" id="bkInv">' + bag.join('') + '</div>' +
+    '</div></div>';
+}
+function bindVault(mn) {
+  const k = vaultKind, root = mn.querySelector('.bk'); if (!root) return;
+  mn.querySelectorAll('button').forEach(b => { if (!b.closest('.pane') && !/^Close/.test(b.textContent.trim())) b.style.display = 'none'; });
+  const v = vaultOf(k), closePop = () => root.querySelectorAll('.bk-menu,.bk-pop').forEach(e => e.remove());
+  const typing = el => { el.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { el.blur(); closePop(); } }); el.addEventListener('keyup', e => e.stopPropagation()); };
+  const amount = (id, toV) => { const src = toV ? S.inv : v.items, it = src.find(i => i.id === id); if (!it) return 0; return VQ.mode === 'all' ? it.n : VQ.mode === 'x' ? VQ.x : VQ.mode; };
+  const ask = (label, fn) => { closePop(); const p = document.createElement('div'); p.className = 'bk-pop'; p.innerHTML = label + ' <input style="width:100px" placeholder="e.g. 500 or 2.5k"><button class="bk-b">OK</button>'; root.appendChild(p);
+    const inp = p.querySelector('input'); typing(inp); const go = () => { const n = parseAmt(inp.value); closePop(); if (n > 0) fn(n); else toast('Type a number like 500, 2.5k or 1m.'); };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }); p.querySelector('button').onclick = go; setTimeout(() => inp.focus(), 0); };
+  root.querySelectorAll('.bk-s[data-bk]').forEach(el => {
+    const id = el.dataset.bk, toV = el.dataset.w === 'i';
+    el.onclick = () => { closePop(); const n = amount(id, toV); vaultMove(k, id, toV, VQ.mode === 'all', n); };
+    el.oncontextmenu = e => { e.preventDefault(); e.stopPropagation(); closePop(); const it = (toV ? S.inv : v.items).find(i => i.id === id); if (!it) return;
+      const verb = toV ? 'Deposit' : 'Withdraw', nm = esc(ITEMS[id].name), m = document.createElement('div'); m.className = 'bk-menu';
+      const opts = [['1', 1], ['5', 5], ['10', 10], [VQ.x.toLocaleString('en-US'), VQ.x], ['X…', 'ask'], ['All', 'all']]; if (it.n > 1) opts.push(['All-but-1', 'ab1']);
+      m.innerHTML = opts.map((o, i) => '<div data-o="' + i + '">' + verb + '-' + o[0] + ' <b>' + nm + '</b></div>').join('') + '<div data-o="x">Cancel</div>';
+      const r = root.getBoundingClientRect(), z = root.offsetWidth / r.width || 1; m.style.left = Math.min((e.clientX - r.left) * z, root.offsetWidth - 170) + 'px'; m.style.top = Math.min((e.clientY - r.top) * z, root.offsetHeight - 180) + 'px'; root.appendChild(m);
+      m.querySelectorAll('[data-o]').forEach(d => d.onclick = ev => { ev.stopPropagation(); const o = opts[+d.dataset.o]; closePop(); if (!o) return;
+        if (o[1] === 'ask') ask(verb + ' how many?', n => { VQ.x = n; vaultMove(k, id, toV, false, n); });
+        else if (o[1] === 'all') vaultMove(k, id, toV, true);
+        else if (o[1] === 'ab1') vaultMove(k, id, toV, false, it.n - 1);
+        else vaultMove(k, id, toV, false, o[1]); }); };
+    if (!toV) { el.ondragstart = e => { e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'move'; };
+      el.ondragover = e => { e.preventDefault(); el.classList.add('over'); }; el.ondragleave = () => el.classList.remove('over');
+      el.ondrop = e => { e.preventDefault(); const from = e.dataTransfer.getData('text/plain'); if (!from || from === id) return; const a = v.items.findIndex(i => i.id === from); if (a < 0) return; const [x] = v.items.splice(a, 1); x.tab = (v.items.find(i => i.id === id) || {}).tab || 0; v.items.splice(v.items.findIndex(i => i.id === id), 0, x); tidyTabs(v); saveGame(); renderMenu(); }; }
+  });
+  root.querySelectorAll('[data-bt]').forEach(t => {
+    t.onclick = () => { if (t.dataset.bt === 'new') { toast('Drag an item from the bank onto + to make a new tab.'); return; } VQ.tab = +t.dataset.bt; renderMenu(); };
+    t.ondragover = e => { e.preventDefault(); t.classList.add('over'); }; t.ondragleave = () => t.classList.remove('over');
+    t.ondrop = e => { e.preventDefault(); const it = v.items.find(i => i.id === e.dataTransfer.getData('text/plain')); if (!it) return; it.tab = t.dataset.bt === 'new' ? (v.tabs || 0) + 1 : +t.dataset.bt; tidyTabs(v); saveGame(); renderMenu(); };
+  });
+  root.querySelectorAll('[data-bq]').forEach(b => b.onclick = () => { const m = b.dataset.bq; VQ.mode = m === 'x' || m === 'all' ? m : +m; if (m === 'x') { const n = parseAmt(root.querySelector('#bkX').value); if (n > 0) VQ.x = n; } renderMenu(); if (m === 'x') { const x = $('#menu').querySelector('#bkX'); if (x) { x.focus(); x.select(); } } });
+  const bx = root.querySelector('#bkX'); typing(bx); bx.addEventListener('input', () => { const n = parseAmt(bx.value); if (n > 0) { VQ.x = n; VQ.mode = 'x'; root.querySelectorAll('[data-bq]').forEach(b => b.classList.toggle('on', b.dataset.bq === 'x')); } });
+  const se = root.querySelector('#bkSearch'); typing(se);
+  const filt = () => { const q = VQ.search.trim().toLowerCase(); root.querySelectorAll('#bkGrid .bk-s').forEach(s => s.style.display = !q || s.dataset.name.includes(q) ? '' : 'none'); };
+  se.addEventListener('input', () => { VQ.search = se.value; filt(); }); filt();
+  const am = root.querySelector('#bkAmt'); typing(am); am.addEventListener('input', () => VQ.btxt = am.value);
+  am.addEventListener('keydown', e => { if (e.key === 'Enter') useBox(!e.shiftKey); }); am.title = 'Pick or type an amount. Enter deposits, Shift+Enter withdraws.';
+  const useBox = inn => { const t = (am.value || '').trim().toLowerCase(); const n = t === 'all' ? 'all' : parseAmt(t); if (moveBerries(k, inn, n)) { VQ.btxt = am.value; } };
+  root.querySelectorAll('[data-bset]').forEach(b => b.onclick = () => { am.value = VQ.btxt = b.dataset.bset; });
+  root.querySelectorAll('[data-bm]').forEach(b => b.onclick = () => useBox(b.dataset.bm === 'in'));
+  root.querySelector('[data-bsort]').onclick = () => bankSort(k);
+  root.querySelector('[data-bdep]').onclick = () => depositBag(k);
+  root.addEventListener('click', e => { if (!e.target.closest('.bk-menu,.bk-pop')) root.querySelectorAll('.bk-menu').forEach(x => x.remove()); });
+  root.addEventListener('contextmenu', e => e.preventDefault());
+}
+
+var _openVaultAS = openVault; openVault = function (k) { VQ.tab = 0; VQ.search = ''; return _openVaultAS(k); };
+
+Object.assign(window.__fl, { brewAll, BOOK, CREW, FRUITS, SEAS, BREW, forgeMenu, smeltAll, forge, RECIPES, excavate, readPG, openBox, steal, knockUp, cloudFall, SPOTS, hurtPlayer, buyPart, J_PRESETS, SHIPPARTS, drawJolly, drawShipCustom, refreshPlayerSprite, defaultLook, customLook, shipCanvas, atYard, setStyleSub: v => { styleSub = v; }, commission, launchShip, setSpec: v => { buildSpec = v; }, getSpec: () => buildSpec, shipMax, shipSpeed, crewCap, shipName, seaHostile, SIZES, WOODS, specMax, specSpeed, dayNow, battleOpts, turn, startBattle, FOES, rollRare, foundRare, offerRare, rareDay, pickRare, RARE, RARE_CH, useTechFx, takeFruit, treeInspect, fruitBagSection, fruitDetail, placeFruit, setFruitSel: v => { fruitSel = v; }, bagEat, bagStore, bagSell, plotMenu, searchChest: () => searchChest(), startFly, stopFly, flyInfo, canFly, pSolidAt, makeIcon, iconMotif, techTile, techPane, lockReason, renderHotbar, ICONS, setTechTab: v => { techTab = v; }, buildProps, spawnTownsfolk, TOWNS, skyWalkSecs, boardPane, waterFx, free, boardShip, leaveShip, galleyMenu, cookMeal, eatMeal, MEALS, assignJob, finishJobs, jobTick, gymMenu, gymBank, offlineGym, ORDERS, currentGoal, logPane, instructorTalk, makeShipMap, buffMul, GL_ORDER, maxHP, reverseMountain, enterSea, fm, fmBuy, fmFree, fmPointsTotal, fmSpent, buildTC, syncFruitBar, useFSlot, sigEditor, sigSave, setSigDraft: v => { sigDraft = v; }, getSigDraft: () => sigDraft, registerSigs, natureFx, fmRespec, VARIANTS, MODS, shapeOf, fruitTreePane2, genJobs, acceptJob, activeJobs, jobReward, turnInHere, jobsPaneHTML, abandonJob, boardIslands, turnInJob, groundsEnsure, GCFG, HFAM, BEAST, sellTrophies, trophyValue, hunterLogHTML, slayerMul, cbLv, makeBeast, killEnemy, txtBegin, hudPeek, toggleHelp, TXT, lotteryRoll, applyLottery, LTIER, NEWF, lotteryScreen, setLOT, fruitElsewhere, refreshUnlocks, fmTrees, fsAdd, fsRemove, fmA, fsTotalCost, fmDerive, fmFree, fmPointsTotal, FSPEC, fmHitMul, fmTick, fmSecondWind, fmReach, fmAggroMul, fmSailMul, fmGatherMul, natureFx, fmHpMul, sigSlots, buildTC, fsAll, fsCanAdd, fsLoc, feedWeapon, registerWeaponFruits, useWeaponFruit, readSlot, slotKey, showSlots, setSlot: i => { SLOT = i; }, getSlot: () => SLOT, barsTick, techReady, saveGame, say, showTitle, ALLF, trueRand, ZFORM, zFullSprite, zHybridSprite, cycleForm, zForm, zoanFx, isZoan, PLAN, themeOf, VFX, VRING, VSLASH, vfxTick, drawVFX, shapeOf, kibiTame, tameable, petsEnter, barMove, barDropTech, syncFruitBar, useSlot, useFSlot, aoe0, markHopefuls, hire, recruits, registerRecruits, recFx, recXP, crewCard, crewCap, talk7, CREW, fmSailMul, hydraSprite, drawHydras, POOLS, BODYF, bodySprite, startBody, fruitDefense, hasHaki, isSharp, isLogiaUser, hurtPlayer, shoot0, speed, NATURE, XPT, spawnEnemy, currentGoal, recFx, saltThrow, nightmare, parseAmt, moveBerries, depositBag, bankSort, stashCap, vaultCap, rsQty, VQ, mk, BIND, ACT, bindDefaults, bindSave, comboName, keyLabel, DISP, settingsPane, helpText, getBind: () => BIND, setBind: v => { BIND = v; bindSave(); }, plankTick, boardShip, leaveShip, assignJob, auRender, AU, MUS, TRACKS, buildSong, musicFor, sfx, SFX, audioPane, chooserScreen, fruitPicker, showCreate, pickable, getSD: () => SD, setSD: v => { SD = v; }, sdInit, sdQuote, sdCommit, sdIsNew, SHIP_PRESETS, GENERIC_BOATS, buyGenericBoat, issueMarineShip, marineSpec, specMax, specSpeed, specCost, specMats, launchShip, drawShipCustom, creatorPane, useTech, speed, renderMenu, closeMenu, transportMenu, transportDests, takeTransport, marineNoShip, openVault, vaultMove, vaultOf, lunarWings, nekoTick, seaMenu, recruit, flyInfo, flyTick, drawWorldMap, worldPane, SEAS, updateSea, buildSeaBg, expandIsland, isoOf, wildTick, migrateIslandSave, BOULDERS, TERR, ISLANDS, getMap, MAPS, weakText, weakFx, fruitDefense, damageEnemy, KEYSHIFT, moriQ, moriCast, moriTick, moriFx, rootR, uproot, hurtPlayer, zAirborne, wingTick, shadowSprites, pSolidAt, pFree, onWaterTile, kageSteal, kageQ, sunTick, moriaTick, STORY, CREW, isNight, talk, damageEnemy, toggleFollow, crewFollowers, spawnFollowers, crewMaxHP, crewKO, ragnirDown, elbaphTalk, ragnirWorthy, ETYPES, ZFORM, zStats, petsEnter, masteryXP, fsAdd, withWeapon, wfEq, registerWeaponFruits, useWeaponFruit, fmTrees, addPZone, spawnPet, kiloThornMul, kiloLeapStart, feedWeapon, zoanFx, natureFx, kiloW, kiloSet, kiloShift, kiloFx, kiloAbsorb, bondLv, bondHit, bondAdd, bondPoints, livingWeapon, petStance, setPetStance, petGrab, flav, KEYMAP, SHOPS, recFx, crewJobOptions, crewHasFruit, fruitElsewhere, leaveToSea, registerRecruits, crewRec, crewXP, crewPower, crewEquip, feedCrewFruit, promote, promoCost, canPromote, crewReady, crewDies, crewShipwreck, crewJobRisk, crewJobMul, jobHrs, repInfo, repVal, memorialMenu, poseTarget, giveEternal, drawLogPose, crewGearDrop, crewFrame, sigUnlocked, CGEAR, SIG, PAIRS, crewPair, fruitB, crewCard, deathChance, tagY, uiScale, applyUiScale, setFbarCollapsed, fbarCollapsed, bodySprite, pFree, canEat, eatAny, eatSecond, withFruit, toggleBurrow, surfaceUp, earthRoad, zStats, zFruit, wildPick, wildChance, rollRare, oshiCast, wallAt, techReady, fruitTechIds, fm, LTIER });
 }
 
 </script>
