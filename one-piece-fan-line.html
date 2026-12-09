@@ -123,7 +123,7 @@ textarea{width:100%;height:90px;font-family:monospace;font-size:12px;border:2px 
   <h1>One Piece<small>The Fan Line</small></h1>
   <div class="menu" id="tMenu"></div>
   <div class="box legends hide" id="tLegends"></div>
-  <p style="margin:0;font-size:13px;color:#303040">A free, non-commercial fan game · v0.43 · mouse and keyboard</p>
+  <p style="margin:0;font-size:13px;color:#303040">A free, non-commercial fan game · v0.45 · mouse and keyboard</p>
 </div>
 <div id="create" class="screen hide"></div>
 <div id="fade"></div>
@@ -2027,7 +2027,7 @@ function renderMenu() {
     const owned = b.fruit && S.fruit === b.fruit;
     const name = st >= 1 || b.id === 'secret' ? b.name : '???';
     let hint = st === 0 ? 'Nothing is known about this fruit yet. Talk to sailors and townsfolk to hear rumors.' : (b.hints[Math.min(st, 2)] || b.hints[1] || '');
-    if (st === 3 && b.fruit) hint = 'You\'ve seen this fruit in action. Defeat its holder and claim it when it is reborn.';
+    if (st === 3 && b.fruit) hint = (typeof keptHint === 'function' && keptHint(b.fruit)) || 'You\'ve seen this fruit in action. Defeat its holder and claim it when it is reborn.';
     if (st === 4 && b.fruit) hint = 'You hold this fruit. Techniques: ' + FTECH[b.fruit].map(t => t[0]).join(', ') + '. Learn them in your Fruit tree (N).';
     const treeAt = b.fruit && fruitWhere(b.fruit);
     if (treeAt) hint = 'Reborn in ' + treeAt + '. Go claim it before someone else does.';
@@ -9951,7 +9951,26 @@ try { bindRefreshLabels(); dispApply(); } catch (e) {}
 var HOLD_BY_SIZE = { sloop: 150, schooner: 200, caravel: 250, brig: 300, galleon: 400 };
 function stashCap() { if (S.ship === 'custom' && S.custom) return HOLD_BY_SIZE[S.custom.size] || 200; return S.ship === 'merry' ? 120 : 0; }
 function vaultCap(k) { return k === 'bank' ? 500 : stashCap(); }
-var VQ = { mode: 1, x: 1, tab: 0, search: '', btxt: '' };
+var VQ = { mode: 1, x: 1, tab: 0, search: '', btxt: '', view: 'grid', last: '' };
+var BK_CSS =
+
+    '.bk{display:flex;gap:10px;height:100%;color:#ffcf40;font-size:13px;user-select:none;position:relative}' +
+    '.bk-main{flex:1;display:flex;flex-direction:column;min-height:0;background:#3e3529;border:3px solid #5d4c35;border-radius:6px;padding:8px;min-width:0}' +
+    '.bk-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}.bk-head h3{margin:0;color:#ff981f;font-size:16px;flex:1}' +
+    '.bk-tabs{display:flex;gap:3px;margin-bottom:6px;flex-wrap:wrap}.bk-t{width:40px;height:36px;background:#2b241b;border:2px solid #5a4a36;border-radius:4px 4px 0 0;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;color:#c8b48c}' +
+    '.bk-t.on{background:#4a3d2c;border-color:#c8a050}.bk-t.over,.bk-s.over{outline:2px dashed #ffcf40}.bk-t canvas{width:28px;height:28px;image-rendering:pixelated}' +
+    '.bk-grid{flex:1;min-height:96px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,46px);grid-auto-rows:46px;gap:4px;align-content:start;background:#2b241b;border:2px solid #5a4a36;padding:6px}' +
+    '.bk-s{position:relative;background:rgba(0,0,0,.18);border-radius:3px;cursor:pointer;display:flex;align-items:center;justify-content:center}.bk-s:hover{background:rgba(255,255,255,.12)}' +
+    '.bk-s canvas{width:32px;height:32px;image-rendering:pixelated}.bk-s i{position:absolute;left:2px;top:0;font-style:normal;font-size:12px;font-weight:bold;text-shadow:1px 1px 0 #000,-1px 0 0 #000}.bk-s.empty{cursor:default;background:rgba(0,0,0,.08)}' +
+    '.bk-foot{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:6px}.bk-b{font:inherit;font-size:12px;background:#5a4a36;color:#ffcf40;border:2px solid #2b241b;border-radius:4px;padding:3px 7px;cursor:pointer}.bk-b.on{background:#a0782c;color:#fff}.bk-b:hover{filter:brightness(1.2)}' +
+    '.bk input{font:inherit;font-size:12px;background:#1f1a13;color:#fff;border:2px solid #5a4a36;border-radius:4px;padding:3px 6px}' +
+    '.bk-side{width:224px;flex:none;display:flex;flex-direction:column;gap:6px;min-height:0}.bk-inv{background:#3e3529;border:3px solid #5d4c35;border-radius:6px;padding:6px;display:grid;grid-template-columns:repeat(4,46px);grid-auto-rows:40px;gap:3px;justify-content:center;align-content:start;overflow:auto;min-height:0;flex:1}' +
+    '.bk-money{background:#3e3529;border:3px solid #5d4c35;border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:5px}.bk-money .row{display:flex;flex-wrap:wrap;gap:3px}.bk-money .bk-b{padding:2px 5px}' +
+    '.bk-menu{position:absolute;z-index:5;background:#5d4c35;border:2px solid #2b241b;min-width:150px;box-shadow:2px 2px 0 #0006}.bk-menu div{padding:3px 8px;cursor:pointer;color:#fff}.bk-menu div:hover{background:#a0782c}.bk-menu div b{color:#ff981f;font-weight:normal}' +
+    '.bk-pop{position:absolute;z-index:6;left:50%;top:40%;transform:translate(-50%,-50%);background:#3e3529;border:3px solid #c8a050;padding:10px;border-radius:6px;display:flex;gap:6px;align-items:center}' +
+        '.bk-grid.list{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));grid-auto-rows:40px}.bk-grid.list .bk-s{justify-content:flex-start;gap:8px;padding:0 6px}.bk-grid.list .bk-s i{position:static;order:2;text-shadow:none}.bk-grid.list .bk-s span{flex:1;color:#e8dcc0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.bk-info{min-height:18px;font-size:13px;color:#fff;margin-top:4px}.bk-info b{color:#ff981f;font-weight:normal}.bk-info.done{color:#7de08a}';
+
 function vaultMove(k, id, toVault, all, count) {
   const v = vaultOf(k), src = toVault ? S.inv : v.items, it = src.find(i => i.id === id); if (!it) return 0;
   let n = all ? it.n : Math.max(1, Math.floor(count || 1)); n = Math.min(n, it.n); if (n <= 0) return 0;
@@ -9960,6 +9979,7 @@ function vaultMove(k, id, toVault, all, count) {
     if (!t && v.items.length >= vaultCap(k)) { toast('It\'s full (' + vaultCap(k) + ' kinds of item).'); return 0; }
     takeItem(id, n); if (t) t.n += n; else v.items.push({ id, n, tab: VQ.tab || 0 });
   } else { if (!addItem(id, n)) return 0; it.n -= n; if (it.n <= 0) { v.items = v.items.filter(i => i !== it); tidyTabs(v); } }
+  VQ.last = (toVault ? 'Deposited ' : 'Withdrew ') + n.toLocaleString('en-US') + ' ' + ((ITEMS[id] || {}).name || id) + '.';
   if (typeof sfx === 'function') sfx('coin', .05);
   saveGame(); renderMenu(); return n;
 }
@@ -9984,15 +10004,16 @@ function moveBerries(k, inn, amt) {
   if (!(amt > 0)) { toast('Type an amount like 250000, 2.5m or 1b.'); return 0; }
   const m = Math.min(amt, have); if (!m) { toast(inn ? 'You have no berries on you.' : 'Nothing stored.'); return 0; }
   if (inn) { S.berries -= m; v.berries += m; } else { v.berries -= m; S.berries += m; }
+  VQ.last = (inn ? 'Deposited ฿' : 'Withdrew ฿') + m.toLocaleString('en-US') + '.';
   if (typeof sfx === 'function') sfx('coin', .05); saveGame(); renderMenu(); return m;
 }
 var BANK_CAT = { weapon: 0, tool: 0, cgear: 1, scroll: 2, map: 2, food: 3, meal: 3, raw: 3, herb: 4, water: 4, ore: 5, lumber: 5, shipfix: 5, sapling: 5, trophy: 6, relic: 6, upgrade: 7 };
 function bankSort(k) { const v = vaultOf(k); v.items.sort((a, b) => { const A = ITEMS[a.id] || {}, B = ITEMS[b.id] || {}; return ((BANK_CAT[A.type] ?? 8) - (BANK_CAT[B.type] ?? 8)) || String(A.name).localeCompare(B.name); }); saveGame(); renderMenu(); }
-function depositBag(k) { let moved = 0; for (const s of [...S.inv]) { const v = vaultOf(k); if (!v.items.find(i => i.id === s.id) && v.items.length >= vaultCap(k)) continue; const n = s.n; takeItem(s.id, n); const t = v.items.find(i => i.id === s.id); if (t) t.n += n; else v.items.push({ id: s.id, n, tab: VQ.tab || 0 }); moved++; } if (!moved) toast(S.inv.length ? 'It\'s full.' : 'Your bag is empty.'); saveGame(); renderMenu(); }
+function depositBag(k) { let moved = 0; for (const s of [...S.inv]) { const v = vaultOf(k); if (!v.items.find(i => i.id === s.id) && v.items.length >= vaultCap(k)) continue; const n = s.n; takeItem(s.id, n); const t = v.items.find(i => i.id === s.id); if (t) t.n += n; else v.items.push({ id: s.id, n, tab: VQ.tab || 0 }); moved++; } if (!moved) toast(S.inv.length ? 'It\'s full.' : 'Your bag is empty.'); else VQ.last = 'Deposited ' + moved + ' kind' + (moved > 1 ? 's' : '') + ' of item from your bag.'; saveGame(); renderMenu(); }
 function vaultPane() {
   const k = vaultKind, v = vaultOf(k), cap = vaultCap(k); v.tabs = v.tabs || 0;
-  const slot = (s, where) => { const it = ITEMS[s.id]; if (!it) return ''; const [q, c] = rsQty(s.n);
-    return '<div class="bk-s" draggable="' + (where === 'v') + '" data-bk="' + s.id + '" data-w="' + where + '" data-name="' + esc(it.name.toLowerCase()) + '" title="' + esc(it.name) + ' ×' + s.n.toLocaleString('en-US') + '"><canvas data-icon="' + s.id + '" width="32" height="32"></canvas>' + (s.n > 1 || where === 'v' ? '<i style="color:' + c + '">' + q + '</i>' : '') + '</div>'; };
+  const slot = (s, where) => { const it = ITEMS[s.id]; if (!it) return ''; const [q, c] = where === 'v' && VQ.view === 'list' ? [s.n.toLocaleString('en-US'), '#ffff00'] : rsQty(s.n);
+    return '<div class="bk-s" draggable="' + (where === 'v') + '" data-bk="' + s.id + '" data-w="' + where + '" data-name="' + esc(it.name.toLowerCase()) + '" title="' + esc(it.name) + ' ×' + s.n.toLocaleString('en-US') + '"><canvas data-icon="' + s.id + '" width="32" height="32"></canvas>' + (where === 'v' && VQ.view === 'list' ? '<span>' + esc(it.name) + '</span>' : '') + (s.n > 1 || where === 'v' ? '<i style="color:' + c + '">' + q + '</i>' : '') + '</div>'; };
   const shown = VQ.tab ? v.items.filter(i => (i.tab || 0) === VQ.tab) : v.items;
   let tabs = '<div class="bk-t' + (VQ.tab === 0 ? ' on' : '') + '" data-bt="0" title="All items">∞</div>';
   for (let t = 1; t <= v.tabs; t++) { const f = v.items.find(i => i.tab === t); tabs += '<div class="bk-t' + (VQ.tab === t ? ' on' : '') + '" data-bt="' + t + '" title="Tab ' + t + '">' + (f ? '<canvas data-icon="' + f.id + '" width="32" height="32"></canvas>' : t) + '</div>'; }
@@ -10001,31 +10022,18 @@ function vaultPane() {
   const title = k === 'bank' ? 'Marine Supply Depot' : 'Treasure stash · ' + esc(shipName());
   const quick = [1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9];
   const bag = []; for (let i = 0; i < 24; i++) bag.push(S.inv[i] ? slot(S.inv[i], 'i') : '<div class="bk-s empty"></div>');
-  return '<style>' +
-    '.bk{display:flex;gap:10px;height:100%;color:#ffcf40;font-size:13px;user-select:none;position:relative}' +
-    '.bk-main{flex:1;display:flex;flex-direction:column;min-height:0;background:#3e3529;border:3px solid #5d4c35;border-radius:6px;padding:8px;min-width:0}' +
-    '.bk-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}.bk-head h3{margin:0;color:#ff981f;font-size:16px;flex:1}' +
-    '.bk-tabs{display:flex;gap:3px;margin-bottom:6px;flex-wrap:wrap}.bk-t{width:40px;height:36px;background:#2b241b;border:2px solid #5a4a36;border-radius:4px 4px 0 0;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;color:#c8b48c}' +
-    '.bk-t.on{background:#4a3d2c;border-color:#c8a050}.bk-t.over,.bk-s.over{outline:2px dashed #ffcf40}.bk-t canvas{width:28px;height:28px;image-rendering:pixelated}' +
-    '.bk-grid{flex:1;min-height:96px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,46px);grid-auto-rows:46px;gap:4px;align-content:start;background:#2b241b;border:2px solid #5a4a36;padding:6px}' +
-    '.bk-s{position:relative;background:rgba(0,0,0,.18);border-radius:3px;cursor:pointer;display:flex;align-items:center;justify-content:center}.bk-s:hover{background:rgba(255,255,255,.12)}' +
-    '.bk-s canvas{width:32px;height:32px;image-rendering:pixelated}.bk-s i{position:absolute;left:2px;top:0;font-style:normal;font-size:12px;font-weight:bold;text-shadow:1px 1px 0 #000,-1px 0 0 #000}.bk-s.empty{cursor:default;background:rgba(0,0,0,.08)}' +
-    '.bk-foot{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:6px}.bk-b{font:inherit;font-size:12px;background:#5a4a36;color:#ffcf40;border:2px solid #2b241b;border-radius:4px;padding:3px 7px;cursor:pointer}.bk-b.on{background:#a0782c;color:#fff}.bk-b:hover{filter:brightness(1.2)}' +
-    '.bk input{font:inherit;font-size:12px;background:#1f1a13;color:#fff;border:2px solid #5a4a36;border-radius:4px;padding:3px 6px}' +
-    '.bk-side{width:224px;flex:none;display:flex;flex-direction:column;gap:6px;min-height:0}.bk-inv{background:#3e3529;border:3px solid #5d4c35;border-radius:6px;padding:6px;display:grid;grid-template-columns:repeat(4,46px);grid-auto-rows:40px;gap:3px;justify-content:center;align-content:start;overflow:auto;min-height:0;flex:1}' +
-    '.bk-money{background:#3e3529;border:3px solid #5d4c35;border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:5px}.bk-money .row{display:flex;flex-wrap:wrap;gap:3px}.bk-money .bk-b{padding:2px 5px}' +
-    '.bk-menu{position:absolute;z-index:5;background:#5d4c35;border:2px solid #2b241b;min-width:150px;box-shadow:2px 2px 0 #0006}.bk-menu div{padding:3px 8px;cursor:pointer;color:#fff}.bk-menu div:hover{background:#a0782c}.bk-menu div b{color:#ff981f;font-weight:normal}' +
-    '.bk-pop{position:absolute;z-index:6;left:50%;top:40%;transform:translate(-50%,-50%);background:#3e3529;border:3px solid #c8a050;padding:10px;border-radius:6px;display:flex;gap:6px;align-items:center}' +
-    '</style><div class="bk">' +
+  return '<style>' + BK_CSS + '</style><div class="bk">' +
     '<div class="bk-main"><div class="bk-head"><h3>' + title + '</h3><span>' + v.items.length + ' / ' + cap + ' slots</span><input id="bkSearch" placeholder="Search" value="' + esc(VQ.search) + '" style="width:120px"></div>' +
     '<div class="bk-tabs">' + tabs + '</div>' +
-    '<div class="bk-grid" id="bkGrid">' + (shown.length ? shown.map(s => slot(s, 'v')).join('') : '<div style="grid-column:1/-1;color:#a89878;padding:8px">' + (v.items.length ? 'This tab is empty.' : 'Nothing stored yet. Click an item in your bag to put it in.') + '</div>') + '</div>' +
+    '<div class="bk-grid' + (VQ.view === 'list' ? ' list' : '') + '" id="bkGrid">' + (shown.length ? shown.map(s => slot(s, 'v')).join('') : '<div style="grid-column:1/-1;color:#a89878;padding:8px">' + (v.items.length ? 'This tab is empty.' : 'Nothing stored yet. Click an item in your bag to put it in.') + '</div>') + '</div>' +
     '<div class="bk-foot"><span style="cursor:help" title="Click an item to move this many. Right-click for more options. Drag items to rearrange, or onto a tab; + makes a new tab.">Quantity ⓘ</span> ' + qb(1, '1') + qb(5, '5') + qb(10, '10') + qb('x', 'X') + '<input id="bkX" value="' + VQ.x + '" style="width:70px" title="Your X amount (1000, 2.5k...)">' + qb('all', 'All') +
-    '<span style="flex:1"></span><button class="bk-b" data-bsort="1" title="Sort by type, then name">Sort</button><button class="bk-b" data-bdep="1">Deposit bag</button></div>' +
-    '<div class="bk-foot" style="border-top:2px solid #5a4a36;padding-top:6px"><span title="On you: ฿' + S.berries.toLocaleString('en-US') + '">On you <b style="color:#fff">฿' + shortB(S.berries) + '</b></span><span title="Stored: ฿' + v.berries.toLocaleString('en-US') + '">· Stored <b style="color:#fff">฿' + shortB(v.berries) + '</b></span><span style="flex:1"></span>' +
-    '<input id="bkAmt" placeholder="2.5m, 1b…" value="' + esc(VQ.btxt) + '" style="width:90px">' + quick.map(q => '<button class="bk-b" data-bset="' + shortB(q) + '">' + shortB(q) + '</button>').join('') + '<button class="bk-b" data-bset="all">All</button>' +
+    '<span style="flex:1"></span><button class="bk-b" data-bview="1" title="Switch between icons and a list with names">' + (VQ.view === 'list' ? 'Icons' : 'List') + '</button><button class="bk-b" data-bsort="1" title="Sort by type, then name">Sort</button><button class="bk-b" data-bdep="1">Deposit bag</button></div>' +
+    '<div class="bk-info' + (VQ.last ? ' done' : '') + '" id="bkInfo">' + (VQ.last ? esc(VQ.last) : 'Point at an item to see what it is.') + '</div>' +
+    '<div class="bk-foot" style="border-top:2px solid #5a4a36;padding-top:6px"><span style="color:#ff981f">฿</span>' +
+    '<input id="bkAmt" placeholder="2.5m, 1b…" value="' + esc(VQ.btxt) + '" style="width:84px;flex:1;min-width:60px">' + quick.map(q => '<button class="bk-b" data-bset="' + shortB(q) + '">' + shortB(q) + '</button>').join('') + '<button class="bk-b" data-bset="all">All</button>' +
     '<button class="bk-b" data-bm="in" style="background:#2f6a3a;color:#fff">Deposit</button><button class="bk-b" data-bm="out" style="background:#6a3a2f;color:#fff">Withdraw</button></div></div>' +
     '<div class="bk-side"><div style="color:#ff981f;font-weight:bold">Your bag (' + S.inv.length + '/24)</div><div class="bk-inv" id="bkInv">' + bag.join('') + '</div>' +
+    '<div style="background:#3e3529;border:3px solid #5d4c35;border-radius:6px;padding:6px 8px;line-height:1.5"><div>On you <b style="color:#fff;float:right">฿' + S.berries.toLocaleString('en-US') + '</b></div><div>Stored <b style="color:#fff;float:right">฿' + v.berries.toLocaleString('en-US') + '</b></div></div>' +
     '</div></div>';
 }
 function bindVault(mn) {
@@ -10040,6 +10048,9 @@ function bindVault(mn) {
   root.querySelectorAll('.bk-s[data-bk]').forEach(el => {
     const id = el.dataset.bk, toV = el.dataset.w === 'i';
     el.onclick = () => { closePop(); const n = amount(id, toV); vaultMove(k, id, toV, VQ.mode === 'all', n); };
+    el.onmouseenter = () => { const inf = root.querySelector('#bkInfo'), it = (toV ? S.inv : v.items).find(i => i.id === id); if (!inf || !it) return; const n = amount(id, toV), lbl = VQ.mode === 'all' ? 'All' : Math.min(n, it.n).toLocaleString('en-US'), other = (toV ? v.items : S.inv).find(i => i.id === id);
+      inf.className = 'bk-info'; inf.innerHTML = (toV ? 'Deposit-' : 'Withdraw-') + lbl + ' <b>' + esc(ITEMS[id].name) + '</b> · ' + it.n.toLocaleString('en-US') + (toV ? ' in your bag' : ' stored') + (other ? ', ' + other.n.toLocaleString('en-US') + (toV ? ' stored' : ' in your bag') : '') + (ITEMS[id].desc ? ' · <span style="color:#a89878">' + esc(ITEMS[id].desc) + '</span>' : ''); };
+    el.onmouseleave = () => { const inf = root.querySelector('#bkInfo'); if (inf) { inf.className = 'bk-info' + (VQ.last ? ' done' : ''); inf.textContent = VQ.last || 'Point at an item to see what it is.'; } };
     el.oncontextmenu = e => { e.preventDefault(); e.stopPropagation(); closePop(); const it = (toV ? S.inv : v.items).find(i => i.id === id); if (!it) return;
       const verb = toV ? 'Deposit' : 'Withdraw', nm = esc(ITEMS[id].name), m = document.createElement('div'); m.className = 'bk-menu';
       const opts = [['1', 1], ['5', 5], ['10', 10], [VQ.x.toLocaleString('en-US'), VQ.x], ['X…', 'ask'], ['All', 'all']]; if (it.n > 1) opts.push(['All-but-1', 'ab1']);
@@ -10070,14 +10081,134 @@ function bindVault(mn) {
   root.querySelectorAll('[data-bset]').forEach(b => b.onclick = () => { am.value = VQ.btxt = b.dataset.bset; });
   root.querySelectorAll('[data-bm]').forEach(b => b.onclick = () => useBox(b.dataset.bm === 'in'));
   root.querySelector('[data-bsort]').onclick = () => bankSort(k);
+  root.querySelector('[data-bview]').onclick = () => { VQ.view = VQ.view === 'list' ? 'grid' : 'list'; renderMenu(); };
   root.querySelector('[data-bdep]').onclick = () => depositBag(k);
   root.addEventListener('click', e => { if (!e.target.closest('.bk-menu,.bk-pop')) root.querySelectorAll('.bk-menu').forEach(x => x.remove()); });
   root.addEventListener('contextmenu', e => e.preventDefault());
 }
 
-var _openVaultAS = openVault; openVault = function (k) { VQ.tab = 0; VQ.search = ''; return _openVaultAS(k); };
+var _openVaultAS = openVault; openVault = function (k) { VQ.tab = 0; VQ.search = ''; VQ.last = ''; return _openVaultAS(k); };
+// ---- v0.44: shops open as their own window, with your money up top and 1/5/10/X/All buying and selling ----
+var SQ = { mode: 1, x: 10, last: '' };
+function shopQty(id, selling) {
+  const it = ITEMS[id]; if (!it) return 0;
+  if (!selling && it.type === 'upgrade') return 1;
+  if (SQ.mode === 'all') return selling ? invCount(id) - (id === 'rod' ? 1 : 0) : Math.floor(S.berries / Math.max(1, it.price));
+  return SQ.mode === 'x' ? SQ.x : SQ.mode;
+}
+function buyN(id, n) {
+  const it = ITEMS[id]; if (!it) return 0;
+  if (it.type === 'upgrade') { const b = S.berries; buy(id); if (S.berries < b) SQ.last = 'Bought ' + it.name + ' for ฿' + (b - S.berries).toLocaleString('en-US') + '.'; renderMenu(); return 1; }
+  n = Math.min(Math.floor(n || 1), Math.floor(S.berries / Math.max(1, it.price)));
+  if (n <= 0) { toast('Not enough berries.'); return 0; }
+  if (!addItem(id, n)) return 0;
+  S.berries -= it.price * n; SQ.last = 'Bought ' + n.toLocaleString('en-US') + ' ' + it.name + ' for ฿' + (it.price * n).toLocaleString('en-US') + '.';
+  feed('Bought ' + n.toLocaleString('en-US') + ' ' + it.name, '#f8d030'); if (typeof sfx === 'function') sfx('coin', .05);
+  saveGame(); renderMenu(); renderHotbar(); return n;
+}
+function sellN(id, n) {
+  const it = ITEMS[id]; if (!it) return 0; const keep = id === 'rod' ? 1 : 0;
+  n = Math.min(Math.floor(n || 1), invCount(id) - keep);
+  if (n <= 0) { toast(keep ? 'Keep your only fishing rod.' : 'You have none to sell.'); return 0; }
+  takeItem(id, n); const got = sellPrice(id) * n; S.berries += got;
+  SQ.last = 'Sold ' + n.toLocaleString('en-US') + ' ' + it.name + ' for ฿' + got.toLocaleString('en-US') + '.';
+  feed('Sold ' + n.toLocaleString('en-US') + ' ' + it.name + ' for ฿' + got.toLocaleString('en-US'), '#f8d030'); if (typeof sfx === 'function') sfx('coin', .05);
+  saveGame(); renderMenu(); renderHotbar(); return n;
+}
+function shopPane() {
+  const sh = SHOPS[shopId], owned = id => ITEMS[id].type === 'upgrade' && (S.shipUp[ITEMS[id].up] || 0) >= ITEMS[id].tier;
+  const qb = (m, l) => '<button class="bk-b' + (SQ.mode === m ? ' on' : '') + '" data-sq="' + m + '">' + l + '</button>';
+  const row = (id, selling) => {
+    const it = ITEMS[id]; if (!it) return ''; const have = invCount(id), price = selling ? sellPrice(id) : it.price, ok = selling || S.berries >= price;
+    const info = selling ? 'You have ' + have.toLocaleString('en-US') : (it.bonus ? '+' + it.bonus + ' ' : '') + (it.heal ? 'heals ' + it.heal + ' ' : '') + (it.req ? 'needs ' + SKN[it.req[0]] + ' ' + it.req[1] + ' ' : '') + (have ? '· you have ' + have.toLocaleString('en-US') : '');
+    return '<div class="sh-r" data-sh="' + id + '" data-ss="' + (selling ? 1 : 0) + '"><canvas data-icon="' + id + '" width="32" height="32"></canvas><div class="sh-n"><b>' + esc(it.name) + '</b><span>' + esc(info) + '</span></div>' +
+      (!selling && owned(id) ? '<span style="color:#7de08a">Installed</span>' : '<button class="bk-b' + (ok ? '' : ' dim') + '" data-shb="' + id + '">' + (selling ? 'Sell' : 'Buy') + ' ฿' + price.toLocaleString('en-US') + '</button>') + '</div>';
+  };
+  return '<style>' + BK_CSS + '.sh-col{flex:1;display:flex;flex-direction:column;background:#3e3529;border:3px solid #5d4c35;border-radius:6px;padding:8px;min-height:0;min-width:0}.sh-col h3{margin:0 0 6px;color:#ff981f;font-size:15px}.sh-list{flex:1;overflow:auto;background:#2b241b;border:2px solid #5a4a36;padding:4px}' +
+    '.sh-r{display:flex;align-items:center;gap:8px;padding:3px 4px;border-bottom:1px solid #3e3529;cursor:default}.sh-r:hover{background:rgba(255,255,255,.08)}.sh-r canvas{width:32px;height:32px;image-rendering:pixelated}.sh-n{flex:1;min-width:0;display:flex;flex-direction:column}.sh-n b{color:#fff;font-weight:normal}.sh-n span{font-size:11px;color:#a89878;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bk-b.dim{opacity:.45}</style>' +
+    '<div class="bk" style="flex-direction:column"><div style="display:flex;align-items:center;gap:10px;background:#3e3529;border:3px solid #5d4c35;border-radius:6px;padding:6px 10px"><h3 style="margin:0;color:#ff981f;flex:1;font-size:17px">' + esc(sh.name) + ' <span style="color:#c8b48c;font-size:13px">· ' + esc(shopKeeper) + '</span></h3>' +
+    '<span style="font-size:13px;color:#c8b48c">Your berries</span><b style="font-size:20px;color:#fff;text-shadow:1px 1px 0 #000">฿' + S.berries.toLocaleString('en-US') + '</b></div>' +
+    '<div style="flex:1;display:flex;gap:10px;min-height:0"><div class="sh-col"><h3>Buy</h3><div class="sh-list">' + sh.stock.map(id => row(id, false)).join('') + '</div></div>' +
+    '<div class="sh-col" style="flex:.85"><h3>Sell from your bag (' + S.inv.length + '/24)</h3><div class="sh-list">' + (S.inv.length ? S.inv.map(s => row(s.id, true)).join('') : '<div style="color:#a89878;padding:6px">Your bag is empty.</div>') + '</div></div></div>' +
+    '<div style="background:#3e3529;border:3px solid #5d4c35;border-radius:6px;padding:6px 10px"><div class="bk-foot" style="margin:0">Quantity ' + qb(1, '1') + qb(5, '5') + qb(10, '10') + qb('x', 'X') + '<input id="shX" value="' + SQ.x + '" style="width:70px" title="Your X amount (25, 2.5k...)">' + qb('all', 'All') +
+    '<span style="font-size:11px;color:#a89878">All = as many as you can afford, or your whole stack when selling</span></div>' +
+    '<div class="bk-info' + (SQ.last ? ' done' : '') + '" id="shInfo">' + (SQ.last ? esc(SQ.last) : 'Point at an item to see what it costs.') + '</div></div></div>';
+}
+function bindShop(mn) {
+  const root = mn.querySelector('.bk'); if (!root) return;
+  mn.querySelectorAll('button').forEach(b => { if (!b.closest('.pane') && !/^Close/.test(b.textContent.trim())) b.style.display = 'none'; });
+  mn.querySelectorAll('canvas[data-icon]').forEach(c => drawIcon(c.getContext('2d'), c.dataset.icon, c.width / 16));
+  const inf = root.querySelector('#shInfo'), idle = () => { inf.className = 'bk-info' + (SQ.last ? ' done' : ''); inf.textContent = SQ.last || 'Point at an item to see what it costs.'; };
+  root.querySelectorAll('[data-shb]').forEach(b => { const id = b.dataset.shb, selling = b.closest('.sh-r').dataset.ss === '1';
+    b.onclick = () => { const n = shopQty(id, selling); if (selling) sellN(id, n); else buyN(id, n); }; });
+  root.querySelectorAll('.sh-r').forEach(r => { const id = r.dataset.sh, selling = r.dataset.ss === '1', it = ITEMS[id];
+    r.onmouseenter = () => { const want = shopQty(id, selling), n = selling ? Math.min(want, invCount(id) - (id === 'rod' ? 1 : 0)) : it.type === 'upgrade' ? 1 : Math.min(want, Math.floor(S.berries / Math.max(1, it.price))), each = selling ? sellPrice(id) : it.price;
+      inf.className = 'bk-info'; inf.innerHTML = (selling ? 'Sell-' : 'Buy-') + Math.max(0, n).toLocaleString('en-US') + ' <b>' + esc(it.name) + '</b> for ฿' + (Math.max(0, n) * each).toLocaleString('en-US') + ' (฿' + each.toLocaleString('en-US') + ' each)' + (it.desc ? ' · <span style="color:#a89878">' + esc(it.desc) + '</span>' : ''); };
+    r.onmouseleave = idle; });
+  root.querySelectorAll('[data-sq]').forEach(b => b.onclick = () => { const m = b.dataset.sq; SQ.mode = m === 'x' || m === 'all' ? m : +m; renderMenu(); if (m === 'x') { const x = $('#menu').querySelector('#shX'); if (x) { x.focus(); x.select(); } } });
+  const x = root.querySelector('#shX'); x.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') x.blur(); }); x.addEventListener('keyup', e => e.stopPropagation());
+  x.addEventListener('input', () => { const n = parseAmt(x.value); if (n > 0) { SQ.x = n; SQ.mode = 'x'; root.querySelectorAll('[data-sq]').forEach(b => b.classList.toggle('on', b.dataset.sq === 'x')); } });
+}
+var _renderMenuAT = renderMenu;
+renderMenu = function () {
+  const mn = $('#menu'), wasShop = mn && menuTab === 'shop' && shopId, keep = wasShop ? [...mn.querySelectorAll('.pane .sh-list')].map(l => l.scrollTop) : [];
+  _renderMenuAT();
+  if (!mn || menuTab !== 'shop' || !shopId) return;
+  const p = mn.querySelector('.pane'); if (!p) return;
+  p.innerHTML = shopPane(); bindShop(mn);
+  p.querySelectorAll('.sh-list').forEach((l, i) => l.scrollTop = keep[i] || 0);
+};
+var _openShopAT = openShop; openShop = function (id, who) { SQ.last = ''; return _openShopAT(id, who); };
+// ---- v0.45: canon survivors keep their fruit; money badge on every menu page ----
+// Wapol is blasted off Drum Island, keeps the Baku Baku no Mi, and turns up again later in canon
+// (Black Drum Kingdom, the Reverie in Mary Geoise, where he sees Imu). Defeating him never frees his fruit.
+var KEEPS_FRUIT = {
+  wapol: { line: 'He\'s still got the Baku Baku no Mi. Something tells you the world hasn\'t seen the last of Wapol.', hint: 'You beat Wapol, but he was blasted off Drum Island with his fruit still in him. He\'s out there somewhere. You won\'t get this fruit from him.' },
+};
+function keptHint(f) { for (const k in KEEPS_FRUIT) if (ETYPES[k] && ETYPES[k].fruit === f && S.defeated && S.defeated[k] && S.flags.keptFruit && S.flags.keptFruit[k]) return KEEPS_FRUIT[k].hint; return ''; }
+var _killEnemyAU = killEnemy;
+killEnemy = function (e) {
+  const t = ETYPES[e.type], keep = t && t.boss !== false && KEEPS_FRUIT[e.type] && t.fruit && !e.fruitless;
+  if (!keep) return _killEnemyAU(e);
+  const f = t.fruit, bl = BOSSLINES[e.type], had = bl ? bl.length : 0;
+  t.fruit = null; if (bl) bl.push(KEEPS_FRUIT[e.type].line);
+  S.flags.keptFruit = S.flags.keptFruit || {}; S.flags.keptFruit[e.type] = 1;
+  if ((S.book[f] || 0) < 3) S.book[f] = 3;
+  try { _killEnemyAU(e); } finally { t.fruit = f; if (bl) bl.length = had; }
+  blastOff(e.x, e.y, t.look || e.type);
+};
+var BLASTS = [];
+function blastOff(x, y, look) {
+  if (!world || !world.npcs) return;
+  const n = { id: 'blast' + Math.random(), look, name: '', x, y, dir: 'right', temp: true, scale: 1, blast: 1, moving: true };
+  world.npcs.push(n); BLASTS.push({ n, t: 0, x0: x, y0: y, last: performance.now() });
+  if (typeof sfx === 'function') sfx('boom', .1);
+}
+function blastTick() {
+  for (const b of BLASTS) {
+    const now = performance.now(), dt = Math.min(.05, (now - b.last) / 1000); b.last = now; b.t += dt;
+    const k = b.t / 1.3; b.n.x = b.x0 + k * 140; b.n.y = b.y0 - k * 260 - Math.sin(k * 3) * 10; b.n.scale = Math.max(.15, 1 - k * .85); b.n.anim = (b.n.anim || 0) + dt * 12;
+    if (b.t >= 1.3) { world.npcs = world.npcs.filter(n => n !== b.n); world.fx.push({ type: 'flash', x: b.n.x, y: b.n.y, t: 0, dur: .6 }, { type: 'flash', x: b.n.x + 3, y: b.n.y - 3, t: 0, dur: .4 }); b.done = 1; }
+  }
+  BLASTS = BLASTS.filter(b => !b.done);
+}
+var _dispTickAU = dispTick; dispTick = function () { _dispTickAU(); blastTick(); };
+// interactables shouldn't offer "talk" to someone flying away
+var _interactablesAU = typeof interactables === 'function' ? interactables : null;
+if (_interactablesAU) interactables = function () { const r = _interactablesAU.apply(this, arguments); return Array.isArray(r) ? r.filter(i => !(i && i.n && i.n.blast)) : r; };
+// money badge in the menu's top row (never scrolls), on every page
+var _renderMenuAU = renderMenu;
+renderMenu = function () {
+  _renderMenuAU();
+  const mn = $('#menu'); if (!mn || mn.classList.contains('hide')) return;
+  const close = mn.querySelector('[data-close]'); if (!close || mn.querySelector('#menuMoney')) return;
+  const m = document.createElement('div'); m.id = 'menuMoney'; m.title = 'Your berries';
+  m.style.cssText = 'margin-left:auto;align-self:center;background:#303040;color:#f8d030;border:3px solid #f8d030;border-radius:8px;padding:3px 12px;font-weight:700;font-size:17px;white-space:nowrap;text-shadow:1px 1px 0 #000';
+  m.textContent = '฿' + S.berries.toLocaleString('en-US');
+  close.style.marginLeft = '6px'; close.parentNode.insertBefore(m, close);
+};
 
-Object.assign(window.__fl, { brewAll, BOOK, CREW, FRUITS, SEAS, BREW, forgeMenu, smeltAll, forge, RECIPES, excavate, readPG, openBox, steal, knockUp, cloudFall, SPOTS, hurtPlayer, buyPart, J_PRESETS, SHIPPARTS, drawJolly, drawShipCustom, refreshPlayerSprite, defaultLook, customLook, shipCanvas, atYard, setStyleSub: v => { styleSub = v; }, commission, launchShip, setSpec: v => { buildSpec = v; }, getSpec: () => buildSpec, shipMax, shipSpeed, crewCap, shipName, seaHostile, SIZES, WOODS, specMax, specSpeed, dayNow, battleOpts, turn, startBattle, FOES, rollRare, foundRare, offerRare, rareDay, pickRare, RARE, RARE_CH, useTechFx, takeFruit, treeInspect, fruitBagSection, fruitDetail, placeFruit, setFruitSel: v => { fruitSel = v; }, bagEat, bagStore, bagSell, plotMenu, searchChest: () => searchChest(), startFly, stopFly, flyInfo, canFly, pSolidAt, makeIcon, iconMotif, techTile, techPane, lockReason, renderHotbar, ICONS, setTechTab: v => { techTab = v; }, buildProps, spawnTownsfolk, TOWNS, skyWalkSecs, boardPane, waterFx, free, boardShip, leaveShip, galleyMenu, cookMeal, eatMeal, MEALS, assignJob, finishJobs, jobTick, gymMenu, gymBank, offlineGym, ORDERS, currentGoal, logPane, instructorTalk, makeShipMap, buffMul, GL_ORDER, maxHP, reverseMountain, enterSea, fm, fmBuy, fmFree, fmPointsTotal, fmSpent, buildTC, syncFruitBar, useFSlot, sigEditor, sigSave, setSigDraft: v => { sigDraft = v; }, getSigDraft: () => sigDraft, registerSigs, natureFx, fmRespec, VARIANTS, MODS, shapeOf, fruitTreePane2, genJobs, acceptJob, activeJobs, jobReward, turnInHere, jobsPaneHTML, abandonJob, boardIslands, turnInJob, groundsEnsure, GCFG, HFAM, BEAST, sellTrophies, trophyValue, hunterLogHTML, slayerMul, cbLv, makeBeast, killEnemy, txtBegin, hudPeek, toggleHelp, TXT, lotteryRoll, applyLottery, LTIER, NEWF, lotteryScreen, setLOT, fruitElsewhere, refreshUnlocks, fmTrees, fsAdd, fsRemove, fmA, fsTotalCost, fmDerive, fmFree, fmPointsTotal, FSPEC, fmHitMul, fmTick, fmSecondWind, fmReach, fmAggroMul, fmSailMul, fmGatherMul, natureFx, fmHpMul, sigSlots, buildTC, fsAll, fsCanAdd, fsLoc, feedWeapon, registerWeaponFruits, useWeaponFruit, readSlot, slotKey, showSlots, setSlot: i => { SLOT = i; }, getSlot: () => SLOT, barsTick, techReady, saveGame, say, showTitle, ALLF, trueRand, ZFORM, zFullSprite, zHybridSprite, cycleForm, zForm, zoanFx, isZoan, PLAN, themeOf, VFX, VRING, VSLASH, vfxTick, drawVFX, shapeOf, kibiTame, tameable, petsEnter, barMove, barDropTech, syncFruitBar, useSlot, useFSlot, aoe0, markHopefuls, hire, recruits, registerRecruits, recFx, recXP, crewCard, crewCap, talk7, CREW, fmSailMul, hydraSprite, drawHydras, POOLS, BODYF, bodySprite, startBody, fruitDefense, hasHaki, isSharp, isLogiaUser, hurtPlayer, shoot0, speed, NATURE, XPT, spawnEnemy, currentGoal, recFx, saltThrow, nightmare, parseAmt, moveBerries, depositBag, bankSort, stashCap, vaultCap, rsQty, VQ, mk, BIND, ACT, bindDefaults, bindSave, comboName, keyLabel, DISP, settingsPane, helpText, getBind: () => BIND, setBind: v => { BIND = v; bindSave(); }, plankTick, boardShip, leaveShip, assignJob, auRender, AU, MUS, TRACKS, buildSong, musicFor, sfx, SFX, audioPane, chooserScreen, fruitPicker, showCreate, pickable, getSD: () => SD, setSD: v => { SD = v; }, sdInit, sdQuote, sdCommit, sdIsNew, SHIP_PRESETS, GENERIC_BOATS, buyGenericBoat, issueMarineShip, marineSpec, specMax, specSpeed, specCost, specMats, launchShip, drawShipCustom, creatorPane, useTech, speed, renderMenu, closeMenu, transportMenu, transportDests, takeTransport, marineNoShip, openVault, vaultMove, vaultOf, lunarWings, nekoTick, seaMenu, recruit, flyInfo, flyTick, drawWorldMap, worldPane, SEAS, updateSea, buildSeaBg, expandIsland, isoOf, wildTick, migrateIslandSave, BOULDERS, TERR, ISLANDS, getMap, MAPS, weakText, weakFx, fruitDefense, damageEnemy, KEYSHIFT, moriQ, moriCast, moriTick, moriFx, rootR, uproot, hurtPlayer, zAirborne, wingTick, shadowSprites, pSolidAt, pFree, onWaterTile, kageSteal, kageQ, sunTick, moriaTick, STORY, CREW, isNight, talk, damageEnemy, toggleFollow, crewFollowers, spawnFollowers, crewMaxHP, crewKO, ragnirDown, elbaphTalk, ragnirWorthy, ETYPES, ZFORM, zStats, petsEnter, masteryXP, fsAdd, withWeapon, wfEq, registerWeaponFruits, useWeaponFruit, fmTrees, addPZone, spawnPet, kiloThornMul, kiloLeapStart, feedWeapon, zoanFx, natureFx, kiloW, kiloSet, kiloShift, kiloFx, kiloAbsorb, bondLv, bondHit, bondAdd, bondPoints, livingWeapon, petStance, setPetStance, petGrab, flav, KEYMAP, SHOPS, recFx, crewJobOptions, crewHasFruit, fruitElsewhere, leaveToSea, registerRecruits, crewRec, crewXP, crewPower, crewEquip, feedCrewFruit, promote, promoCost, canPromote, crewReady, crewDies, crewShipwreck, crewJobRisk, crewJobMul, jobHrs, repInfo, repVal, memorialMenu, poseTarget, giveEternal, drawLogPose, crewGearDrop, crewFrame, sigUnlocked, CGEAR, SIG, PAIRS, crewPair, fruitB, crewCard, deathChance, tagY, uiScale, applyUiScale, setFbarCollapsed, fbarCollapsed, bodySprite, pFree, canEat, eatAny, eatSecond, withFruit, toggleBurrow, surfaceUp, earthRoad, zStats, zFruit, wildPick, wildChance, rollRare, oshiCast, wallAt, techReady, fruitTechIds, fm, LTIER });
+Object.assign(window.__fl, { brewAll, BOOK, CREW, FRUITS, SEAS, BREW, forgeMenu, smeltAll, forge, RECIPES, excavate, readPG, openBox, steal, knockUp, cloudFall, SPOTS, hurtPlayer, buyPart, J_PRESETS, SHIPPARTS, drawJolly, drawShipCustom, refreshPlayerSprite, defaultLook, customLook, shipCanvas, atYard, setStyleSub: v => { styleSub = v; }, commission, launchShip, setSpec: v => { buildSpec = v; }, getSpec: () => buildSpec, shipMax, shipSpeed, crewCap, shipName, seaHostile, SIZES, WOODS, specMax, specSpeed, dayNow, battleOpts, turn, startBattle, FOES, rollRare, foundRare, offerRare, rareDay, pickRare, RARE, RARE_CH, useTechFx, takeFruit, treeInspect, fruitBagSection, fruitDetail, placeFruit, setFruitSel: v => { fruitSel = v; }, bagEat, bagStore, bagSell, plotMenu, searchChest: () => searchChest(), startFly, stopFly, flyInfo, canFly, pSolidAt, makeIcon, iconMotif, techTile, techPane, lockReason, renderHotbar, ICONS, setTechTab: v => { techTab = v; }, buildProps, spawnTownsfolk, TOWNS, skyWalkSecs, boardPane, waterFx, free, boardShip, leaveShip, galleyMenu, cookMeal, eatMeal, MEALS, assignJob, finishJobs, jobTick, gymMenu, gymBank, offlineGym, ORDERS, currentGoal, logPane, instructorTalk, makeShipMap, buffMul, GL_ORDER, maxHP, reverseMountain, enterSea, fm, fmBuy, fmFree, fmPointsTotal, fmSpent, buildTC, syncFruitBar, useFSlot, sigEditor, sigSave, setSigDraft: v => { sigDraft = v; }, getSigDraft: () => sigDraft, registerSigs, natureFx, fmRespec, VARIANTS, MODS, shapeOf, fruitTreePane2, genJobs, acceptJob, activeJobs, jobReward, turnInHere, jobsPaneHTML, abandonJob, boardIslands, turnInJob, groundsEnsure, GCFG, HFAM, BEAST, sellTrophies, trophyValue, hunterLogHTML, slayerMul, cbLv, makeBeast, killEnemy, txtBegin, hudPeek, toggleHelp, TXT, lotteryRoll, applyLottery, LTIER, NEWF, lotteryScreen, setLOT, fruitElsewhere, refreshUnlocks, fmTrees, fsAdd, fsRemove, fmA, fsTotalCost, fmDerive, fmFree, fmPointsTotal, FSPEC, fmHitMul, fmTick, fmSecondWind, fmReach, fmAggroMul, fmSailMul, fmGatherMul, natureFx, fmHpMul, sigSlots, buildTC, fsAll, fsCanAdd, fsLoc, feedWeapon, registerWeaponFruits, useWeaponFruit, readSlot, slotKey, showSlots, setSlot: i => { SLOT = i; }, getSlot: () => SLOT, barsTick, techReady, saveGame, say, showTitle, ALLF, trueRand, ZFORM, zFullSprite, zHybridSprite, cycleForm, zForm, zoanFx, isZoan, PLAN, themeOf, VFX, VRING, VSLASH, vfxTick, drawVFX, shapeOf, kibiTame, tameable, petsEnter, barMove, barDropTech, syncFruitBar, useSlot, useFSlot, aoe0, markHopefuls, hire, recruits, registerRecruits, recFx, recXP, crewCard, crewCap, talk7, CREW, fmSailMul, hydraSprite, drawHydras, POOLS, BODYF, bodySprite, startBody, fruitDefense, hasHaki, isSharp, isLogiaUser, hurtPlayer, shoot0, speed, NATURE, XPT, spawnEnemy, currentGoal, recFx, saltThrow, nightmare, killEnemy, keptHint, KEEPS_FRUIT, sellPrice, buyN, sellN, shopQty, SQ, shopPane, openShop, parseAmt, moveBerries, depositBag, bankSort, stashCap, vaultCap, rsQty, VQ, mk, BIND, ACT, bindDefaults, bindSave, comboName, keyLabel, DISP, settingsPane, helpText, getBind: () => BIND, setBind: v => { BIND = v; bindSave(); }, plankTick, boardShip, leaveShip, assignJob, auRender, AU, MUS, TRACKS, buildSong, musicFor, sfx, SFX, audioPane, chooserScreen, fruitPicker, showCreate, pickable, getSD: () => SD, setSD: v => { SD = v; }, sdInit, sdQuote, sdCommit, sdIsNew, SHIP_PRESETS, GENERIC_BOATS, buyGenericBoat, issueMarineShip, marineSpec, specMax, specSpeed, specCost, specMats, launchShip, drawShipCustom, creatorPane, useTech, speed, renderMenu, closeMenu, transportMenu, transportDests, takeTransport, marineNoShip, openVault, vaultMove, vaultOf, lunarWings, nekoTick, seaMenu, recruit, flyInfo, flyTick, drawWorldMap, worldPane, SEAS, updateSea, buildSeaBg, expandIsland, isoOf, wildTick, migrateIslandSave, BOULDERS, TERR, ISLANDS, getMap, MAPS, weakText, weakFx, fruitDefense, damageEnemy, KEYSHIFT, moriQ, moriCast, moriTick, moriFx, rootR, uproot, hurtPlayer, zAirborne, wingTick, shadowSprites, pSolidAt, pFree, onWaterTile, kageSteal, kageQ, sunTick, moriaTick, STORY, CREW, isNight, talk, damageEnemy, toggleFollow, crewFollowers, spawnFollowers, crewMaxHP, crewKO, ragnirDown, elbaphTalk, ragnirWorthy, ETYPES, ZFORM, zStats, petsEnter, masteryXP, fsAdd, withWeapon, wfEq, registerWeaponFruits, useWeaponFruit, fmTrees, addPZone, spawnPet, kiloThornMul, kiloLeapStart, feedWeapon, zoanFx, natureFx, kiloW, kiloSet, kiloShift, kiloFx, kiloAbsorb, bondLv, bondHit, bondAdd, bondPoints, livingWeapon, petStance, setPetStance, petGrab, flav, KEYMAP, SHOPS, recFx, crewJobOptions, crewHasFruit, fruitElsewhere, leaveToSea, registerRecruits, crewRec, crewXP, crewPower, crewEquip, feedCrewFruit, promote, promoCost, canPromote, crewReady, crewDies, crewShipwreck, crewJobRisk, crewJobMul, jobHrs, repInfo, repVal, memorialMenu, poseTarget, giveEternal, drawLogPose, crewGearDrop, crewFrame, sigUnlocked, CGEAR, SIG, PAIRS, crewPair, fruitB, crewCard, deathChance, tagY, uiScale, applyUiScale, setFbarCollapsed, fbarCollapsed, bodySprite, pFree, canEat, eatAny, eatSecond, withFruit, toggleBurrow, surfaceUp, earthRoad, zStats, zFruit, wildPick, wildChance, rollRare, oshiCast, wallAt, techReady, fruitTechIds, fm, LTIER });
 }
 
 </script>
