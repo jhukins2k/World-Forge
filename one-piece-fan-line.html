@@ -123,7 +123,7 @@ textarea{width:100%;height:90px;font-family:monospace;font-size:12px;border:2px 
   <h1>One Piece<small>The Fan Line</small></h1>
   <div class="menu" id="tMenu"></div>
   <div class="box legends hide" id="tLegends"></div>
-  <p style="margin:0;font-size:13px;color:#303040">A free, non-commercial fan game · v0.47 · mouse and keyboard</p>
+  <p style="margin:0;font-size:13px;color:#303040">A free, non-commercial fan game · v0.49 · mouse and keyboard</p>
 </div>
 <div id="create" class="screen hide"></div>
 <div id="fade"></div>
@@ -10541,8 +10541,187 @@ function forgeMenu() {
   opts.push({ label: 'Leave', fn: null });
   ask('The forge is hot. Smithing ' + lv + '. What will you make?', opts);
 }
+// ---- v0.48: RuneScape-style crafting window at campfires and forges ----
+// Pick a recipe, pick how many (1/5/10/X/All), press Make. Nothing gets used up unless you ask for it.
+var CQ = { mode: 'all', x: 10, sel: null, last: '', station: null };
+function craftRecipes(station) {
+  const list = [];
+  if (station === 'fire') {
+    for (const id in ITEMS) { const it = ITEMS[id]; if (it.type === 'raw' && it.cook && ITEMS[it.cook]) list.push({ key: 'c:' + id, out: it.cook, need: [[id, 1]], lvl: it.creq || 1, skill: 'cooking', xp: it.cxp || 0, burn: true }); }
+    for (const id in BREW) { const [out, lvl, xp] = BREW[id]; if (ITEMS[id] && ITEMS[out]) list.push({ key: 'b:' + id, out, need: [[id, 1]], lvl, skill: 'medicine', xp }); }
+  } else {
+    RECIPES.forEach((r, i) => list.push({ key: 'f:' + i, out: r.out, need: r.need, lvl: r.lvl, skill: 'smithing', xp: r.xp, smelt: !!r.smelt }));
+  }
+  const lv = s => L(s), have = r => r.need.every(([id, n]) => invCount(id) >= n);
+  return list.filter(r => have(r) || r.lvl <= lv(r.skill) + 15 || r.need.some(([id]) => invCount(id)))
+    .sort((a, b) => (a.skill === b.skill ? 0 : a.skill < b.skill ? -1 : 1) || (a.smelt === b.smelt ? 0 : a.smelt ? -1 : 1) || a.lvl - b.lvl);
+}
+function craftMax(r) { return Math.min(...r.need.map(([id, n]) => Math.floor(invCount(id) / n))); }
+function craftLock(r) {
+  if (r.skill === 'medicine' && !skillOn('medicine')) return 'Learn Medicine first (Drum Island)';
+  if (L(r.skill) < r.lvl) return 'Needs ' + SKN[r.skill] + ' ' + r.lvl;
+  if (!craftMax(r)) return 'Missing ' + r.need.filter(([id, n]) => invCount(id) < n).map(([id, n]) => n + ' ' + ITEMS[id].name).join(', ');
+  return '';
+}
+function craftMake(r, want) {
+  const lock = craftLock(r); if (lock) { toast(lock + '.'); return 0; }
+  let n = Math.min(craftMax(r), want === 'all' ? Infinity : Math.max(1, Math.floor(want || 1))); if (n <= 0) return 0;
+  let burnt = 0;
+  if (r.burn) { const it = ITEMS[r.need[0][0]], p = clamp(.45 - (L('cooking') - (it.creq || 1)) * .035 - (hasCrew('sanji') ? .1 : 0), .02, .45); for (let i = 0; i < n; i++) if (Math.random() < p) burnt++; }
+  const made = n - burnt;
+  r.need.forEach(([id, k]) => takeItem(id, k * n));
+  if (made && !addItem(r.out, made)) { r.need.forEach(([id, k]) => addItem(id, k * n)); toast('Your bag is full.'); return 0; }
+  if (burnt) addItem('burnt', burnt);
+  if (made) gainXP(r.skill, r.xp * made);
+  const verb = r.burn ? 'Cooked' : r.skill === 'medicine' ? 'Brewed' : r.smelt ? 'Smelted' : 'Forged';
+  CQ.last = verb + ' ' + made.toLocaleString('en-US') + ' ' + ITEMS[r.out].name + (burnt ? ' (burnt ' + burnt.toLocaleString('en-US') + ')' : '') + '. +' + Math.round(r.xp * made).toLocaleString('en-US') + ' ' + SKN[r.skill] + ' XP';
+  feed(CQ.last, '#7ef07e'); if (typeof sfx === 'function') sfx(r.skill === 'smithing' ? 'hit' : 'pickup', .1);
+  saveGame(); renderMenu(); renderHotbar(); return made;
+}
+function openCraft(station) {
+  if (station === 'forge' && !S.flags.smithing) { forgeMenu(); return; }
+  CQ.station = station; CQ.last = ''; const list = craftRecipes(station);
+  if (!list.some(r => r.key === CQ.sel)) { const first = list.find(r => !craftLock(r)) || list[0]; CQ.sel = first ? first.key : null; }
+  openMenu('craft');
+}
+function craftPane() {
+  const list = craftRecipes(CQ.station), r = list.find(x => x.key === CQ.sel) || list[0];
+  const qb = (m, l) => '<button class="bk-b' + (CQ.mode === m ? ' on' : '') + '" data-cq="' + m + '">' + l + '</button>';
+  const title = CQ.station === 'fire' ? 'Campfire · Cooking ' + L('cooking') + (skillOn('medicine') ? ' · Medicine ' + L('medicine') : '') : 'Forge · Smithing ' + L('smithing');
+  let groups = '', cur = '';
+  for (const x of list) {
+    const g = x.skill === 'smithing' ? (x.smelt ? 'Smelt' : 'Forge') : x.skill === 'medicine' ? 'Brew' : 'Cook';
+    if (g !== cur) { groups += (cur ? '</div>' : '') + '<h4 style="margin:8px 0 4px;color:#ff981f">' + g + '</h4><div class="cr-grid">'; cur = g; }
+    const lock = craftLock(x), mx = craftMax(x);
+    groups += '<div class="cr-c' + (x.key === (r && r.key) ? ' on' : '') + (lock ? ' lock' : '') + '" data-cr="' + x.key + '" title="' + esc(ITEMS[x.out].name) + '"><canvas data-icon="' + x.out + '" width="32" height="32"></canvas><i>' + (mx ? mx.toLocaleString('en-US') : '') + '</i><span>' + (L(x.skill) < x.lvl ? x.lvl : '') + '</span></div>';
+  }
+  groups += cur ? '</div>' : '';
+  let det = '<div style="color:#a89878">Nothing to make here yet.</div>';
+  if (r) {
+    const lock = craftLock(r), mx = craftMax(r), it = ITEMS[r.out];
+    det = '<div style="display:flex;gap:10px;align-items:center"><canvas data-icon="' + r.out + '" width="48" height="48" style="width:48px;height:48px;image-rendering:pixelated"></canvas><div><b style="color:#fff;font-size:16px">' + esc(it.name) + '</b><div style="color:#a89878;font-size:12px">' + esc(it.desc || '') + '</div></div></div>' +
+      '<div style="margin:8px 0;line-height:1.7">' + SKN[r.skill] + ' ' + r.lvl + (L(r.skill) >= r.lvl ? ' <span style="color:#7de08a">✓</span>' : ' <span style="color:#ff7060">(you have ' + L(r.skill) + ')</span>') + '<br>' +
+      r.need.map(([id, n]) => '<span style="color:' + (invCount(id) >= n ? '#fff' : '#ff7060') + '">' + n + ' × ' + esc(ITEMS[id].name) + '</span> <span style="color:#a89878">(have ' + invCount(id).toLocaleString('en-US') + ')</span>').join('<br>') +
+      '<br>' + r.xp + ' XP each' + (r.burn ? ' · may burn at low level' : '') + '</div>' +
+      '<div class="bk-foot" style="margin:0">' + qb(1, '1') + qb(5, '5') + qb(10, '10') + qb('x', 'X') + '<input id="crX" value="' + CQ.x + '" style="width:64px">' + qb('all', 'All') + '</div>' +
+      '<button class="bk-b" id="crMake" style="margin-top:10px;width:100%;font-size:16px;padding:8px;background:' + (lock ? '#5a4a36;opacity:.5' : '#2f6a3a;color:#fff') + '">' + (lock ? esc(lock) : 'Make ' + (CQ.mode === 'all' ? 'all (' + mx.toLocaleString('en-US') + ')' : Math.min(mx, CQ.mode === 'x' ? CQ.x : CQ.mode).toLocaleString('en-US'))) + '</button>' +
+      '<div style="color:#a89878;font-size:11px;margin-top:4px">Enter or Space makes it.</div>';
+  }
+  return '<style>' + BK_CSS + '.cr-grid{display:grid;grid-template-columns:repeat(auto-fill,52px);gap:4px}.cr-c{position:relative;height:48px;background:rgba(0,0,0,.25);border:2px solid #5a4a36;border-radius:4px;display:flex;align-items:center;justify-content:center;cursor:pointer}.cr-c:hover{background:rgba(255,255,255,.1)}.cr-c.on{border-color:#ffcf40;background:#4a3d2c}.cr-c.lock canvas{opacity:.35}.cr-c canvas{width:32px;height:32px;image-rendering:pixelated}.cr-c i{position:absolute;left:2px;top:0;font-style:normal;font-size:11px;color:#ffff00;text-shadow:1px 1px 0 #000}.cr-c span{position:absolute;right:2px;bottom:0;font-size:10px;color:#ff7060;text-shadow:1px 1px 0 #000}</style>' +
+    '<div class="bk"><div class="bk-main"><div class="bk-head"><h3>' + title + '</h3></div><div style="flex:1;overflow:auto;background:#2b241b;border:2px solid #5a4a36;padding:6px">' + groups + '</div>' +
+    '<div class="bk-info' + (CQ.last ? ' done' : '') + '" id="crInfo">' + (CQ.last ? esc(CQ.last) : 'Yellow number: how many you can make. Red number: level needed.') + '</div></div>' +
+    '<div class="bk-side" style="width:280px;background:#3e3529;border:3px solid #5d4c35;border-radius:6px;padding:10px;color:#e8dcc0">' + det + '</div></div>';
+}
+function bindCraft(mn) {
+  const root = mn.querySelector('.bk'); if (!root) return;
+  mn.querySelectorAll('button').forEach(b => { if (!b.closest('.pane') && !/^Close/.test(b.textContent.trim())) b.style.display = 'none'; });
+  mn.querySelectorAll('canvas[data-icon]').forEach(c => drawIcon(c.getContext('2d'), c.dataset.icon, c.width / 16));
+  const list = craftRecipes(CQ.station), cur = () => list.find(x => x.key === CQ.sel) || list[0];
+  root.querySelectorAll('[data-cr]').forEach(c => {
+    c.onclick = () => { CQ.sel = c.dataset.cr; renderMenu(); };
+    c.ondblclick = () => { CQ.sel = c.dataset.cr; const r = cur(); if (r) craftMake(r, CQ.mode === 'x' ? CQ.x : CQ.mode); };
+    c.onmouseenter = () => { const r = list.find(x => x.key === c.dataset.cr), inf = root.querySelector('#crInfo'); if (!r || !inf) return; const lk = craftLock(r); inf.className = 'bk-info'; inf.innerHTML = '<b>' + esc(ITEMS[r.out].name) + '</b> · ' + r.need.map(([id, n]) => n + ' ' + esc(ITEMS[id].name)).join(' + ') + ' · ' + (lk ? '<span style="color:#ff7060">' + esc(lk) + '</span>' : 'you can make ' + craftMax(r).toLocaleString('en-US')); };
+  });
+  root.querySelectorAll('[data-cq]').forEach(b => b.onclick = () => { const m = b.dataset.cq; CQ.mode = m === 'x' || m === 'all' ? m : +m; renderMenu(); if (m === 'x') { const x = $('#menu').querySelector('#crX'); if (x) { x.focus(); x.select(); } } });
+  const x = root.querySelector('#crX'); if (x) { x.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { const r = cur(); if (r) craftMake(r, CQ.x); } if (e.key === 'Escape') x.blur(); }); x.addEventListener('keyup', e => e.stopPropagation());
+    x.addEventListener('input', () => { const n = parseAmt(x.value); if (n > 0) { CQ.x = n; CQ.mode = 'x'; root.querySelectorAll('[data-cq]').forEach(b => b.classList.toggle('on', b.dataset.cq === 'x')); const mk = root.querySelector('#crMake'), r = cur(); if (mk && r && !craftLock(r)) mk.textContent = 'Make ' + Math.min(craftMax(r), n).toLocaleString('en-US'); } }); }
+  const mk = root.querySelector('#crMake'); if (mk) mk.onclick = () => { const r = cur(); if (r) craftMake(r, CQ.mode === 'x' ? CQ.x : CQ.mode); };
+}
+var _renderMenuAX = renderMenu;
+renderMenu = function () {
+  const mn = $('#menu'), keep = mn && menuTab === 'craft' ? (mn.querySelector('.pane .bk-main > div[style*="overflow"]') || {}).scrollTop || 0 : 0;
+  _renderMenuAX();
+  if (!mn || menuTab !== 'craft' || !CQ.station) return;
+  const p = mn.querySelector('.pane'); if (!p) return;
+  p.innerHTML = craftPane(); bindCraft(mn);
+  const sc = p.querySelector('.bk-main > div[style*="overflow"]'); if (sc) sc.scrollTop = keep;
+};
+var _closeMenuAX = closeMenu; closeMenu = function () { CQ.station = null; return _closeMenuAX(); };
+// Enter / Space make the selected recipe while the window is open
+window.addEventListener('keydown', e => {
+  if (typeof menuTab === 'undefined' || menuTab !== 'craft' || !CQ.station || mode !== 'menu') return;
+  if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.code === 'Enter' || e.code === 'Space' || e.code === 'NumpadEnter') { e.preventDefault(); e.stopImmediatePropagation(); const r = craftRecipes(CQ.station).find(x => x.key === CQ.sel); if (r) craftMake(r, CQ.mode === 'x' ? CQ.x : CQ.mode); }
+}, true);
+// Campfires and anvils open the window
+var _interactablesAX = interactables;
+interactables = function () {
+  const r = _interactablesAX.apply(this, arguments); if (!Array.isArray(r)) return r;
+  for (const o of r) { if (o && o.fn === cookAll) { o.fn = () => openCraft('fire'); o.label = 'Cook / brew'; } else if (o && o.fn === forgeMenu) { o.fn = () => openCraft('forge'); } }
+  return r;
+};
+var _actionsForAX = actionsFor;
+actionsFor = function (c) { if (menuTab === 'craft' && CQ.station && mode === 'menu' && (c === 'Space' || c === 'Enter' || c === 'NumpadEnter')) return []; return _actionsForAX(c); };
+// ---- v0.49: messages show above menus; Iceburg opens the Galley-La window (ship designer + store) ----
+// Toasts used to sit behind open menus, so a refused commission (missing lumber, level, berries) looked like nothing happened.
+(function () { try { const st = document.createElement('style'); st.textContent = '#toast{z-index:80}'; (document.head || document.body).appendChild(st); } catch (e) { } })();
+var _toastAY = toast, _toastTimer = null;
+toast = function (t) {
+  _toastAY(t);
+  if (typeof setTimeout === 'function' && mode === 'menu') { clearTimeout(_toastTimer); _toastTimer = setTimeout(() => { if (mode === 'menu') { const el = $('#toast'); if (el && el.textContent === t) el.classList.add('hide'); } }, 2600); }
+};
 
-Object.assign(window.__fl, { brewAll, BOOK, CREW, FRUITS, SEAS, BREW, forgeMenu, smeltAll, forge, RECIPES, excavate, readPG, openBox, steal, knockUp, cloudFall, SPOTS, hurtPlayer, buyPart, J_PRESETS, SHIPPARTS, drawJolly, drawShipCustom, refreshPlayerSprite, defaultLook, customLook, shipCanvas, atYard, setStyleSub: v => { styleSub = v; }, commission, launchShip, setSpec: v => { buildSpec = v; }, getSpec: () => buildSpec, shipMax, shipSpeed, crewCap, shipName, seaHostile, SIZES, WOODS, specMax, specSpeed, dayNow, battleOpts, turn, startBattle, FOES, rollRare, foundRare, offerRare, rareDay, pickRare, RARE, RARE_CH, useTechFx, takeFruit, treeInspect, fruitBagSection, fruitDetail, placeFruit, setFruitSel: v => { fruitSel = v; }, bagEat, bagStore, bagSell, plotMenu, searchChest: () => searchChest(), startFly, stopFly, flyInfo, canFly, pSolidAt, makeIcon, iconMotif, techTile, techPane, lockReason, renderHotbar, ICONS, setTechTab: v => { techTab = v; }, buildProps, spawnTownsfolk, TOWNS, skyWalkSecs, boardPane, waterFx, free, boardShip, leaveShip, galleyMenu, cookMeal, eatMeal, MEALS, assignJob, finishJobs, jobTick, gymMenu, gymBank, offlineGym, ORDERS, currentGoal, logPane, instructorTalk, makeShipMap, buffMul, GL_ORDER, maxHP, reverseMountain, enterSea, fm, fmBuy, fmFree, fmPointsTotal, fmSpent, buildTC, syncFruitBar, useFSlot, sigEditor, sigSave, setSigDraft: v => { sigDraft = v; }, getSigDraft: () => sigDraft, registerSigs, natureFx, fmRespec, VARIANTS, MODS, shapeOf, fruitTreePane2, genJobs, acceptJob, activeJobs, jobReward, turnInHere, jobsPaneHTML, abandonJob, boardIslands, turnInJob, groundsEnsure, GCFG, HFAM, BEAST, sellTrophies, trophyValue, hunterLogHTML, slayerMul, cbLv, makeBeast, killEnemy, txtBegin, hudPeek, toggleHelp, TXT, lotteryRoll, applyLottery, LTIER, NEWF, lotteryScreen, setLOT, fruitElsewhere, refreshUnlocks, fmTrees, fsAdd, fsRemove, fmA, fsTotalCost, fmDerive, fmFree, fmPointsTotal, FSPEC, fmHitMul, fmTick, fmSecondWind, fmReach, fmAggroMul, fmSailMul, fmGatherMul, natureFx, fmHpMul, sigSlots, buildTC, fsAll, fsCanAdd, fsLoc, feedWeapon, registerWeaponFruits, useWeaponFruit, readSlot, slotKey, showSlots, setSlot: i => { SLOT = i; }, getSlot: () => SLOT, barsTick, techReady, saveGame, say, showTitle, ALLF, trueRand, ZFORM, zFullSprite, zHybridSprite, cycleForm, zForm, zoanFx, isZoan, PLAN, themeOf, VFX, VRING, VSLASH, vfxTick, drawVFX, shapeOf, kibiTame, tameable, petsEnter, barMove, barDropTech, syncFruitBar, useSlot, useFSlot, aoe0, markHopefuls, hire, recruits, registerRecruits, recFx, recXP, crewCard, crewCap, talk7, CREW, fmSailMul, hydraSprite, drawHydras, POOLS, BODYF, bodySprite, startBody, fruitDefense, hasHaki, isSharp, isLogiaUser, hurtPlayer, shoot0, speed, NATURE, XPT, spawnEnemy, currentGoal, recFx, saltThrow, nightmare, feed, brewAll, smeltAll, cookAll, reelIn, SUPPLY, gatherPatch, patchReady, fishHere, buildProps, jobYield, forgeMenu, useItem, interactables, RECIPES, BREW, FISH, fate, fateChoice, priceMul, infamy, buyPrice, requisitionMenu, enterSea, LETGO, killEnemy, keptHint, KEEPS_FRUIT, sellPrice, buyN, sellN, shopQty, SQ, shopPane, openShop, parseAmt, moveBerries, depositBag, bankSort, stashCap, vaultCap, rsQty, VQ, mk, BIND, ACT, bindDefaults, bindSave, comboName, keyLabel, DISP, settingsPane, helpText, getBind: () => BIND, setBind: v => { BIND = v; bindSave(); }, plankTick, boardShip, leaveShip, assignJob, auRender, AU, MUS, TRACKS, buildSong, musicFor, sfx, SFX, audioPane, chooserScreen, fruitPicker, showCreate, pickable, getSD: () => SD, setSD: v => { SD = v; }, sdInit, sdQuote, sdCommit, sdIsNew, SHIP_PRESETS, GENERIC_BOATS, buyGenericBoat, issueMarineShip, marineSpec, specMax, specSpeed, specCost, specMats, launchShip, drawShipCustom, creatorPane, useTech, speed, renderMenu, closeMenu, transportMenu, transportDests, takeTransport, marineNoShip, openVault, vaultMove, vaultOf, lunarWings, nekoTick, seaMenu, recruit, flyInfo, flyTick, drawWorldMap, worldPane, SEAS, updateSea, buildSeaBg, expandIsland, isoOf, wildTick, migrateIslandSave, BOULDERS, TERR, ISLANDS, getMap, MAPS, weakText, weakFx, fruitDefense, damageEnemy, KEYSHIFT, moriQ, moriCast, moriTick, moriFx, rootR, uproot, hurtPlayer, zAirborne, wingTick, shadowSprites, pSolidAt, pFree, onWaterTile, kageSteal, kageQ, sunTick, moriaTick, STORY, CREW, isNight, talk, damageEnemy, toggleFollow, crewFollowers, spawnFollowers, crewMaxHP, crewKO, ragnirDown, elbaphTalk, ragnirWorthy, ETYPES, ZFORM, zStats, petsEnter, masteryXP, fsAdd, withWeapon, wfEq, registerWeaponFruits, useWeaponFruit, fmTrees, addPZone, spawnPet, kiloThornMul, kiloLeapStart, feedWeapon, zoanFx, natureFx, kiloW, kiloSet, kiloShift, kiloFx, kiloAbsorb, bondLv, bondHit, bondAdd, bondPoints, livingWeapon, petStance, setPetStance, petGrab, flav, KEYMAP, SHOPS, recFx, crewJobOptions, crewHasFruit, fruitElsewhere, leaveToSea, registerRecruits, crewRec, crewXP, crewPower, crewEquip, feedCrewFruit, promote, promoCost, canPromote, crewReady, crewDies, crewShipwreck, crewJobRisk, crewJobMul, jobHrs, repInfo, repVal, memorialMenu, poseTarget, giveEternal, drawLogPose, crewGearDrop, crewFrame, sigUnlocked, CGEAR, SIG, PAIRS, crewPair, fruitB, crewCard, deathChance, tagY, uiScale, applyUiScale, setFbarCollapsed, fbarCollapsed, bodySprite, pFree, canEat, eatAny, eatSecond, withFruit, toggleBurrow, surfaceUp, earthRoad, zStats, zFruit, wildPick, wildChance, rollRare, oshiCast, wallAt, techReady, fruitTechIds, fm, LTIER });
+// What still stands between you and the ship you designed
+function sdBlockers() {
+  if (!SD) sdInit(); const q = sdQuote(), marine = S.faction === 'marine', out = [];
+  if (marine && !S.flags.mShip) return ['You get your own ship at ' + M_SHIP_RANK + '.'];
+  if (q.isNew && S.shipBuild) out.push('Galley-La is already building your ship. Come back for it.');
+  if (q.isNew && !atGalley()) out.push('Only Galley-La in Water 7 can build a new ship.');
+  if (q.req && L('shipwright') < q.req) out.push('Needs Shipwright ' + q.req + ' (you have ' + L('shipwright') + ').');
+  const miss = Object.entries(q.mats || {}).filter(([k, n]) => invCount(k) < n);
+  if (miss.length) out.push('Missing: ' + miss.map(([k, n]) => (ITEMS[k] ? ITEMS[k].name : k) + ' ' + invCount(k) + '/' + n).join(', ') + (atGalley() ? ' (buy it in the Galley-La store tab)' : ''));
+  if (S.berries < q.cost) out.push('Costs ฿' + q.cost.toLocaleString('en-US') + ' (you have ฿' + S.berries.toLocaleString('en-US') + ').');
+  return out;
+}
+var _creatorPaneAY = creatorPane;
+creatorPane = function () {
+  const h = _creatorPaneAY(), mark = '<div style="display:flex;gap:6px;margin-top:6px"><button class="btn" data-sdgo';
+  if (h.indexOf(mark) < 0) return h;
+  const b = sdBlockers(), note = b.length
+    ? '<div data-sdnote style="margin-top:6px;padding:6px;border:2px solid #e07060;background:#fff0ec;border-radius:8px;font-size:12px;color:#a02818;line-height:1.45">' + b.map(esc).join('<br>') + '</div>'
+    : '<div data-sdnote style="margin-top:6px;font-size:12px;color:#2f7a3a">✓ Ready. Everything is paid for on commission.</div>';
+  return h.replace(mark, note + mark);
+};
+
+// The Galley-La window
+var YARD = { tab: 'design' };
+function openShipyard(tab) { YARD.tab = tab || 'design'; if (!SD) sdInit(); shopId = 'galley'; shopKeeper = 'Iceburg'; openMenu('yard'); }
+function yardHead() {
+  const t = (k, n) => '<button class="bk-b' + (YARD.tab === k ? ' on' : '') + '" data-yt="' + k + '" style="font-size:14px;padding:5px 12px">' + n + '</button>';
+  return '<div style="display:flex;align-items:center;gap:8px;background:#3e3529;border:3px solid #5d4c35;border-radius:6px;padding:6px 10px;margin-bottom:8px"><h3 style="margin:0;color:#ff981f;flex:1;font-size:17px">Galley-La Company <span style="color:#c8b48c;font-size:13px">· Iceburg</span></h3>' +
+    t('design', 'Ship designer') + t('store', 'Galley-La store') + '</div>';
+}
+var _renderMenuAY = renderMenu;
+renderMenu = function () {
+  const mn = $('#menu'), inYard = mn && menuTab === 'yard', sc = inYard ? [...mn.querySelectorAll('.pane [style*="overflow"], .pane .sh-list')].map(e => e.scrollTop) : [];
+  _renderMenuAY();
+  if (!mn || menuTab !== 'yard') return;
+  const p = mn.querySelector('.pane'); if (!p) return;
+  if (YARD.tab === 'store') { shopId = 'galley'; shopKeeper = 'Iceburg'; let sp = shopPane(); const h0 = sp.indexOf('<div style="display:flex;align-items:center;gap:10px;background:#3e3529'), h1 = sp.indexOf('<div style="flex:1;display:flex;gap:10px;min-height:0">'); if (h0 > 0 && h1 > h0) sp = sp.slice(0, h0) + sp.slice(h1);
+    p.innerHTML = '<div style="display:flex;flex-direction:column;height:100%">' + yardHead() + '<div style="flex:1;min-height:0">' + sp + '</div></div>'; bindShop(mn); }
+  else { const cp = creatorPane().replace('width:240px;height:176px', 'width:190px;height:139px').replace('width:250px;flex:none;display:flex;flex-direction:column;gap:6px;overflow:auto', 'width:250px;flex:none;display:flex;flex-direction:column;gap:4px;overflow:auto;align-items:stretch');
+    p.innerHTML = '<div style="display:flex;flex-direction:column;height:100%">' + yardHead() + '<div style="flex:1;min-height:0">' + cp + '</div></div>'; bindCreator(mn);
+    const go = p.querySelector('[data-sdgo]'), note = p.querySelector('[data-sdnote]');
+    if (go && go.parentNode) { const row = go.parentNode, w = document.createElement('div'); w.style.cssText = 'position:sticky;bottom:0;background:#fffdf6;padding-top:4px;margin-top:auto'; row.parentNode.insertBefore(w, note || row); if (note) w.appendChild(note); w.appendChild(row); } }
+  mn.querySelectorAll('button').forEach(b => { if (!b.closest('.pane') && !/^Close/.test(b.textContent.trim())) b.style.display = 'none'; });
+  mn.querySelectorAll('[data-yt]').forEach(b => b.onclick = () => { YARD.tab = b.dataset.yt; renderMenu(); });
+  [...p.querySelectorAll('[style*="overflow"], .sh-list')].forEach((e, i) => { if (sc[i]) e.scrollTop = sc[i]; });
+};
+// Iceburg opens it
+var _talkAY = talk;
+talk = function (n) {
+  if (!n || n.id !== 'iceburg' || !S || (S.shipBuild && dayNow() >= S.shipBuild.ready) || world.m.id !== 'water7') return _talkAY(n);
+  const N = n.name || 'Iceburg';
+  if (S.shipBuild) { say([[N, 'Nma. She\'s not finished yet. Come back tomorrow.']], () => openShipyard('store')); return; }
+  if (!S.flags.metIceburg) {
+    S.flags.metIceburg = 1;
+    say([[N, 'Nma. I\'m Iceburg, mayor of Water 7 and president of Galley-La.'], [N, S.ship === 'merry' ? 'I took a look at your Going Merry. Her keel is cracked. She won\'t survive many more voyages.' : 'That little boat of yours won\'t survive the seas ahead.'], [N, 'Tell me what you want built. Anything you\'re short on, lumber, iron, steel, you can buy from us right here.']], () => openShipyard('design'));
+    return;
+  }
+  say([[N, S.faction === 'marine' ? 'Nma. A Marine ship? We can carve you a new figurehead.' : 'Nma. Let\'s see what you want built.']], () => openShipyard('design'));
+};
+
+Object.assign(window.__fl, { brewAll, BOOK, CREW, FRUITS, SEAS, BREW, forgeMenu, smeltAll, forge, RECIPES, excavate, readPG, openBox, steal, knockUp, cloudFall, SPOTS, hurtPlayer, buyPart, J_PRESETS, SHIPPARTS, drawJolly, drawShipCustom, refreshPlayerSprite, defaultLook, customLook, shipCanvas, atYard, setStyleSub: v => { styleSub = v; }, commission, launchShip, setSpec: v => { buildSpec = v; }, getSpec: () => buildSpec, shipMax, shipSpeed, crewCap, shipName, seaHostile, SIZES, WOODS, specMax, specSpeed, dayNow, battleOpts, turn, startBattle, FOES, rollRare, foundRare, offerRare, rareDay, pickRare, RARE, RARE_CH, useTechFx, takeFruit, treeInspect, fruitBagSection, fruitDetail, placeFruit, setFruitSel: v => { fruitSel = v; }, bagEat, bagStore, bagSell, plotMenu, searchChest: () => searchChest(), startFly, stopFly, flyInfo, canFly, pSolidAt, makeIcon, iconMotif, techTile, techPane, lockReason, renderHotbar, ICONS, setTechTab: v => { techTab = v; }, buildProps, spawnTownsfolk, TOWNS, skyWalkSecs, boardPane, waterFx, free, boardShip, leaveShip, galleyMenu, cookMeal, eatMeal, MEALS, assignJob, finishJobs, jobTick, gymMenu, gymBank, offlineGym, ORDERS, currentGoal, logPane, instructorTalk, makeShipMap, buffMul, GL_ORDER, maxHP, reverseMountain, enterSea, fm, fmBuy, fmFree, fmPointsTotal, fmSpent, buildTC, syncFruitBar, useFSlot, sigEditor, sigSave, setSigDraft: v => { sigDraft = v; }, getSigDraft: () => sigDraft, registerSigs, natureFx, fmRespec, VARIANTS, MODS, shapeOf, fruitTreePane2, genJobs, acceptJob, activeJobs, jobReward, turnInHere, jobsPaneHTML, abandonJob, boardIslands, turnInJob, groundsEnsure, GCFG, HFAM, BEAST, sellTrophies, trophyValue, hunterLogHTML, slayerMul, cbLv, makeBeast, killEnemy, txtBegin, hudPeek, toggleHelp, TXT, lotteryRoll, applyLottery, LTIER, NEWF, lotteryScreen, setLOT, fruitElsewhere, refreshUnlocks, fmTrees, fsAdd, fsRemove, fmA, fsTotalCost, fmDerive, fmFree, fmPointsTotal, FSPEC, fmHitMul, fmTick, fmSecondWind, fmReach, fmAggroMul, fmSailMul, fmGatherMul, natureFx, fmHpMul, sigSlots, buildTC, fsAll, fsCanAdd, fsLoc, feedWeapon, registerWeaponFruits, useWeaponFruit, readSlot, slotKey, showSlots, setSlot: i => { SLOT = i; }, getSlot: () => SLOT, barsTick, techReady, saveGame, say, showTitle, ALLF, trueRand, ZFORM, zFullSprite, zHybridSprite, cycleForm, zForm, zoanFx, isZoan, PLAN, themeOf, VFX, VRING, VSLASH, vfxTick, drawVFX, shapeOf, kibiTame, tameable, petsEnter, barMove, barDropTech, syncFruitBar, useSlot, useFSlot, aoe0, markHopefuls, hire, recruits, registerRecruits, recFx, recXP, crewCard, crewCap, talk7, CREW, fmSailMul, hydraSprite, drawHydras, POOLS, BODYF, bodySprite, startBody, fruitDefense, hasHaki, isSharp, isLogiaUser, hurtPlayer, shoot0, speed, NATURE, XPT, spawnEnemy, currentGoal, recFx, saltThrow, nightmare, openShipyard, sdBlockers, YARD, toast, openCraft, craftRecipes, craftMake, craftMax, craftLock, CQ, feed, brewAll, smeltAll, cookAll, reelIn, SUPPLY, gatherPatch, patchReady, fishHere, buildProps, jobYield, forgeMenu, useItem, interactables, RECIPES, BREW, FISH, fate, fateChoice, priceMul, infamy, buyPrice, requisitionMenu, enterSea, LETGO, killEnemy, keptHint, KEEPS_FRUIT, sellPrice, buyN, sellN, shopQty, SQ, shopPane, openShop, parseAmt, moveBerries, depositBag, bankSort, stashCap, vaultCap, rsQty, VQ, mk, BIND, ACT, bindDefaults, bindSave, comboName, keyLabel, DISP, settingsPane, helpText, getBind: () => BIND, setBind: v => { BIND = v; bindSave(); }, plankTick, boardShip, leaveShip, assignJob, auRender, AU, MUS, TRACKS, buildSong, musicFor, sfx, SFX, audioPane, chooserScreen, fruitPicker, showCreate, pickable, getSD: () => SD, setSD: v => { SD = v; }, sdInit, sdQuote, sdCommit, sdIsNew, SHIP_PRESETS, GENERIC_BOATS, buyGenericBoat, issueMarineShip, marineSpec, specMax, specSpeed, specCost, specMats, launchShip, drawShipCustom, creatorPane, useTech, speed, renderMenu, closeMenu, transportMenu, transportDests, takeTransport, marineNoShip, openVault, vaultMove, vaultOf, lunarWings, nekoTick, seaMenu, recruit, flyInfo, flyTick, drawWorldMap, worldPane, SEAS, updateSea, buildSeaBg, expandIsland, isoOf, wildTick, migrateIslandSave, BOULDERS, TERR, ISLANDS, getMap, MAPS, weakText, weakFx, fruitDefense, damageEnemy, KEYSHIFT, moriQ, moriCast, moriTick, moriFx, rootR, uproot, hurtPlayer, zAirborne, wingTick, shadowSprites, pSolidAt, pFree, onWaterTile, kageSteal, kageQ, sunTick, moriaTick, STORY, CREW, isNight, talk, damageEnemy, toggleFollow, crewFollowers, spawnFollowers, crewMaxHP, crewKO, ragnirDown, elbaphTalk, ragnirWorthy, ETYPES, ZFORM, zStats, petsEnter, masteryXP, fsAdd, withWeapon, wfEq, registerWeaponFruits, useWeaponFruit, fmTrees, addPZone, spawnPet, kiloThornMul, kiloLeapStart, feedWeapon, zoanFx, natureFx, kiloW, kiloSet, kiloShift, kiloFx, kiloAbsorb, bondLv, bondHit, bondAdd, bondPoints, livingWeapon, petStance, setPetStance, petGrab, flav, KEYMAP, SHOPS, recFx, crewJobOptions, crewHasFruit, fruitElsewhere, leaveToSea, registerRecruits, crewRec, crewXP, crewPower, crewEquip, feedCrewFruit, promote, promoCost, canPromote, crewReady, crewDies, crewShipwreck, crewJobRisk, crewJobMul, jobHrs, repInfo, repVal, memorialMenu, poseTarget, giveEternal, drawLogPose, crewGearDrop, crewFrame, sigUnlocked, CGEAR, SIG, PAIRS, crewPair, fruitB, crewCard, deathChance, tagY, uiScale, applyUiScale, setFbarCollapsed, fbarCollapsed, bodySprite, pFree, canEat, eatAny, eatSecond, withFruit, toggleBurrow, surfaceUp, earthRoad, zStats, zFruit, wildPick, wildChance, rollRare, oshiCast, wallAt, techReady, fruitTechIds, fm, LTIER });
 }
 
 </script>
