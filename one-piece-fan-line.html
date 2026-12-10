@@ -123,7 +123,7 @@ textarea{width:100%;height:90px;font-family:monospace;font-size:12px;border:2px 
   <h1>One Piece<small>The Fan Line</small></h1>
   <div class="menu" id="tMenu"></div>
   <div class="box legends hide" id="tLegends"></div>
-  <p style="margin:0;font-size:13px;color:#303040">A free, non-commercial fan game · v0.46 · mouse and keyboard</p>
+  <p style="margin:0;font-size:13px;color:#303040">A free, non-commercial fan game · v0.47 · mouse and keyboard</p>
 </div>
 <div id="create" class="screen hide"></div>
 <div id="fade"></div>
@@ -10306,8 +10306,243 @@ bindVault = function (mn) {
   const b = document.createElement('button'); b.className = 'bk-b'; b.textContent = 'Seized fruits (' + list.length + ')'; b.title = 'Fruits the World Government seized after executions. Issued at Captain rank.';
   b.onclick = () => { closeMenu(); requisitionMenu(); }; h.insertBefore(b, h.querySelector('input'));
 };
+// ---- v0.47: no more lag from bulk work + crafting tiers to 99 + island supplies ----
 
-Object.assign(window.__fl, { brewAll, BOOK, CREW, FRUITS, SEAS, BREW, forgeMenu, smeltAll, forge, RECIPES, excavate, readPG, openBox, steal, knockUp, cloudFall, SPOTS, hurtPlayer, buyPart, J_PRESETS, SHIPPARTS, drawJolly, drawShipCustom, refreshPlayerSprite, defaultLook, customLook, shipCanvas, atYard, setStyleSub: v => { styleSub = v; }, commission, launchShip, setSpec: v => { buildSpec = v; }, getSpec: () => buildSpec, shipMax, shipSpeed, crewCap, shipName, seaHostile, SIZES, WOODS, specMax, specSpeed, dayNow, battleOpts, turn, startBattle, FOES, rollRare, foundRare, offerRare, rareDay, pickRare, RARE, RARE_CH, useTechFx, takeFruit, treeInspect, fruitBagSection, fruitDetail, placeFruit, setFruitSel: v => { fruitSel = v; }, bagEat, bagStore, bagSell, plotMenu, searchChest: () => searchChest(), startFly, stopFly, flyInfo, canFly, pSolidAt, makeIcon, iconMotif, techTile, techPane, lockReason, renderHotbar, ICONS, setTechTab: v => { techTab = v; }, buildProps, spawnTownsfolk, TOWNS, skyWalkSecs, boardPane, waterFx, free, boardShip, leaveShip, galleyMenu, cookMeal, eatMeal, MEALS, assignJob, finishJobs, jobTick, gymMenu, gymBank, offlineGym, ORDERS, currentGoal, logPane, instructorTalk, makeShipMap, buffMul, GL_ORDER, maxHP, reverseMountain, enterSea, fm, fmBuy, fmFree, fmPointsTotal, fmSpent, buildTC, syncFruitBar, useFSlot, sigEditor, sigSave, setSigDraft: v => { sigDraft = v; }, getSigDraft: () => sigDraft, registerSigs, natureFx, fmRespec, VARIANTS, MODS, shapeOf, fruitTreePane2, genJobs, acceptJob, activeJobs, jobReward, turnInHere, jobsPaneHTML, abandonJob, boardIslands, turnInJob, groundsEnsure, GCFG, HFAM, BEAST, sellTrophies, trophyValue, hunterLogHTML, slayerMul, cbLv, makeBeast, killEnemy, txtBegin, hudPeek, toggleHelp, TXT, lotteryRoll, applyLottery, LTIER, NEWF, lotteryScreen, setLOT, fruitElsewhere, refreshUnlocks, fmTrees, fsAdd, fsRemove, fmA, fsTotalCost, fmDerive, fmFree, fmPointsTotal, FSPEC, fmHitMul, fmTick, fmSecondWind, fmReach, fmAggroMul, fmSailMul, fmGatherMul, natureFx, fmHpMul, sigSlots, buildTC, fsAll, fsCanAdd, fsLoc, feedWeapon, registerWeaponFruits, useWeaponFruit, readSlot, slotKey, showSlots, setSlot: i => { SLOT = i; }, getSlot: () => SLOT, barsTick, techReady, saveGame, say, showTitle, ALLF, trueRand, ZFORM, zFullSprite, zHybridSprite, cycleForm, zForm, zoanFx, isZoan, PLAN, themeOf, VFX, VRING, VSLASH, vfxTick, drawVFX, shapeOf, kibiTame, tameable, petsEnter, barMove, barDropTech, syncFruitBar, useSlot, useFSlot, aoe0, markHopefuls, hire, recruits, registerRecruits, recFx, recXP, crewCard, crewCap, talk7, CREW, fmSailMul, hydraSprite, drawHydras, POOLS, BODYF, bodySprite, startBody, fruitDefense, hasHaki, isSharp, isLogiaUser, hurtPlayer, shoot0, speed, NATURE, XPT, spawnEnemy, currentGoal, recFx, saltThrow, nightmare, fate, fateChoice, priceMul, infamy, buyPrice, requisitionMenu, enterSea, LETGO, killEnemy, keptHint, KEEPS_FRUIT, sellPrice, buyN, sellN, shopQty, SQ, shopPane, openShop, parseAmt, moveBerries, depositBag, bankSort, stashCap, vaultCap, rsQty, VQ, mk, BIND, ACT, bindDefaults, bindSave, comboName, keyLabel, DISP, settingsPane, helpText, getBind: () => BIND, setBind: v => { BIND = v; bindSave(); }, plankTick, boardShip, leaveShip, assignJob, auRender, AU, MUS, TRACKS, buildSong, musicFor, sfx, SFX, audioPane, chooserScreen, fruitPicker, showCreate, pickable, getSD: () => SD, setSD: v => { SD = v; }, sdInit, sdQuote, sdCommit, sdIsNew, SHIP_PRESETS, GENERIC_BOATS, buyGenericBoat, issueMarineShip, marineSpec, specMax, specSpeed, specCost, specMats, launchShip, drawShipCustom, creatorPane, useTech, speed, renderMenu, closeMenu, transportMenu, transportDests, takeTransport, marineNoShip, openVault, vaultMove, vaultOf, lunarWings, nekoTick, seaMenu, recruit, flyInfo, flyTick, drawWorldMap, worldPane, SEAS, updateSea, buildSeaBg, expandIsland, isoOf, wildTick, migrateIslandSave, BOULDERS, TERR, ISLANDS, getMap, MAPS, weakText, weakFx, fruitDefense, damageEnemy, KEYSHIFT, moriQ, moriCast, moriTick, moriFx, rootR, uproot, hurtPlayer, zAirborne, wingTick, shadowSprites, pSolidAt, pFree, onWaterTile, kageSteal, kageQ, sunTick, moriaTick, STORY, CREW, isNight, talk, damageEnemy, toggleFollow, crewFollowers, spawnFollowers, crewMaxHP, crewKO, ragnirDown, elbaphTalk, ragnirWorthy, ETYPES, ZFORM, zStats, petsEnter, masteryXP, fsAdd, withWeapon, wfEq, registerWeaponFruits, useWeaponFruit, fmTrees, addPZone, spawnPet, kiloThornMul, kiloLeapStart, feedWeapon, zoanFx, natureFx, kiloW, kiloSet, kiloShift, kiloFx, kiloAbsorb, bondLv, bondHit, bondAdd, bondPoints, livingWeapon, petStance, setPetStance, petGrab, flav, KEYMAP, SHOPS, recFx, crewJobOptions, crewHasFruit, fruitElsewhere, leaveToSea, registerRecruits, crewRec, crewXP, crewPower, crewEquip, feedCrewFruit, promote, promoCost, canPromote, crewReady, crewDies, crewShipwreck, crewJobRisk, crewJobMul, jobHrs, repInfo, repVal, memorialMenu, poseTarget, giveEternal, drawLogPose, crewGearDrop, crewFrame, sigUnlocked, CGEAR, SIG, PAIRS, crewPair, fruitB, crewCard, deathChance, tagY, uiScale, applyUiScale, setFbarCollapsed, fbarCollapsed, bodySprite, pFree, canEat, eatAny, eatSecond, withFruit, toggleBurrow, surfaceUp, earthRoad, zStats, zFruit, wildPick, wildChance, rollRare, oshiCast, wallAt, techReady, fruitTechIds, fm, LTIER });
+// 1. The feed (bottom right) made one page element and one timer per message. Brewing 100k herbs made 100k of each.
+// Now identical messages stack ("×12") and at most 7 lines are ever on screen.
+function feed(t, col) {
+  const box = typeof $ === 'function' ? $('#feed') : null; if (!box) return;
+  const top = box.firstChild, now = performance.now();
+  if (top && top._t === t) { top._n = (top._n || 1) + 1; top.textContent = t + ' ×' + top._n.toLocaleString('en-US'); top._exp = now + 2300; return; }
+  const el = document.createElement('div'); el._t = t; el.textContent = t; if (col) el.style.color = col; el._exp = now + 2300; box.prepend(el);
+  while (box.children && box.children.length > 7 && box.lastChild) box.lastChild.remove();
+  const sweep = () => { if (!el.parentNode) return; const left = el._exp - performance.now(); if (left > 30) setTimeout(sweep, left); else el.remove(); };
+  setTimeout(sweep, 2300);
+}
+
+// 2. Bulk crafting does the whole batch at once: one item change, one XP gain and one message per kind.
+function brewAll() {
+  if (!skillOn('medicine')) { say(['You don\'t know how to brew medicine yet. Someone on Drum Island could teach you.']); return true; }
+  let made = 0; const skipped = [], outs = {};
+  for (const h of S.inv.filter(i => BREW[i.id]).slice()) {
+    const [out, req, xp] = BREW[h.id]; if (L('medicine') < req) { skipped.push(ITEMS[h.id].name + ' (Medicine ' + req + ')'); continue; }
+    const n = h.n; takeItem(h.id, n);
+    if (!addItem(out, n)) { addItem(h.id, n); skipped.push(ITEMS[h.id].name + ' (bag full)'); continue; }
+    outs[out] = (outs[out] || 0) + n; made += n; gainXP('medicine', xp * n);
+  }
+  if (made) feed('Brewed ' + Object.entries(outs).map(([k, n]) => n.toLocaleString('en-US') + ' ' + ITEMS[k].name).join(', '), '#7ef07e');
+  if (skipped.length) toast('Can\'t brew yet: ' + skipped.join(', '));
+  if (made && typeof sfx === 'function') sfx('pickup', .2);
+  return made > 0 || skipped.length > 0;
+}
+function smeltAll() {
+  let n = 0; const skip = [], outs = {};
+  for (const r of RECIPES.filter(x => x.smelt)) {
+    const id = r.need[0][0], have = invCount(id); if (!have) continue;
+    if (L('smithing') < r.lvl) { skip.push(ITEMS[id].name + ' (Smithing ' + r.lvl + ')'); continue; }
+    takeItem(id, have); if (!addItem(r.out, have)) { addItem(id, have); skip.push(ITEMS[id].name + ' (bag full)'); continue; }
+    gainXP('smithing', r.xp * have); n += have; outs[r.out] = (outs[r.out] || 0) + have;
+  }
+  if (n) feed('Smelted ' + Object.entries(outs).map(([k, c]) => c.toLocaleString('en-US') + ' ' + ITEMS[k].name).join(', '), '#f8d030');
+  if (skip.length) toast('Can\'t smelt yet: ' + skip.join(', '));
+}
+function cookAll() {
+  const brewed = S.inv.some(i => BREW[i.id]) ? brewAll() : false;
+  const raws = S.inv.filter(i => ITEMS[i.id] && ITEMS[i.id].type === 'raw');
+  if (!raws.length) { if (!brewed) say(['A crackling fire. Catch some fish and cook them here' + (skillOn('medicine') ? ', or brew herbs into medicine.' : '.')]); return; }
+  let cooked = 0, burnt = 0; const skipped = [];
+  for (const r of raws.slice()) {
+    const it = ITEMS[r.id]; if (L('cooking') < it.creq) { skipped.push(it.name + ' (Cooking ' + it.creq + ')'); continue; }
+    const n = r.n, burn = clamp(.45 - (L('cooking') - it.creq) * .035 - (hasCrew('sanji') ? .1 : 0), .02, .45);
+    let b = 0; for (let i = 0; i < n; i++) if (Math.random() < burn) b++;
+    takeItem(r.id, n); const c = n - b;
+    if (c && !addItem(it.cook, c)) { addItem(r.id, n); skipped.push(it.name + ' (bag full)'); continue; }
+    if (b) addItem('burnt', b);
+    if (c) gainXP('cooking', it.cxp * c); cooked += c; burnt += b;
+  }
+  const msg = ['You cook your catch. Cooked ' + cooked.toLocaleString('en-US') + (burnt ? ', burnt ' + burnt.toLocaleString('en-US') : '') + '.'];
+  if (skipped.length) msg.push('Not yet: ' + skipped.join(', ') + '.');
+  say(msg); renderHotbar();
+}
+
+// 3. New supplies. Higher tiers come from islands further along the route.
+Object.assign(ITEMS, {
+  // Medicine herbs and brews
+  jungle_moss: { name: 'Jungle moss', type: 'herb', icon: 'sapling', col: [90, 150, 70], price: 450, desc: 'Damp moss from the jungles of Little Garden and Jaya. Brew it into a poultice (Medicine 30).' },
+  cloud_lotus: { name: 'Cloud lotus', type: 'herb', icon: 'sapling', col: [236, 236, 255], price: 900, desc: 'A lotus that floats on island cloud. Brew it into an elixir (Medicine 45).' },
+  rumble_herb: { name: 'Rumble herb', type: 'herb', icon: 'sapling', col: [200, 120, 220], price: 2200, desc: 'A rare Drum herb from Dr. Kureha\'s garden. Brew it into Rumble Balls (Medicine 60).' },
+  coral_kelp: { name: 'Coral kelp', type: 'herb', icon: 'sapling', col: [230, 120, 110], price: 1600, desc: 'Red kelp from the seawalls of Water 7 and Enies Lobby. Brew it into a draught (Medicine 70).' },
+  ghost_cap: { name: 'Ghost cap', type: 'herb', icon: 'sapling', col: [200, 170, 230], price: 2800, desc: 'A pale mushroom that grows on Thriller Bark. Brew it into a spirit tonic (Medicine 80).' },
+  sakura_petal: { name: 'Sakura petal', type: 'herb', icon: 'sapling', col: [255, 170, 200], price: 6000, desc: 'A petal from Drum\'s pink snow. Hiriluk\'s miracle. Brew it into a miracle cure (Medicine 90).' },
+  moss_poultice: { name: 'Moss poultice', type: 'food', heal: 250, icon: 'meal', col: [110, 170, 80], price: 1300, desc: 'Heals 250 HP.' },
+  lotus_elixir: { name: 'Lotus elixir', type: 'food', heal: 360, icon: 'meal', col: [220, 230, 255], price: 2400, desc: 'Heals 360 HP.' },
+  rumble_ball: { name: 'Rumble Ball', type: 'food', heal: 60, icon: 'meal', col: [210, 110, 220], price: 5000, desc: 'Chopper\'s invention. Heals 60 HP and boosts your damage by 25% for 90 seconds.' },
+  kelp_draught: { name: 'Kelp draught', type: 'food', heal: 480, icon: 'meal', col: [230, 110, 100], price: 4200, desc: 'Heals 480 HP.' },
+  spirit_tonic: { name: 'Spirit tonic', type: 'food', heal: 600, icon: 'meal', col: [190, 160, 230], price: 6500, desc: 'Heals 600 HP and clears negative effects.' },
+  miracle_cure: { name: 'Miracle cure', type: 'food', heal: 99999, icon: 'meal', col: [255, 160, 200], price: 15000, desc: 'Fully heals you and clears negative effects. Hiriluk was right: there\'s no illness that can\'t be cured.' },
+  // Cooking fish
+  swordfish_raw: { name: 'Raw swordfish', type: 'raw', cook: 'swordfish', creq: 40, cxp: 95, icon: 'fish', col: [120, 140, 190], price: 140, desc: 'Grand Line fish (Alabasta, Jaya, Water 7, Enies Lobby). Needs Cooking 40.' },
+  skyeel_raw: { name: 'Raw sky eel', type: 'raw', cook: 'sky_eel', creq: 50, cxp: 125, icon: 'fish', col: [200, 220, 250], price: 220, desc: 'Swims in the sea of clouds (Skypiea). Needs Cooking 50.' },
+  bluefin_raw: { name: 'Raw bluefin', type: 'raw', cook: 'bluefin', creq: 60, cxp: 160, icon: 'fish', col: [50, 70, 130], price: 320, desc: 'Huge deep-sea tuna (Water 7, Enies Lobby, Thriller Bark). Needs Cooking 60.' },
+  ghostfish_raw: { name: 'Raw ghostfish', type: 'raw', cook: 'ghost_fish', creq: 70, cxp: 200, icon: 'fish', col: [170, 170, 200], price: 450, desc: 'A see-through fish from the Florian Triangle (Thriller Bark). Needs Cooking 70.' },
+  kingfish_raw: { name: 'Raw rainbow kingfish', type: 'raw', cook: 'kingfish', creq: 85, cxp: 260, icon: 'fish', col: [240, 170, 90], price: 700, desc: 'A rare, shimmering fish (Enies Lobby, Thriller Bark). Needs Cooking 85.' },
+  swordfish: { name: 'Grilled swordfish', type: 'food', heal: 110, icon: 'fishc', col: [170, 120, 100], price: 300, desc: 'Heals 110 HP.' },
+  sky_eel: { name: 'Sky eel kabayaki', type: 'food', heal: 140, icon: 'fishc', col: [190, 140, 90], price: 450, desc: 'Heals 140 HP.' },
+  bluefin: { name: 'Bluefin steak', type: 'food', heal: 180, icon: 'fishc', col: [170, 80, 80], price: 650, desc: 'Heals 180 HP.' },
+  ghost_fish: { name: 'Ghostfish fillet', type: 'food', heal: 230, icon: 'fishc', col: [200, 200, 220], price: 900, desc: 'Heals 230 HP.' },
+  kingfish: { name: 'Rainbow kingfish', type: 'food', heal: 300, icon: 'fishc', col: [240, 180, 110], price: 1400, desc: 'Heals 300 HP.' },
+  // Smithing ores, bars and weapons
+  steel_ore: { name: 'Steel ore', type: 'ore', icon: 'ore', col: [120, 130, 150], price: 1200, desc: 'Dense ore used by the shipwrights of Water 7. Smelt it into steel bars (Smithing 50).' },
+  steel_bar: { name: 'Steel bar', type: 'ore', icon: 'bar', col: [150, 160, 180], price: 3000, desc: 'Strong steel. Forge it into weapons.' },
+  seastone_ore: { name: 'Seastone ore', type: 'ore', icon: 'ore', col: [90, 130, 140], price: 4000, desc: 'Kairoseki. It gives off the same energy as the sea. Found near Enies Lobby. Smelt it into seastone bars (Smithing 75).' },
+  seastone_bar: { name: 'Seastone bar', type: 'ore', icon: 'bar', col: [110, 160, 170], price: 9000, desc: 'A bar of kairoseki. Weapons made from it weaken Devil Fruit users.' },
+  steel_blade: { name: 'Steel blade', type: 'weapon', w: 'sword', bonus: 26, req: ['sword', 60], icon: 'sword', col: [180, 190, 210], price: 45000, desc: 'A heavy blade of Water 7 steel.' },
+  steel_knuckles2: { name: 'Steel gauntlets', type: 'weapon', w: 'fist', bonus: 24, req: ['martial', 58], icon: 'fist', col: [170, 180, 200], price: 42000, desc: 'Steel gauntlets that crack stone.' },
+  steel_rifle: { name: 'Steel rifle', type: 'weapon', w: 'gun', bonus: 22, req: ['marks', 60], icon: 'gun', col: [100, 105, 120], price: 42000, desc: 'A long rifle with a steel barrel.' },
+  seastone_blade: { name: 'Seastone blade', type: 'weapon', w: 'sword', bonus: 30, req: ['sword', 75], icon: 'sword', col: [110, 170, 180], price: 120000, desc: 'A kairoseki edge. Hits Devil Fruit users 30% harder and reaches a Logia\'s real body.', seastone: true },
+  seastone_knuckles: { name: 'Seastone knuckles', type: 'weapon', w: 'fist', bonus: 28, req: ['martial', 72], icon: 'fist', col: [100, 160, 170], price: 110000, desc: 'Kairoseki knuckles. Hit Devil Fruit users 30% harder and reach a Logia\'s real body.', seastone: true },
+  seastone_musket: { name: 'Seastone musket', type: 'weapon', w: 'gun', bonus: 26, req: ['marks', 75], icon: 'gun', col: [90, 140, 150], price: 110000, desc: 'Fires seastone shot. Hits Devil Fruit users 30% harder and reaches a Logia\'s real body.', seastone: true },
+});
+Object.assign(BREW, { jungle_moss: ['moss_poultice', 30, 120], cloud_lotus: ['lotus_elixir', 45, 190], rumble_herb: ['rumble_ball', 60, 280], coral_kelp: ['kelp_draught', 70, 360], ghost_cap: ['spirit_tonic', 80, 460], sakura_petal: ['miracle_cure', 90, 650] });
+RECIPES.push(
+  { out: 'steel_bar', lvl: 50, xp: 75, need: [['steel_ore', 1]], smelt: true },
+  { out: 'seastone_bar', lvl: 75, xp: 120, need: [['seastone_ore', 1]], smelt: true },
+  { out: 'steel_blade', lvl: 55, xp: 600, need: [['steel_bar', 3]] },
+  { out: 'steel_knuckles2', lvl: 55, xp: 600, need: [['steel_bar', 3]] },
+  { out: 'steel_rifle', lvl: 60, xp: 650, need: [['steel_bar', 2], ['plank', 1]] },
+  { out: 'seastone_blade', lvl: 80, xp: 1100, need: [['seastone_bar', 3], ['steel_bar', 1]] },
+  { out: 'seastone_knuckles', lvl: 80, xp: 1100, need: [['seastone_bar', 3], ['steel_bar', 1]] },
+  { out: 'seastone_musket', lvl: 85, xp: 1200, need: [['seastone_bar', 2], ['steel_bar', 1], ['plank', 1]] },
+);
+// Fish that only bite around certain islands: [id, Fishing level, XP, deep, islands]
+FISH.push(['swordfish_raw', 40, 85, null, ['alabasta', 'jaya', 'water7', 'enies']], ['skyeel_raw', 50, 110, null, ['angel', 'upper']], ['bluefin_raw', 60, 140, null, ['water7', 'enies', 'thriller']], ['ghostfish_raw', 70, 175, null, ['thriller']], ['kingfish_raw', 85, 230, null, ['enies', 'thriller']]);
+function fishHere(id) { return FISH.filter(x => !x[4] || x[4].includes(id)); }
+function reelIn() {
+  const f = P.fishing; if (!f) return;
+  if (f.state === 'wait') { P.fishing = null; toast('Too early! The fish swam off.'); return; }
+  const lv = L('fishing'), id = world.m.id, deep = DEEP.includes(id), opts = fishHere(id).filter(x => lv >= x[1] && (!x[3] || deep || x[4]));
+  const pick = opts[Math.random() < .55 ? opts.length - 1 : Math.floor(Math.random() * opts.length)];
+  if (addItem(pick[0])) { gainXP('fishing', pick[2]); feed('Caught a ' + ITEMS[pick[0]].name.replace('Raw ', ''), '#a0d8ff'); }
+  if (Math.random() < .03) { addItem('tmap'); feed('Something tangled in the line... a treasure map!', '#f8d030'); }
+  rollRare('fish');
+  P.fishing = { spot: f.spot, t: rnd(1.5, 4), state: 'wait' };
+}
+
+// 4. What each island offers: shop stock, gathering patches and crew jobs.
+var SUPPLY = {
+  twin: { herb: 'herb' },
+  garden: { herb: 'jungle_moss' },
+  drum: { herb: 'herb', herb2: 'rumble_herb', ore: 'iron_ore' },
+  alabasta: { herb: 'aloe' },
+  jaya: { herb: 'jungle_moss', ore: 'iron_ore' },
+  angel: { herb: 'cloud_lotus', ore: 'sky_ore' },
+  upper: { herb: 'cloud_lotus', ore: 'sky_ore' },
+  water7: { herb: 'coral_kelp', ore: 'steel_ore' },
+  enies: { herb: 'coral_kelp', ore: 'seastone_ore' },
+  thriller: { herb: 'ghost_cap', ore: 'steel_ore' },
+};
+var addStockAW = (k, ids) => { if (SHOPS[k]) ids.forEach(id => { if (!SHOPS[k].stock.includes(id)) SHOPS[k].stock.push(id); }); };
+addStockAW('twin', ['herb']);
+addStockAW('drum', ['rumble_herb', 'iron_ore']);
+addStockAW('nanohana', ['swordfish_raw']);
+addStockAW('jaya', ['jungle_moss', 'swordfish_raw', 'iron_bar']);
+addStockAW('dials', ['cloud_lotus', 'skyeel_raw', 'sky_bar']);
+addStockAW('galley', ['steel_ore', 'steel_bar', 'coral_kelp', 'bluefin_raw', 'steel_blade', 'steel_knuckles2', 'steel_rifle']);
+addStockAW('lola', ['ghost_cap', 'ghostfish_raw', 'steel_ore', 'moss_poultice', 'lotus_elixir']);
+
+// Gathering patches: herb patches (Medicine) and ore veins (Smithing) near each island's landmarks. They regrow in 2 hours.
+function gatherReq(id) { const b = BREW[id]; if (b) return ['medicine', Math.max(1, b[1] - 5)]; const r = RECIPES.find(x => x.smelt && x.need[0][0] === id); return ['smithing', r ? Math.max(1, r.lvl - 5) : 1]; }
+var _buildPropsAW = buildProps;
+buildProps = function (m) {
+  const out = _buildPropsAW(m); const sp = m && SUPPLY[m.id]; if (!sp || !out || out._gather) return out; out._gather = 1;
+  const r = srng('gp' + m.id), pois = (m.pois || []).slice(0, 4), kinds = [];
+  if (sp.herb) kinds.push(['herbpatch', sp.herb]); if (sp.ore) kinds.push(['orevein', sp.ore]); if (sp.herb2) kinds.push(['herbpatch', sp.herb2]);
+  if (m.id === 'drum') kinds.push(['herbpatch', 'sakura_petal']);
+  const ok = (x, y) => m.terrain && m.terrain(x, y) !== T.WATER && m.terrain(x, y) !== T.DOCK && !solidAtMap(m, x, y) && !out.some(p => Math.hypot(p.x - x, p.y - y) < 34);
+  kinds.forEach(([k, item], i) => {
+    for (let n = 0; n < 2; n++) {
+      const base = pois.length ? pois[(i * 2 + n) % pois.length] : { x: m.w * TS / 2, y: m.h * TS / 2 };
+      for (let tries = 0; tries < 60; tries++) { const x = base.x + (r() - .5) * 220, y = base.y + (r() - .5) * 160; if (ok(x, y)) { out.push({ k, x, y, item, gid: m.id + ':' + item + ':' + n }); break; } }
+    }
+  });
+  return out;
+};
+function solidAtMap(m, x, y) { const tx = Math.floor(x / TS), ty = Math.floor(y / TS); if (tx < 0 || ty < 0 || tx >= m.w || ty >= m.h) return true; return !!(m.solid && m.solid[ty * m.w + tx]); }
+function patchReady(p) { const t = (S.gather || {})[p.gid]; return t == null || S.hours - t >= 2; }
+function gatherPatch(p) {
+  if (p.item === 'sakura_petal' && !S.flags.sakura) { say(['A bare cherry tree, frozen solid. Hiriluk dreamed of making it bloom...']); return; }
+  if (!patchReady(p)) { toast('Picked clean. It grows back in a couple of hours.'); return; }
+  const [sk, lv] = gatherReq(p.item), it = ITEMS[p.item];
+  if (sk === 'medicine' && !skillOn('medicine')) { toast('You don\'t know which plants are useful yet. Learn Medicine first.'); return; }
+  if (L(sk) < lv) { toast(it.name + ' needs ' + SKN[sk] + ' ' + lv + ' to gather.'); return; }
+  const n = 2 + Math.floor(Math.random() * 3) + Math.floor(L(sk) / 40);
+  if (!addItem(p.item, n)) return;
+  S.gather = S.gather || {}; S.gather[p.gid] = S.hours;
+  gainXP(sk, Math.round(lv * 1.5 + 8)); feed((p.k === 'orevein' ? 'Mined ' : 'Gathered ') + n + ' ' + it.name, '#a0e890');
+  if (typeof sfx === 'function') sfx(p.k === 'orevein' ? 'hit' : 'pickup', .1); saveGame();
+}
+var _drawPropAW = drawProp;
+drawProp = function (p, now) {
+  if (p.k !== 'herbpatch' && p.k !== 'orevein') return _drawPropAW(p, now);
+  const x = p.x, y = p.y, ready = patchReady(p) && (p.item !== 'sakura_petal' || S.flags.sakura), c = ITEMS[p.item].col, col = 'rgb(' + c.join(',') + ')';
+  E(ctx, x - 11, y - 2, x + 11, y + 3, 'rgba(20,40,30,.25)');
+  if (p.k === 'orevein') {
+    BX(ctx, x - 10, y - 12, 20, 12, '#7a7a84'); BX(ctx, x - 5, y - 18, 11, 8, '#8a8a94');
+    if (ready) { R(ctx, x - 6, y - 9, 3, 2, col); R(ctx, x + 2, y - 7, 3, 2, col); R(ctx, x - 2, y - 15, 3, 2, col); }
+  } else {
+    for (let i = 0; i < 5; i++) { const dx = -8 + i * 4; R(ctx, x + dx, y - 8 - (i % 2) * 2, 2, 8 + (i % 2) * 2, ready ? '#3c8a3c' : '#6a7a50'); }
+    if (ready) for (let i = 0; i < 4; i++) R(ctx, x - 7 + i * 4, y - 12 - (i % 2) * 2, 3, 3, col);
+  }
+  if (ready && Math.sin(now * 2.5 + x * .1) > .7) { R(ctx, x + 6, y - 20, 1, 5, '#ffffff'); R(ctx, x + 4, y - 18, 5, 1, '#ffffff'); }
+};
+var _interactablesAW = interactables;
+interactables = function () {
+  const r = _interactablesAW.apply(this, arguments); if (!Array.isArray(r) || !world || !world.m || !world.m.props) return r;
+  for (const p of world.m.props) if ((p.k === 'herbpatch' || p.k === 'orevein') && Math.hypot(P.x - p.x, P.y - p.y) < 40)
+    r.push({ x: p.x, y: p.y, r: 22, label: (p.k === 'orevein' ? 'Mine ' : 'Gather ') + ITEMS[p.item].name, fn: () => gatherPatch(p) });
+  return r;
+};
+// Crew jobs bring back the island's own supplies too
+var _jobYieldAW = jobYield;
+jobYield = function (c, j) {
+  const y = _jobYieldAW(c, j), sp = SUPPLY[j.island], loot = y.loot || (y.loot = []);
+  if (j.job === 'fish') { for (const l of loot) { const f = FISH.find(x => x[0] === l[0]); if (f && f[4] && !f[4].includes(j.island)) l[0] = 'tuna_raw'; }
+    const local = FISH.filter(x => x[4] && x[4].includes(j.island)); if (local.length && Math.random() < .5) loot.push([local[Math.floor(Math.random() * local.length)][0], 1 + Math.floor(Math.random() * 2)]); }
+  if (j.job === 'forage' && sp) { if (sp.herb) loot.push([sp.herb, 1 + Math.floor(Math.random() * 2)]); if (sp.ore && Math.random() < .5) loot.push([sp.ore, 1]); }
+  return y;
+};
+
+// 5. Rumble Ball and the cleansing brews; seastone weapons
+var _useItemAW = useItem;
+useItem = function (id) {
+  const r = _useItemAW(id);
+  if (id === 'rumble_ball') { S.rumbleT = 90; feed('Rumble! +25% damage for 90 seconds', '#d070e0'); }
+  if (id === 'spirit_tonic' || id === 'miracle_cure') { P.seaT = 0; if (P.burn) P.burn = 0; if (P.poison) P.poison = 0; if (P.slow) P.slow = 0; }
+  return r;
+};
+var _damageEnemyAW = damageEnemy;
+damageEnemy = function (e, dmgMax, skill, kb, o) {
+  if (S && S.rumbleT > 0 && skill !== 'mastery') dmgMax *= 1.25;
+  const w = S && S.equip ? ITEMS[S.equip] : null, t = e && ETYPES[e.type];
+  if (w && w.seastone && t && t.fruit && !e.fruitless && ['sword', 'martial', 'marks', 'strength'].includes(skill)) { dmgMax *= 1.3; o = Object.assign({}, o || {}, { haki: true }); }
+  return _damageEnemyAW(e, dmgMax, skill, kb, o);
+};
+function supplyTick() { if (S && S.rumbleT > 0) { S.rumbleT -= 1 / 60; if (S.rumbleT <= 0) { S.rumbleT = 0; feed('The Rumble Ball wore off.', '#c0c0c8'); } } }
+var _dispTickAW = dispTick; dispTick = function () { _dispTickAW(); supplyTick(); };
+// Forge menu: only show recipes you can make soon, so the list stays short
+function forgeMenu() {
+  if (!S.flags.smithing) { learnSkill('smithing'); say(['You pick up the hammer. The anvil rings. You learned Smithing!', 'Smelt ore into bars, then forge bars into weapons. Each recipe needs a Smithing level.']); return; }
+  const opts = [], lv = L('smithing');
+  if (RECIPES.some(r => r.smelt && invCount(r.need[0][0]))) opts.push({ label: 'Smelt all ore', fn: smeltAll });
+  RECIPES.filter(r => !r.smelt && r.lvl <= lv + 15).forEach(r => {
+    const can = lv >= r.lvl && r.need.every(([id, n]) => invCount(id) >= n);
+    opts.push({ label: ITEMS[r.out].name + ' · ' + r.need.map(([id, n]) => n + ' ' + ITEMS[id].name).join(' + ') + ' · Smithing ' + r.lvl + (can ? '' : ' ✗'), fn: () => forge(r) });
+  });
+  opts.push({ label: 'Leave', fn: null });
+  ask('The forge is hot. Smithing ' + lv + '. What will you make?', opts);
+}
+
+Object.assign(window.__fl, { brewAll, BOOK, CREW, FRUITS, SEAS, BREW, forgeMenu, smeltAll, forge, RECIPES, excavate, readPG, openBox, steal, knockUp, cloudFall, SPOTS, hurtPlayer, buyPart, J_PRESETS, SHIPPARTS, drawJolly, drawShipCustom, refreshPlayerSprite, defaultLook, customLook, shipCanvas, atYard, setStyleSub: v => { styleSub = v; }, commission, launchShip, setSpec: v => { buildSpec = v; }, getSpec: () => buildSpec, shipMax, shipSpeed, crewCap, shipName, seaHostile, SIZES, WOODS, specMax, specSpeed, dayNow, battleOpts, turn, startBattle, FOES, rollRare, foundRare, offerRare, rareDay, pickRare, RARE, RARE_CH, useTechFx, takeFruit, treeInspect, fruitBagSection, fruitDetail, placeFruit, setFruitSel: v => { fruitSel = v; }, bagEat, bagStore, bagSell, plotMenu, searchChest: () => searchChest(), startFly, stopFly, flyInfo, canFly, pSolidAt, makeIcon, iconMotif, techTile, techPane, lockReason, renderHotbar, ICONS, setTechTab: v => { techTab = v; }, buildProps, spawnTownsfolk, TOWNS, skyWalkSecs, boardPane, waterFx, free, boardShip, leaveShip, galleyMenu, cookMeal, eatMeal, MEALS, assignJob, finishJobs, jobTick, gymMenu, gymBank, offlineGym, ORDERS, currentGoal, logPane, instructorTalk, makeShipMap, buffMul, GL_ORDER, maxHP, reverseMountain, enterSea, fm, fmBuy, fmFree, fmPointsTotal, fmSpent, buildTC, syncFruitBar, useFSlot, sigEditor, sigSave, setSigDraft: v => { sigDraft = v; }, getSigDraft: () => sigDraft, registerSigs, natureFx, fmRespec, VARIANTS, MODS, shapeOf, fruitTreePane2, genJobs, acceptJob, activeJobs, jobReward, turnInHere, jobsPaneHTML, abandonJob, boardIslands, turnInJob, groundsEnsure, GCFG, HFAM, BEAST, sellTrophies, trophyValue, hunterLogHTML, slayerMul, cbLv, makeBeast, killEnemy, txtBegin, hudPeek, toggleHelp, TXT, lotteryRoll, applyLottery, LTIER, NEWF, lotteryScreen, setLOT, fruitElsewhere, refreshUnlocks, fmTrees, fsAdd, fsRemove, fmA, fsTotalCost, fmDerive, fmFree, fmPointsTotal, FSPEC, fmHitMul, fmTick, fmSecondWind, fmReach, fmAggroMul, fmSailMul, fmGatherMul, natureFx, fmHpMul, sigSlots, buildTC, fsAll, fsCanAdd, fsLoc, feedWeapon, registerWeaponFruits, useWeaponFruit, readSlot, slotKey, showSlots, setSlot: i => { SLOT = i; }, getSlot: () => SLOT, barsTick, techReady, saveGame, say, showTitle, ALLF, trueRand, ZFORM, zFullSprite, zHybridSprite, cycleForm, zForm, zoanFx, isZoan, PLAN, themeOf, VFX, VRING, VSLASH, vfxTick, drawVFX, shapeOf, kibiTame, tameable, petsEnter, barMove, barDropTech, syncFruitBar, useSlot, useFSlot, aoe0, markHopefuls, hire, recruits, registerRecruits, recFx, recXP, crewCard, crewCap, talk7, CREW, fmSailMul, hydraSprite, drawHydras, POOLS, BODYF, bodySprite, startBody, fruitDefense, hasHaki, isSharp, isLogiaUser, hurtPlayer, shoot0, speed, NATURE, XPT, spawnEnemy, currentGoal, recFx, saltThrow, nightmare, feed, brewAll, smeltAll, cookAll, reelIn, SUPPLY, gatherPatch, patchReady, fishHere, buildProps, jobYield, forgeMenu, useItem, interactables, RECIPES, BREW, FISH, fate, fateChoice, priceMul, infamy, buyPrice, requisitionMenu, enterSea, LETGO, killEnemy, keptHint, KEEPS_FRUIT, sellPrice, buyN, sellN, shopQty, SQ, shopPane, openShop, parseAmt, moveBerries, depositBag, bankSort, stashCap, vaultCap, rsQty, VQ, mk, BIND, ACT, bindDefaults, bindSave, comboName, keyLabel, DISP, settingsPane, helpText, getBind: () => BIND, setBind: v => { BIND = v; bindSave(); }, plankTick, boardShip, leaveShip, assignJob, auRender, AU, MUS, TRACKS, buildSong, musicFor, sfx, SFX, audioPane, chooserScreen, fruitPicker, showCreate, pickable, getSD: () => SD, setSD: v => { SD = v; }, sdInit, sdQuote, sdCommit, sdIsNew, SHIP_PRESETS, GENERIC_BOATS, buyGenericBoat, issueMarineShip, marineSpec, specMax, specSpeed, specCost, specMats, launchShip, drawShipCustom, creatorPane, useTech, speed, renderMenu, closeMenu, transportMenu, transportDests, takeTransport, marineNoShip, openVault, vaultMove, vaultOf, lunarWings, nekoTick, seaMenu, recruit, flyInfo, flyTick, drawWorldMap, worldPane, SEAS, updateSea, buildSeaBg, expandIsland, isoOf, wildTick, migrateIslandSave, BOULDERS, TERR, ISLANDS, getMap, MAPS, weakText, weakFx, fruitDefense, damageEnemy, KEYSHIFT, moriQ, moriCast, moriTick, moriFx, rootR, uproot, hurtPlayer, zAirborne, wingTick, shadowSprites, pSolidAt, pFree, onWaterTile, kageSteal, kageQ, sunTick, moriaTick, STORY, CREW, isNight, talk, damageEnemy, toggleFollow, crewFollowers, spawnFollowers, crewMaxHP, crewKO, ragnirDown, elbaphTalk, ragnirWorthy, ETYPES, ZFORM, zStats, petsEnter, masteryXP, fsAdd, withWeapon, wfEq, registerWeaponFruits, useWeaponFruit, fmTrees, addPZone, spawnPet, kiloThornMul, kiloLeapStart, feedWeapon, zoanFx, natureFx, kiloW, kiloSet, kiloShift, kiloFx, kiloAbsorb, bondLv, bondHit, bondAdd, bondPoints, livingWeapon, petStance, setPetStance, petGrab, flav, KEYMAP, SHOPS, recFx, crewJobOptions, crewHasFruit, fruitElsewhere, leaveToSea, registerRecruits, crewRec, crewXP, crewPower, crewEquip, feedCrewFruit, promote, promoCost, canPromote, crewReady, crewDies, crewShipwreck, crewJobRisk, crewJobMul, jobHrs, repInfo, repVal, memorialMenu, poseTarget, giveEternal, drawLogPose, crewGearDrop, crewFrame, sigUnlocked, CGEAR, SIG, PAIRS, crewPair, fruitB, crewCard, deathChance, tagY, uiScale, applyUiScale, setFbarCollapsed, fbarCollapsed, bodySprite, pFree, canEat, eatAny, eatSecond, withFruit, toggleBurrow, surfaceUp, earthRoad, zStats, zFruit, wildPick, wildChance, rollRare, oshiCast, wallAt, techReady, fruitTechIds, fm, LTIER });
 }
 
 </script>
