@@ -123,7 +123,7 @@ textarea{width:100%;height:90px;font-family:monospace;font-size:12px;border:2px 
   <h1>One Piece<small>The Fan Line</small></h1>
   <div class="menu" id="tMenu"></div>
   <div class="box legends hide" id="tLegends"></div>
-  <p style="margin:0;font-size:13px;color:#303040">A free, non-commercial fan game · v0.49 · mouse and keyboard</p>
+  <p style="margin:0;font-size:13px;color:#303040">A free, non-commercial fan game · v0.53 · mouse and keyboard</p>
 </div>
 <div id="create" class="screen hide"></div>
 <div id="fade"></div>
@@ -2520,7 +2520,7 @@ function battleOpts() {
     out.push({ label: 'Fight', sub: 'Cannons and maneuvers', fn: () => { b.menu = 'fight'; b.sel = 0; renderBattleUI(); } });
     out.push({ label: 'Crew & skills', sub: 'Repair, evade, crew moves', fn: () => { b.menu = 'crew'; b.sel = 0; renderBattleUI(); } });
     out.push({ label: 'Board!', sub: F.board ? 'Chance ' + Math.round(boardChance() * 100) + '%' : 'Can\'t board a monster', dis: !F.board, why: 'You can\'t board a Sea King!', fn: () => turn('board') });
-    out.push({ label: 'Bag', sub: 'Planks: ' + invCount('plank'), fn: () => { b.menu = 'bag'; b.sel = 0; renderBattleUI(); } });
+    out.push({ label: 'Bag', sub: 'Planks: ' + plankCount(), fn: () => { b.menu = 'bag'; b.sel = 0; renderBattleUI(); } });
     out.push({ label: 'Run', sub: 'Chance ' + Math.round(runChance() * 100) + '%', fn: () => turn('run') });
   } else if (b.menu === 'fight') {
     out.push({ label: 'Cannon Volley', sub: '~' + shipCannon() + ' dmg', fn: () => turn('cannon') });
@@ -2537,7 +2537,7 @@ function battleOpts() {
     S.crew.forEach(c => { if (specials[c]) out.push({ label: specials[c][0], sub: b.used[c] ? 'Used' : specials[c][1], dis: b.used[c], why: 'Already used this battle.', fn: () => turn('crew', c) }); });
     out.push({ label: 'Back', sub: '', fn: () => { b.menu = 'main'; b.sel = 0; renderBattleUI(); } });
   } else if (b.menu === 'bag') {
-    out.push({ label: 'Repair plank', sub: 'x' + invCount('plank') + ' · +40 hull', dis: !invCount('plank'), why: 'You have no planks. Buy them at a shipyard.', fn: () => turn('plank') });
+    out.push({ label: 'Repair plank', sub: 'x' + plankCount() + ' · +' + plankHeal() + ' hull', dis: !plankCount(), why: 'You have no planks. Buy them at a shipyard.', fn: () => turn('plank') });
     out.push({ label: 'Back', sub: '', fn: () => { b.menu = 'main'; b.sel = 0; renderBattleUI(); } });
   }
   return out;
@@ -2574,7 +2574,7 @@ function turn(kind, arg) {
   else if (kind === 'ram') { const d = shipCannon() * 1.4 + shipMax() * .08; bq('Full sail! You ram the ' + b.F.name + '!', () => anim('ram', 'me', .5)); hitFoe(d, 'CRASH! ' + Math.round(d) + ' damage!'); if (!b.over) hitMe(d * .3, 'Your hull takes {d} recoil damage.'); gainXP('sailing', 15); }
   else if (kind === 'repair') { b.repairs++; const h = Math.round(shipMax() * (.18 + L('shipwright') * .004)); S.shipHp = Math.min(shipMax(), S.shipHp + h); bq('Your crew patches the hull! +' + h + ' hull.', () => { b.dMe = S.shipHp; renderBattleUI(); }); gainXP('shipwright', 20 + L('shipwright')); }
   else if (kind === 'evade') { b.me.evade = 1; bq('You swing hard to port and catch the wind!'); gainXP('navigation', 12); }
-  else if (kind === 'plank') { takeItem('plank'); S.shipHp = Math.min(shipMax(), S.shipHp + 40); bq('You hammer a plank over the damage. +40 hull.', () => { b.dMe = S.shipHp; renderBattleUI(); }); gainXP('shipwright', 8); }
+  else if (kind === 'plank') { const pk = bestPlank(), ph = plankHeal(); takeItem(pk); S.shipHp = Math.min(shipMax(), S.shipHp + ph); bq('You hammer ' + (ITEMS[pk].name.match(/^[AEIOU]/i) ? 'an ' : 'a ') + ITEMS[pk].name.toLowerCase() + ' over the damage. +' + ph + ' hull.', () => { b.dMe = S.shipHp; renderBattleUI(); }); gainXP('shipwright', 8 + Math.round(ph / 10)); }
   else if (kind === 'crew') {
     b.used[arg] = 1;
     if (arg === 'zoro') { b.me.board = .25; hitFoe(maxHit('sword') * 1.5, 'Zoro leaps across and slashes through their deck! "Three Sword Style!"'); }
@@ -10573,7 +10573,7 @@ function craftMake(r, want) {
   if (made && !addItem(r.out, made)) { r.need.forEach(([id, k]) => addItem(id, k * n)); toast('Your bag is full.'); return 0; }
   if (burnt) addItem('burnt', burnt);
   if (made) gainXP(r.skill, r.xp * made);
-  const verb = r.burn ? 'Cooked' : r.skill === 'medicine' ? 'Brewed' : r.smelt ? 'Smelted' : 'Forged';
+  const verb = r.burn ? 'Cooked' : r.bench ? 'Cut' : r.skill === 'medicine' ? 'Brewed' : r.smelt ? 'Smelted' : 'Forged';
   CQ.last = verb + ' ' + made.toLocaleString('en-US') + ' ' + ITEMS[r.out].name + (burnt ? ' (burnt ' + burnt.toLocaleString('en-US') + ')' : '') + '. +' + Math.round(r.xp * made).toLocaleString('en-US') + ' ' + SKN[r.skill] + ' XP';
   feed(CQ.last, '#7ef07e'); if (typeof sfx === 'function') sfx(r.skill === 'smithing' ? 'hit' : 'pickup', .1);
   saveGame(); renderMenu(); renderHotbar(); return made;
@@ -10590,7 +10590,7 @@ function craftPane() {
   const title = CQ.station === 'fire' ? 'Campfire · Cooking ' + L('cooking') + (skillOn('medicine') ? ' · Medicine ' + L('medicine') : '') : 'Forge · Smithing ' + L('smithing');
   let groups = '', cur = '';
   for (const x of list) {
-    const g = x.skill === 'smithing' ? (x.smelt ? 'Smelt' : 'Forge') : x.skill === 'medicine' ? 'Brew' : 'Cook';
+    const g = x.bench ? 'Cut planks' : x.skill === 'smithing' ? (x.smelt ? 'Smelt' : 'Forge') : x.skill === 'medicine' ? 'Brew' : 'Cook';
     if (g !== cur) { groups += (cur ? '</div>' : '') + '<h4 style="margin:8px 0 4px;color:#ff981f">' + g + '</h4><div class="cr-grid">'; cur = g; }
     const lock = craftLock(x), mx = craftMax(x);
     groups += '<div class="cr-c' + (x.key === (r && r.key) ? ' on' : '') + (lock ? ' lock' : '') + '" data-cr="' + x.key + '" title="' + esc(ITEMS[x.out].name) + '"><canvas data-icon="' + x.out + '" width="32" height="32"></canvas><i>' + (mx ? mx.toLocaleString('en-US') : '') + '</i><span>' + (L(x.skill) < x.lvl ? x.lvl : '') + '</span></div>';
@@ -10720,8 +10720,690 @@ talk = function (n) {
   }
   say([[N, S.faction === 'marine' ? 'Nma. A Marine ship? We can carve you a new figurehead.' : 'Nma. Let\'s see what you want built.']], () => openShipyard('design'));
 };
+// ---- v0.50: give crewmates gear by talking to them; a key for the Crew screen ----
+function gearScore(id) { const it = ITEMS[id] || {}; return SIG[id] ? 999 : (it.tier || 0) * 10 + (it.bonus || 0); }
+function crewGiveOptions(c) {
+  const r = crewRec(c), out = [];
+  for (const k of ['weapon', 'tool', 'outfit']) {
+    if (!slotOpen(c, k)) continue;
+    const cur = r.gear[k], ids = [...new Set(S.inv.map(i => i.id))].filter(id => gearOK(c, id, k) && id !== cur).sort((a, b) => gearScore(b) - gearScore(a));
+    if (!ids.length) continue;
+    const best = ids[0], up = !cur || gearScore(best) > gearScore(cur);
+    out.push({ label: 'Give ' + ITEMS[best].name + ' (' + k + (cur ? ', replaces ' + ITEMS[cur].name : '') + ')' + (up ? ' ▲' : ''), fn: () => { crewEquip(c, k, best); say([[CREW[c].name, up ? 'This is great. Thanks, captain!' : 'If you say so, captain.']]); } });
+  }
+  return out;
+}
+var CREWFOCUS = null;
+function openCrewFor(c) { CREWFOCUS = c; openMenu('crew'); }
+function shipCrewTalk(n) {
+  const c = n.crew, lines = { zoro: 'Zzz... huh? Point me at something to cut.', nami: 'The weather\'s changing. I can feel it.', usopp: 'The great Captain Usopp is guarding the ship! ...From the inside.', sanji: 'Hungry, captain? The galley\'s always open.', chopper: 'Tell me if you get hurt! I\'m a doctor!', robin: 'This ship has a nice atmosphere. I like it.', franky: 'This ship is SUUUPER! I keep her in top shape.', brook: 'Yohohoho! May I see your panties? ...Just kidding.' }[c] || 'Ready when you are, captain.';
+  const opts = crewGiveOptions(c), lv = crewLv(c), locked = ['weapon', 'outfit'].filter(k => !slotOpen(c, k)).map(k => (k === 'weapon' ? 'weapon' : 'outfit') + ' slot at crew level ' + slotLv[k]);
+  const hint = opts.length ? '' : ' (Nothing in your bag fits ' + CREW[c].name + ' right now: tools must match their job (' + crewRole(c) + ')' + (locked.length ? '; ' + locked.join(', ') : '') + '. Crew level ' + lv + '.)';
+  opts.push({ label: 'Gear, fruit and training…', fn: () => openCrewFor(c) });
+  if (islandHere()) opts.push(...crewJobOptions(c));
+  opts.push({ label: 'Carry on', fn: null });
+  ask(lines + hint, opts, CREW[c].name);
+}
+// Crew screen hotkey (X by default)
+(function () {
+  const g = ACTIONS.find(x => x[0] === 'Menus'); if (!g || ACT.crew) return;
+  const entry = ['crew', 'Crew', ['KeyX']]; const i = g[1].findIndex(a => a[0] === 'log'); g[1].splice(i + 1, 0, entry); ACT.crew = entry;
+  if (!BIND.crew) BIND.crew = [COMBO.KeyX ? '' : 'KeyX', '']; bindIndex();
+  direct.crew = () => { if (!S) return; if (mode === 'menu' && menuTab === 'crew') { closeMenu(); return; } if (mode === 'play' || mode === 'menu') openMenu('crew'); };
+})();
+var _renderMenuAZ = renderMenu;
+renderMenu = function () {
+  _renderMenuAZ();
+  const mn = $('#menu'); if (!mn) return;
+  const k = keyLabel('crew'); mn.querySelectorAll('button').forEach(b => { if (!b.closest('.pane') && /^Crew( \(.*\))?$/.test(b.textContent.trim())) b.textContent = 'Crew' + (k ? ' (' + k + ')' : ''); });
+  if (menuTab === 'crew' && CREWFOCUS) {
+    const el = mn.querySelector('[data-cslot^="' + CREWFOCUS + '|"]'), card = el && el.closest('.sk'); CREWFOCUS = null;
+    if (card) { card.style.outline = '3px solid #f8d030'; card.style.borderRadius = '8px'; try { card.scrollIntoView({ block: 'center' }); } catch (e) { } }
+  }
+};
+// ---- v0.51: swords look like swords, fists look like fists; Two-Sword and Three-Sword Style ----
+// Swords: blades drawn in hand that sweep through the slash, with a crescent trail; sheathed at the hip when idle.
+// Martial arts: jab, cross, then a kick, with the fist or foot actually reaching out and an impact burst.
+var SWING = null, TRAILS = [];
+function swordsInBag(exclude) { return [...new Set(S.inv.map(i => i.id))].filter(id => ITEMS[id] && ITEMS[id].type === 'weapon' && ITEMS[id].w === 'sword' && !exclude.includes(id)).sort((a, b) => (ITEMS[b].bonus || 0) - (ITEMS[a].bonus || 0)); }
+function swordSet() {
+  const w = weapon(); if (!w || w.w !== 'sword') return [];
+  const set = [S.equip], want = Math.min(swordStyleN(), 1 + (S.flags.nitoryu ? 1 : 0) + (S.flags.santoryu ? 1 : 0));
+  for (const id of swordsInBag([S.equip])) { if (set.length >= want) break; set.push(id); }
+  return set;
+}
+function swordStyleN() { return S.flags.swordStyle || 1; }
+function activeSwords() { return swordSet().length; }
+function skinCol() { const l = S.look || (typeof defaultLook === 'function' ? defaultLook(S.race, S.faction) : null); return (l && l.skin) || [250, 208, 170]; }
+var _basicAttackBA = basicAttack;
+basicAttack = function () {
+  const before = P.atk, wt = wtype();
+  if (wt === 'sword' && activeSwords() > 1 && !(P.atk > 0 || P.roll > 0 || P.fishing || P.stun > 0)) return multiSwordAttack();
+  const n0 = world.fx.length; _basicAttackBA();
+  if (P.atk > 0 && before <= 0 && wt !== 'gun') {
+    const f = world.fx[world.fx.length - 1]; if (world.fx.length > n0 && f && f.type === 'slash') world.fx.pop();
+    SWING = { kind: wt === 'fist' ? 'fist' : 'sword', combo: P.combo, ang: Math.atan2(aim.y, aim.x), t: 0, dur: Math.max(.16, P.atk), n: 1, haki: P.arm };
+    if (wt !== 'fist') TRAILS.push({ ang: SWING.ang, dir: P.combo === 2 ? -1 : 1, t: 0, dur: .22, r: P.combo === 3 ? 26 : 21, w: P.combo === 3 ? 5 : 4, haki: P.arm, thrust: P.combo === 3 });
+    else TRAILS.push({ fist: true, ang: SWING.ang, t: 0, dur: .18, kick: P.combo === 3, haki: P.arm });
+  }
+};
+function multiSwordAttack() {
+  updateAim(); faceAim();
+  const set = swordSet(), n = set.length, w = weapon(), slow = w && w.slow ? w.slow : 1;
+  P.combo = (P.atkN > 0 && P.combo < 3) ? P.combo + 1 : 1;
+  const ang = Math.atan2(aim.y, aim.x), base = maxHit('sword'), bonusOf = id => (ITEMS[id] && ITEMS[id].bonus) || 1;
+  let dmg, arc, reach, kb;
+  if (n === 2) { // Nitoryu: quick alternating cuts, the third is a cross slash with both blades
+    P.atk = .2 * slow * bondSpeedMul(); P.atkN = .5 * slow;
+    const side = P.combo === 2 ? set[1] : set[0];
+    dmg = P.combo === 3 ? Math.round(base * 1.45) : Math.round(base * (.62 + .38 * Math.min(1.2, bonusOf(side) / bonusOf(set[0]))));
+    arc = P.combo === 3 ? 150 : 120; reach = 25; kb = P.combo === 3 ? 2 : 1;
+  } else { // Santoryu: three blades, wide sweeps; the third is a whirling triple cut
+    P.atk = .28 * slow * bondSpeedMul(); P.atkN = .58 * slow;
+    dmg = Math.round(base * (P.combo === 3 ? 1.9 : 1.3)); arc = P.combo === 3 ? 220 : 150; reach = P.combo === 3 ? 30 : 27; kb = P.combo === 3 ? 2.4 : 1.3;
+  }
+  meleeArc(reach + reachBonus(), arc, dmg, 'sword', kb);
+  SWING = { kind: 'sword', combo: P.combo, ang, t: 0, dur: Math.max(.16, P.atk), n, haki: P.arm };
+  if (n === 2) {
+    if (P.combo === 3) { TRAILS.push({ ang, dir: 1, t: 0, dur: .24, r: 24, w: 4, haki: P.arm, off: -.35 }, { ang, dir: -1, t: 0, dur: .24, r: 24, w: 4, haki: P.arm, off: .35 }); }
+    else TRAILS.push({ ang, dir: P.combo === 2 ? -1 : 1, t: 0, dur: .2, r: 21, w: 4, haki: P.arm });
+  } else {
+    if (P.combo === 3) TRAILS.push({ ang, dir: 1, t: 0, dur: .3, r: 30, w: 5, haki: P.arm, spin: true });
+    else for (const o of [-.3, 0, .3]) TRAILS.push({ ang: ang + o, dir: P.combo === 2 ? -1 : 1, t: 0, dur: .22, r: 20 + Math.abs(o) * 10, w: 3, haki: P.arm });
+  }
+  if (typeof sfx === 'function') sfx('slash', .04);
+}
+function bladeCol(id) { const it = ITEMS[id] || {}; const c = it.col || [220, 225, 235]; return 'rgb(' + Math.min(255, c[0] + 40) + ',' + Math.min(255, c[1] + 40) + ',' + Math.min(255, c[2] + 40) + ')'; }
+function drawBlade(x, y, a, len, col, hilt) {
+  const ex = x + Math.cos(a) * len, ey = y + Math.sin(a) * len;
+  ctx.strokeStyle = '#30303a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey); ctx.stroke();
+  ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * 3, y + Math.sin(a) * 3); ctx.lineTo(ex, ey); ctx.stroke();
+  R(ctx, Math.round(x - 1.5), Math.round(y - 1.5), 3, 3, hilt || '#3a2a20');
+  R(ctx, Math.round(x + Math.cos(a) * 3 - 2 + Math.cos(a + 1.57) * 0), Math.round(y + Math.sin(a) * 3 - 2), 4, 4, '#c8a040');
+}
+var _playerOverlayBA = playerOverlay;
+playerOverlay = function (now) {
+  _playerOverlayBA(now);
+  if (!S || P.burrow || P.vslide > 0) return;
+  const dt = 1 / 60, wt = wtype(), set = wt === 'sword' ? swordSet() : [];
+  for (const t of TRAILS) t.t += dt; TRAILS = TRAILS.filter(t => t.t < t.dur);
+  if (SWING) { SWING.t += dt; if (SWING.t > SWING.dur + .05) SWING = null; }
+  const cx = P.x, cy = P.y - 13, lift = (P.jump > 0 ? Math.sin((1 - P.jump / .55) * Math.PI) * 26 : 0) + (typeof flyLift === 'function' ? flyLift(now) : 0), y0 = cy - lift;
+  // trails
+  for (const t of TRAILS) {
+    const k = t.t / t.dur, al = 1 - k;
+    if (t.fist) {
+      const reach = t.kick ? 16 : 13, hx = cx + Math.cos(t.ang) * reach, hy = y0 + (t.kick ? 6 : 0) + Math.sin(t.ang) * reach;
+      ctx.strokeStyle = t.haki ? 'rgba(60,30,90,' + al + ')' : 'rgba(255,240,200,' + al + ')'; ctx.lineWidth = 2;
+      for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + k; const r0 = 3 + k * 4, r1 = 6 + k * 8; ctx.beginPath(); ctx.moveTo(hx + Math.cos(a) * r0, hy + Math.sin(a) * r0); ctx.lineTo(hx + Math.cos(a) * r1, hy + Math.sin(a) * r1); ctx.stroke(); }
+      ctx.strokeStyle = 'rgba(255,255,255,' + al * .6 + ')'; ctx.lineWidth = 1;
+      for (const o of [-4, 0, 4]) { const px = -Math.sin(t.ang) * o, py = Math.cos(t.ang) * o; ctx.beginPath(); ctx.moveTo(cx + px + Math.cos(t.ang) * 4, y0 + py + Math.sin(t.ang) * 4); ctx.lineTo(hx + px - Math.cos(t.ang) * 4, hy + py - Math.sin(t.ang) * 4); ctx.stroke(); }
+      continue;
+    }
+    const base = t.ang + (t.off || 0), col = t.haki ? [70, 40, 110] : [235, 245, 255];
+    if (t.spin) { ctx.strokeStyle = 'rgba(' + col.join(',') + ',' + al + ')'; ctx.lineWidth = t.w; ctx.beginPath(); ctx.arc(cx, y0, t.r, base + k * 6, base + k * 6 + 4.2); ctx.stroke(); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, y0, t.r - 7, base - k * 6, base - k * 6 + 3.5); ctx.stroke(); continue; }
+    if (t.thrust) { const len = 10 + k * 22; ctx.strokeStyle = 'rgba(' + col.join(',') + ',' + al + ')'; ctx.lineWidth = t.w; ctx.beginPath(); ctx.moveTo(cx + Math.cos(base) * 8, y0 + Math.sin(base) * 8); ctx.lineTo(cx + Math.cos(base) * (8 + len), y0 + Math.sin(base) * (8 + len)); ctx.stroke(); }
+    const a0 = base - 1.15 * t.dir, a1 = base - 1.15 * t.dir + 2.3 * t.dir * Math.min(1, k * 1.6), lo = Math.min(a0, a1), hi = Math.max(a0, a1);
+    for (let i = 0; i < 3; i++) { ctx.strokeStyle = 'rgba(' + col.join(',') + ',' + (al * (1 - i * .3)) + ')'; ctx.lineWidth = Math.max(1, t.w - i * 1.3); ctx.beginPath(); ctx.arc(cx, y0, t.r - i * 3, lo, hi); ctx.stroke(); }
+  }
+  if (P.swim || P.fishing) return;
+  // weapons in hand / at the hip
+  if (wt === 'sword' && set.length) {
+    const swinging = SWING && SWING.kind === 'sword', facing = P.dir === 'left' ? -1 : 1;
+    if (swinging) {
+      const k = Math.min(1, SWING.t / SWING.dur), dir = SWING.combo === 2 ? -1 : 1;
+      const a = SWING.combo === 3 && SWING.n === 1 ? SWING.ang : SWING.ang - 1.15 * dir + 2.3 * dir * k;
+      const hx = cx + Math.cos(SWING.ang) * 5, hy = y0 + 3 + Math.sin(SWING.ang) * 4;
+      if (SWING.n === 1) drawBlade(hx, hy, a, SWING.combo === 3 ? 19 + k * 4 : 17, bladeCol(set[0]));
+      else if (SWING.n === 2) { const b = SWING.combo === 3 ? SWING.ang + (k - .5) * 1.4 : a; drawBlade(hx, hy, b, 16, bladeCol(set[0])); drawBlade(hx - 3 * facing, hy + 2, SWING.combo === 3 ? SWING.ang - (k - .5) * 1.4 : SWING.ang - (a - SWING.ang) * .6, 15, bladeCol(set[1])); }
+      else { const spin = SWING.combo === 3 ? k * 6.3 : 0; drawBlade(hx, hy, a + spin, 16, bladeCol(set[0])); drawBlade(hx - 3 * facing, hy + 2, a - .5 + spin, 15, bladeCol(set[1])); drawBlade(cx + 2 * facing, y0 - 6, (facing > 0 ? 0 : Math.PI) + Math.sin(k * 3) * .15 + spin, 13, bladeCol(set[2])); }
+    } else {
+      // sheathed at the hip; the third sword sits in the mouth only while fighting, so it's sheathed too
+      const hipX = P.dir === 'left' ? cx + 5 : P.dir === 'right' ? cx - 6 : cx + 6, hipY = y0 + 6;
+      set.forEach((id, i) => { const ox = i * 2 * (P.dir === 'left' ? -1 : 1), a = P.dir === 'up' ? -2.3 : P.dir === 'left' ? -0.7 + Math.PI : 0.7 + (P.dir === 'down' ? .3 : 0); const sx = hipX + ox, sy = hipY + i; ctx.strokeStyle = ['#202028', '#e8e8f0', '#30302a'][i] || '#202028'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + Math.cos(a) * 12, sy + Math.sin(a) * 12); ctx.stroke(); R(ctx, Math.round(sx - Math.cos(a) * 4 - 1), Math.round(sy - Math.sin(a) * 4 - 1), 2, 2, '#c8a040'); });
+    }
+  } else if (wt === 'fist' && SWING && SWING.kind === 'fist') {
+    const k = SWING.t / SWING.dur, ext = Math.sin(Math.min(1, k) * Math.PI), kick = SWING.combo === 3, side = SWING.combo === 2 ? 1 : -1;
+    const reach = (kick ? 15 : 12) * ext, perp = side * 3, sx = cx - Math.sin(SWING.ang) * perp, sy = y0 + (kick ? 7 : 1) + Math.cos(SWING.ang) * perp;
+    const hx = sx + Math.cos(SWING.ang) * reach, hy = sy + Math.sin(SWING.ang) * reach, c = skinCol(), col = 'rgb(' + c.join(',') + ')';
+    ctx.strokeStyle = kick ? '#3a3a50' : col; ctx.lineWidth = kick ? 4 : 3; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(hx, hy); ctx.stroke();
+    R(ctx, Math.round(hx - 2.5), Math.round(hy - 2.5), 5, 5, SWING.haki ? '#2a1838' : kick ? '#5a3a28' : col); R(ctx, Math.round(hx - 2.5), Math.round(hy - 2.5), 5, 1, 'rgba(0,0,0,.35)');
+  }
+};
+// ---- learning the styles ----
+function canLearnStyle(n) { return n === 2 ? !S.flags.nitoryu && L('sword') >= 40 : !S.flags.santoryu && S.flags.nitoryu && L('sword') >= 70; }
+function learnStyle(n, teacher) {
+  if (n === 2) S.flags.nitoryu = 1; else S.flags.santoryu = 1;
+  S.flags.swordStyle = n; saveGame();
+  say([[teacher, n === 2 ? 'Two swords: one to attack, one to defend, then both at once. Don\'t think. Cut.' : 'The third blade goes in your mouth. Your jaw has to be as strong as your arms. ...Now you\'re a real swordsman.'],
+    'You learned ' + (n === 2 ? 'Two-Sword Style (Nitoryu)' : 'Three-Sword Style (Santoryu)') + '! Pick your sword style in the Bag. It uses your equipped sword plus your best other swords in the bag.']);
+}
+var _shipCrewTalkBA = shipCrewTalk;
+shipCrewTalk = function (n) {
+  if (n && n.crew === 'zoro') { const k = canLearnStyle(2) ? 2 : canLearnStyle(3) ? 3 : 0;
+    if (k) { ask('Zoro looks at the sword on your hip. "You\'ve gotten stronger. Want me to teach you ' + (k === 2 ? 'Two-Sword Style' : 'Three-Sword Style') + '?"', [{ label: 'Teach me', fn: () => learnStyle(k, 'Zoro') }, { label: 'Something else', fn: () => _shipCrewTalkBA(n) }], 'Zoro'); return; } }
+  return _shipCrewTalkBA(n);
+};
+var STYLE_FEE = { 2: 80000, 3: 450000 };
+var _talkBA = talk;
+talk = function (n) {
+  if (n && n.id === 'ipponmatsu' && S && (canLearnStyle(2) || canLearnStyle(3))) {
+    const k = canLearnStyle(2) ? 2 : 3, fee = STYLE_FEE[k], name = k === 2 ? 'Two-Sword Style' : 'Three-Sword Style';
+    ask('Ipponmatsu: "You carry yourself like a real swordsman. I knew a young man once who fought with three blades... I can teach you ' + name + ', for ฿' + fee.toLocaleString('en-US') + '."' + (hasCrew('zoro') ? ' (Zoro would teach you for free.)' : ''),
+      [{ label: 'Learn ' + name + ' (฿' + fee.toLocaleString('en-US') + ')', fn: () => { if (S.berries < fee) { toast('Not enough berries.'); return; } S.berries -= fee; learnStyle(k, 'Ipponmatsu'); } }, { label: 'Browse swords', fn: () => _talkBA(n) }, { label: 'Leave', fn: null }], 'Ipponmatsu');
+    return;
+  }
+  return _talkBA(n);
+};
+// Sword style picker in the Bag
+var _renderMenuBA = renderMenu;
+renderMenu = function () {
+  _renderMenuBA();
+  const mn = $('#menu'); if (!mn || menuTab !== 'bag' || !S || !(S.flags.nitoryu || S.flags.santoryu)) return;
+  const row = mn.querySelector('#bUneq') ? mn.querySelector('#bUneq').closest('.sk') : mn.querySelector('.pane .sk'); if (!row || mn.querySelector('#swStyle')) return;
+  const max = S.flags.santoryu ? 3 : 2, cur = swordStyleN(), set = swordSet(), names = { 1: 'One sword', 2: 'Two swords', 3: 'Three swords' };
+  const d = document.createElement('div'); d.id = 'swStyle'; d.className = 'sk'; d.style.cssText = 'margin:-4px 0 10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px';
+  d.innerHTML = '<b>Sword style:</b>' + [1, 2, 3].filter(k => k <= max).map(k => '<button class="btn mini" data-sws="' + k + '" style="' + (cur === k ? 'background:#f8d030' : '') + '">' + names[k] + '</button>').join('') +
+    '<span style="color:#707080">' + (weapon() && weapon().w === 'sword' ? 'Using: ' + set.map(id => esc(ITEMS[id].name)).join(' + ') + (set.length < cur ? ' · carry ' + (cur - set.length) + ' more sword' + (cur - set.length > 1 ? 's' : '') + ' in your bag' : '') : 'Equip a sword to use it.') + '</span>';
+  row.parentNode.insertBefore(d, row.nextSibling);
+  d.querySelectorAll('[data-sws]').forEach(b => b.onclick = () => { S.flags.swordStyle = +b.dataset.sws; saveGame(); renderMenu(); });
+};
+// ---- v0.52: Sailing, Old School RuneScape style. Navigation and Shipwright are now part of Sailing (everyone starts fresh) ----
+// 1. One skill. Old Navigation/Shipwright XP sources feed Sailing; anything that reads those levels reads Sailing.
+(function () { for (const k of ['navigation', 'shipwright']) { const i = SKILLS.findIndex(s => s[0] === k); if (i >= 0) SKILLS.splice(i, 1); } })();
+function sailMirror() {
+  if (!S || !S.xp) return;
+  for (const k of ['navigation', 'shipwright']) { const d = Object.getOwnPropertyDescriptor(S.xp, k); if (d && d.get) continue;
+    try { Object.defineProperty(S.xp, k, { get() { return this.sailing || 0; }, set(v) { }, enumerable: false, configurable: true }); } catch (e) { S.xp[k] = S.xp.sailing || 0; } }
+}
+var _gainXPBB = gainXP;
+gainXP = function (skill, amt) { if (skill === 'navigation' || skill === 'shipwright') skill = 'sailing'; const r = _gainXPBB(skill, amt); if (skill === 'sailing') sailMirror(); return r; };
+function sailMigrate() {
+  if (!S || !S.flags || S.flags.sail2) return; S.flags.sail2 = 1;
+  const had = (S.xp.sailing || 0) + (S.xp.navigation || 0) + (S.xp.shipwright || 0) > 0;
+  for (const k of ['navigation', 'shipwright']) { const d = Object.getOwnPropertyDescriptor(S.xp, k); if (d && d.get) delete S.xp[k]; }
+  S.xp.sailing = 0; sailMirror(); saveGame();
+  if (had) setTimeout(() => say(['Sailing has been rebuilt. Navigation and Shipwright are now part of one Sailing skill, and everyone starts again at level 1.',
+    'Train it at the workbench on your ship (cut lumber into planks), with port tasks on notice boards, by salvaging shipwrecks and charting the seas. Your ship and its upgrades stay as they are.']), 800);
+}
+var _toastBB = toast; toast = function (t) { return _toastBB(typeof t === 'string' ? t.replace(/([Nn]eeds?) Shipwright/g, '$1 Sailing').replace(/Shipwright (\d+)/g, 'Sailing $1') : t); };
 
-Object.assign(window.__fl, { brewAll, BOOK, CREW, FRUITS, SEAS, BREW, forgeMenu, smeltAll, forge, RECIPES, excavate, readPG, openBox, steal, knockUp, cloudFall, SPOTS, hurtPlayer, buyPart, J_PRESETS, SHIPPARTS, drawJolly, drawShipCustom, refreshPlayerSprite, defaultLook, customLook, shipCanvas, atYard, setStyleSub: v => { styleSub = v; }, commission, launchShip, setSpec: v => { buildSpec = v; }, getSpec: () => buildSpec, shipMax, shipSpeed, crewCap, shipName, seaHostile, SIZES, WOODS, specMax, specSpeed, dayNow, battleOpts, turn, startBattle, FOES, rollRare, foundRare, offerRare, rareDay, pickRare, RARE, RARE_CH, useTechFx, takeFruit, treeInspect, fruitBagSection, fruitDetail, placeFruit, setFruitSel: v => { fruitSel = v; }, bagEat, bagStore, bagSell, plotMenu, searchChest: () => searchChest(), startFly, stopFly, flyInfo, canFly, pSolidAt, makeIcon, iconMotif, techTile, techPane, lockReason, renderHotbar, ICONS, setTechTab: v => { techTab = v; }, buildProps, spawnTownsfolk, TOWNS, skyWalkSecs, boardPane, waterFx, free, boardShip, leaveShip, galleyMenu, cookMeal, eatMeal, MEALS, assignJob, finishJobs, jobTick, gymMenu, gymBank, offlineGym, ORDERS, currentGoal, logPane, instructorTalk, makeShipMap, buffMul, GL_ORDER, maxHP, reverseMountain, enterSea, fm, fmBuy, fmFree, fmPointsTotal, fmSpent, buildTC, syncFruitBar, useFSlot, sigEditor, sigSave, setSigDraft: v => { sigDraft = v; }, getSigDraft: () => sigDraft, registerSigs, natureFx, fmRespec, VARIANTS, MODS, shapeOf, fruitTreePane2, genJobs, acceptJob, activeJobs, jobReward, turnInHere, jobsPaneHTML, abandonJob, boardIslands, turnInJob, groundsEnsure, GCFG, HFAM, BEAST, sellTrophies, trophyValue, hunterLogHTML, slayerMul, cbLv, makeBeast, killEnemy, txtBegin, hudPeek, toggleHelp, TXT, lotteryRoll, applyLottery, LTIER, NEWF, lotteryScreen, setLOT, fruitElsewhere, refreshUnlocks, fmTrees, fsAdd, fsRemove, fmA, fsTotalCost, fmDerive, fmFree, fmPointsTotal, FSPEC, fmHitMul, fmTick, fmSecondWind, fmReach, fmAggroMul, fmSailMul, fmGatherMul, natureFx, fmHpMul, sigSlots, buildTC, fsAll, fsCanAdd, fsLoc, feedWeapon, registerWeaponFruits, useWeaponFruit, readSlot, slotKey, showSlots, setSlot: i => { SLOT = i; }, getSlot: () => SLOT, barsTick, techReady, saveGame, say, showTitle, ALLF, trueRand, ZFORM, zFullSprite, zHybridSprite, cycleForm, zForm, zoanFx, isZoan, PLAN, themeOf, VFX, VRING, VSLASH, vfxTick, drawVFX, shapeOf, kibiTame, tameable, petsEnter, barMove, barDropTech, syncFruitBar, useSlot, useFSlot, aoe0, markHopefuls, hire, recruits, registerRecruits, recFx, recXP, crewCard, crewCap, talk7, CREW, fmSailMul, hydraSprite, drawHydras, POOLS, BODYF, bodySprite, startBody, fruitDefense, hasHaki, isSharp, isLogiaUser, hurtPlayer, shoot0, speed, NATURE, XPT, spawnEnemy, currentGoal, recFx, saltThrow, nightmare, openShipyard, sdBlockers, YARD, toast, openCraft, craftRecipes, craftMake, craftMax, craftLock, CQ, feed, brewAll, smeltAll, cookAll, reelIn, SUPPLY, gatherPatch, patchReady, fishHere, buildProps, jobYield, forgeMenu, useItem, interactables, RECIPES, BREW, FISH, fate, fateChoice, priceMul, infamy, buyPrice, requisitionMenu, enterSea, LETGO, killEnemy, keptHint, KEEPS_FRUIT, sellPrice, buyN, sellN, shopQty, SQ, shopPane, openShop, parseAmt, moveBerries, depositBag, bankSort, stashCap, vaultCap, rsQty, VQ, mk, BIND, ACT, bindDefaults, bindSave, comboName, keyLabel, DISP, settingsPane, helpText, getBind: () => BIND, setBind: v => { BIND = v; bindSave(); }, plankTick, boardShip, leaveShip, assignJob, auRender, AU, MUS, TRACKS, buildSong, musicFor, sfx, SFX, audioPane, chooserScreen, fruitPicker, showCreate, pickable, getSD: () => SD, setSD: v => { SD = v; }, sdInit, sdQuote, sdCommit, sdIsNew, SHIP_PRESETS, GENERIC_BOATS, buyGenericBoat, issueMarineShip, marineSpec, specMax, specSpeed, specCost, specMats, launchShip, drawShipCustom, creatorPane, useTech, speed, renderMenu, closeMenu, transportMenu, transportDests, takeTransport, marineNoShip, openVault, vaultMove, vaultOf, lunarWings, nekoTick, seaMenu, recruit, flyInfo, flyTick, drawWorldMap, worldPane, SEAS, updateSea, buildSeaBg, expandIsland, isoOf, wildTick, migrateIslandSave, BOULDERS, TERR, ISLANDS, getMap, MAPS, weakText, weakFx, fruitDefense, damageEnemy, KEYSHIFT, moriQ, moriCast, moriTick, moriFx, rootR, uproot, hurtPlayer, zAirborne, wingTick, shadowSprites, pSolidAt, pFree, onWaterTile, kageSteal, kageQ, sunTick, moriaTick, STORY, CREW, isNight, talk, damageEnemy, toggleFollow, crewFollowers, spawnFollowers, crewMaxHP, crewKO, ragnirDown, elbaphTalk, ragnirWorthy, ETYPES, ZFORM, zStats, petsEnter, masteryXP, fsAdd, withWeapon, wfEq, registerWeaponFruits, useWeaponFruit, fmTrees, addPZone, spawnPet, kiloThornMul, kiloLeapStart, feedWeapon, zoanFx, natureFx, kiloW, kiloSet, kiloShift, kiloFx, kiloAbsorb, bondLv, bondHit, bondAdd, bondPoints, livingWeapon, petStance, setPetStance, petGrab, flav, KEYMAP, SHOPS, recFx, crewJobOptions, crewHasFruit, fruitElsewhere, leaveToSea, registerRecruits, crewRec, crewXP, crewPower, crewEquip, feedCrewFruit, promote, promoCost, canPromote, crewReady, crewDies, crewShipwreck, crewJobRisk, crewJobMul, jobHrs, repInfo, repVal, memorialMenu, poseTarget, giveEternal, drawLogPose, crewGearDrop, crewFrame, sigUnlocked, CGEAR, SIG, PAIRS, crewPair, fruitB, crewCard, deathChance, tagY, uiScale, applyUiScale, setFbarCollapsed, fbarCollapsed, bodySprite, pFree, canEat, eatAny, eatSecond, withFruit, toggleBurrow, surfaceUp, earthRoad, zStats, zFruit, wildPick, wildChance, rollRare, oshiCast, wallAt, techReady, fruitTechIds, fm, LTIER });
+// 2. Planks: better wood, better repairs. Cut them at a workbench.
+Object.assign(ITEMS, {
+  oak_plank: { name: 'Oak plank', type: 'shipfix', heal: 80, icon: 'plank', col: [170, 110, 60], price: 600, desc: 'Use during a ship battle to restore 80 hull.' },
+  teak_plank: { name: 'Teak plank', type: 'shipfix', heal: 130, icon: 'plank', col: [150, 80, 50], price: 1300, desc: 'Use during a ship battle to restore 130 hull.' },
+  ironwood_plank: { name: 'Ironwood plank', type: 'shipfix', heal: 200, icon: 'plank', col: [100, 86, 76], price: 2600, desc: 'Use during a ship battle to restore 200 hull.' },
+  adam_plank: { name: 'Adam plank', type: 'shipfix', heal: 320, icon: 'plank', col: [220, 160, 80], price: 16000, desc: 'Use during a ship battle to restore 320 hull.' },
+});
+var PLANKS = ['adam_plank', 'ironwood_plank', 'teak_plank', 'oak_plank', 'plank'];
+function bestPlank() { return PLANKS.find(id => invCount(id) > 0) || 'plank'; }
+function plankCount() { return PLANKS.reduce((a, id) => a + invCount(id), 0); }
+function plankHeal() { return (ITEMS[bestPlank()] || {}).heal || 40; }
+var BENCH = [
+  { out: 'plank', need: [['pine_lumber', 1]], lvl: 1, xp: 15 },
+  { out: 'oak_plank', need: [['oak_lumber', 1]], lvl: 15, xp: 35 },
+  { out: 'teak_plank', need: [['teak_lumber', 1]], lvl: 30, xp: 62 },
+  { out: 'ironwood_plank', need: [['ironwood', 1]], lvl: 45, xp: 100 },
+  { out: 'adam_plank', need: [['adam_wood', 1]], lvl: 60, xp: 160 },
+];
+var _craftRecipesBB = craftRecipes;
+craftRecipes = function (station) {
+  if (station !== 'bench') return _craftRecipesBB(station);
+  return BENCH.map((r, i) => ({ key: 'w:' + i, out: r.out, need: r.need, lvl: r.lvl, skill: 'sailing', xp: r.xp, bench: true }));
+};
+var _craftPaneBB = craftPane;
+craftPane = function () { const h = _craftPaneBB(); return CQ.station === 'bench' ? h.replace(/Forge · Smithing \d+/, 'Workbench · Sailing ' + L('sailing')) : h; };
+// a workbench on every ship deck
+var _makeShipMapBB = makeShipMap;
+makeShipMap = function () {
+  const m = _makeShipMapBB(), mt = (m.stations || []).find(s => s.id === 'maptable'), helm = (m.stations || []).find(s => s.id === 'helm');
+  if (!mt || !helm) return m;
+  const fx = Math.round((helm.x + mt.x) / 2), fy = mt.y;
+  addObj(m, { x: fx - 16, y: fy - 28, w: 32, h: 32, base: fy + 2, draw: c => { E(c, 2, 27, 30, 32, 'rgba(20,20,30,.3)'); BX(c, 2, 14, 28, 8, '#8a5a34'); R(c, 4, 22, 3, 8, '#6e4628'); R(c, 25, 22, 3, 8, '#6e4628'); R(c, 6, 10, 12, 4, '#e0c090'); R(c, 20, 8, 2, 7, '#808090'); R(c, 18, 7, 6, 2, '#a0a0b0'); }, solid: [[fx - 9, fy - 4, 18, 6]] });
+  m.stations.push({ id: 'bench', label: 'Workbench (cut planks)', x: fx, y: fy, fn: () => openCrafting('bench') });
+  return m;
+};
+function openCrafting(st) { CQ.station = st; CQ.last = ''; const list = craftRecipes(st); if (!list.some(r => r.key === CQ.sel)) { const f = list.find(r => !craftLock(r)) || list[0]; CQ.sel = f ? f.key : null; } openMenu('craft'); }
+
+// 3. Ship facilities, installed at shipyards (Loguetown, Galley-La). Sailing level gates them.
+Object.assign(ITEMS, {
+  f_cargo1: { name: 'Cargo hold I', type: 'upgrade', up: 'cargo', tier: 1, req: ['sailing', 5], price: 3000, icon: 'chest', col: [160, 120, 70], desc: 'Carry 2 crates for courier tasks (1 without a hold).' },
+  f_cargo2: { name: 'Cargo hold II', type: 'upgrade', up: 'cargo', tier: 2, req: ['sailing', 25], price: 20000, icon: 'chest', col: [160, 120, 70], desc: 'Carry 4 crates for courier tasks.' },
+  f_cargo3: { name: 'Cargo hold III', type: 'upgrade', up: 'cargo', tier: 3, req: ['sailing', 50], price: 90000, icon: 'chest', col: [160, 120, 70], desc: 'Carry 6 crates for courier tasks.' },
+  f_hook1: { name: 'Salvaging hook', type: 'upgrade', up: 'hook', tier: 1, req: ['sailing', 15], price: 8000, icon: 'rod', col: [150, 150, 160], desc: 'Salvage shipwrecks at sea (Sailing 15+ wrecks).' },
+  f_hook2: { name: 'Heavy salvaging hook', type: 'upgrade', up: 'hook', tier: 2, req: ['sailing', 45], price: 60000, icon: 'rod', col: [120, 120, 130], desc: 'Salvage deep wrecks (Sailing 55+ wrecks) and haul more from every wreck.' },
+  f_net1: { name: 'Trawling net', type: 'upgrade', up: 'net', tier: 1, req: ['sailing', 20], price: 10000, icon: 'fish', col: [200, 200, 180], desc: 'Catch fish while you sail.' },
+  f_net2: { name: 'Deep-sea net', type: 'upgrade', up: 'net', tier: 2, req: ['sailing', 55], price: 80000, icon: 'fish', col: [120, 160, 200], desc: 'Catch more, and better, fish while you sail.' },
+});
+['shipyard', 'galley'].forEach(k => { if (SHOPS[k]) ['f_cargo1', 'f_cargo2', 'f_hook1', 'f_net1'].concat(k === 'galley' ? ['f_cargo3', 'f_hook2', 'f_net2'] : []).forEach(id => { if (!SHOPS[k].stock.includes(id)) SHOPS[k].stock.push(id); }); });
+['shipyard', 'galley', 'store'].forEach(k => { if (SHOPS[k] && !SHOPS[k].stock.includes('pine_lumber')) SHOPS[k].stock.push('pine_lumber'); });
+if (SHOPS.shipyard) ['oak_lumber'].forEach(id => { if (!SHOPS.shipyard.stock.includes(id)) SHOPS.shipyard.stock.push(id); });
+function cargoCap() { return [1, 2, 4, 6][S.shipUp.cargo || 0]; }
+
+// 4. Port tasks on notice boards: courier (carry crates to another island) and bounty (sink a named ship)
+function seaOf(id) { for (const k in SEAS) if (SEAS[k].islands.some(i => i.id === id && !i.locked && !i.boat)) return k; return null; }
+function routeLv(id) { const r = ROUTE.find(x => x[0] === id); return r ? r[2] : 1; }
+var BOUNTY_NAMES = ['the Red Shark', 'the Black Gull', 'the Iron Barnacle', 'the Laughing Squid', 'the Rusty Anchor', 'the Grinning Eel', 'the Salt Hound', 'the Drowned Rose', 'the Thunder Clam', 'the Mad Gannet'];
+function portOffers(id) {
+  const sea = seaOf(id); if (!sea) return [];
+  const day = Math.floor((S.hours || 0) / 24), r = srng('pt' + id + day), isl = SEAS[sea].islands.filter(i => i.id !== id && !i.locked && !i.boat && ISLANDS[i.id]);
+  const out = [];
+  for (let i = 0; i < 2 && isl.length; i++) {
+    const to = isl[Math.floor(r() * isl.length)], n = 1 + Math.floor(r() * 3), lv = Math.max(1, Math.round(Math.max(routeLv(id), routeLv(to.id)) * .6 + i * 5));
+    const dist = Math.hypot(to.x - SEAS[sea].islands.find(x => x.id === id).x, to.y - SEAS[sea].islands.find(x => x.id === id).y);
+    out.push({ key: 'c:' + id + ':' + day + ':' + i, kind: 'courier', from: id, to: to.id, n, lvl: lv, xp: Math.round((dist / 6 + 20) * n * (1 + lv / 30)), cash: Math.round((dist * 2 + 400) * n * (1 + lv / 20)), what: ['salted fish', 'medicine', 'cannon powder', 'rice', 'tangerines', 'timber', 'mail sacks', 'Galley-La rivets'][Math.floor(r() * 8)] });
+  }
+  const foes = SEAS[sea].foes.filter(t => FOES[t] && !FOES[t].monster && (S.faction !== 'marine' || FOES[t].look !== 'marine'));
+  if (foes.length) { const t = foes[Math.floor(r() * foes.length)], lv = Math.max(5, Math.round(routeLv(id) * .8 + 5));
+    out.push({ key: 'b:' + id + ':' + day, kind: 'bounty', from: id, sea, foe: t, name: BOUNTY_NAMES[Math.floor(r() * BOUNTY_NAMES.length)], lvl: lv, xp: Math.round(FOES[t].xp * 2.2 + lv * 12), cash: Math.round(FOES[t].reward * 3 + lv * 200) }); }
+  return out;
+}
+function cargoUsed() { return (S.ptasks || []).filter(t => t.kind === 'courier').reduce((a, t) => a + t.n, 0); }
+function maxTasks() { return 2 + Math.floor(L('sailing') / 30); }
+function acceptTask(t) {
+  S.ptasks = S.ptasks || []; S.ptDone = S.ptDone || {};
+  if (S.ptasks.some(x => x.key === t.key) || S.ptDone[t.key]) { toast('You already took that one.'); return; }
+  if (L('sailing') < t.lvl) { toast('Needs Sailing ' + t.lvl + '.'); return; }
+  if (S.ptasks.length >= maxTasks()) { toast('You can hold ' + maxTasks() + ' port tasks at once (more at higher Sailing).'); return; }
+  if (t.kind === 'courier' && cargoUsed() + t.n > cargoCap()) { toast('Not enough cargo space (' + cargoUsed() + '/' + cargoCap() + ' crates). Install a bigger cargo hold at a shipyard.'); return; }
+  S.ptasks.push(Object.assign({}, t)); saveGame(); toast(t.kind === 'courier' ? 'Loaded ' + t.n + ' crate' + (t.n > 1 ? 's' : '') + ' of ' + t.what + ' for ' + nm(t.to) + '.' : 'Bounty taken: sink ' + t.name + '.'); renderMenu();
+}
+function finishTask(t, msg) {
+  S.ptasks = (S.ptasks || []).filter(x => x !== t); S.ptDone = S.ptDone || {}; S.ptDone[t.key] = 1;
+  S.berries += t.cash; gainXP('sailing', t.xp); S.ptCount = (S.ptCount || 0) + 1; saveGame();
+  feed(msg + ' +฿' + t.cash.toLocaleString('en-US') + ', +' + t.xp + ' Sailing XP', '#f8d030'); if (typeof sfx === 'function') sfx('coin', .1);
+}
+function dropTask(t) { S.ptasks = (S.ptasks || []).filter(x => x !== t); saveGame(); renderMenu(); }
+function portTasksHtml() {
+  const id = world.m.id, offers = portOffers(id), act = S.ptasks || [], done = S.ptDone || {};
+  const desc = t => t.kind === 'courier' ? 'Courier: ' + t.n + ' crate' + (t.n > 1 ? 's' : '') + ' of ' + t.what + ' to <b>' + esc(nm(t.to)) + '</b>' : 'Bounty: sink <b>' + esc(t.name) + '</b> (' + esc(FOES[t.foe].name) + ') in the ' + esc(SEAS[t.sea].name);
+  let h = '<div class="sk" style="margin-top:10px"><h3 style="margin:0 0 4px">Port tasks <span style="font-size:13px;color:#707080;font-weight:normal">Sailing ' + L('sailing') + ' · cargo ' + cargoUsed() + '/' + cargoCap() + ' crates · ' + act.length + '/' + maxTasks() + ' tasks</span></h3>';
+  if (!offers.length) h += '<div style="color:#707080">No ships call here.</div>';
+  for (const t of offers) { const taken = act.some(x => x.key === t.key) || done[t.key];
+    const room = t.kind !== 'courier' || cargoUsed() + t.n <= cargoCap();
+    h += '<div style="display:flex;gap:8px;align-items:center;padding:3px 0;border-top:1px solid #e0e0e8"><span style="flex:1">' + desc(t) + ' <span style="color:#707080">· Sailing ' + t.lvl + ' · ฿' + t.cash.toLocaleString('en-US') + ' · ' + t.xp + ' XP</span>' + (room ? '' : ' <span style="color:#c04030">· needs ' + t.n + ' crates of space (cargo hold at a shipyard)</span>') + '</span>' +
+      (taken ? '<span style="color:#2f7a3a">' + (done[t.key] ? 'Done' : 'Taken') + '</span>' : '<button class="btn mini" data-ptake="' + t.key + '"' + (L('sailing') < t.lvl ? ' style="opacity:.5"' : '') + '>Take</button>') + '</div>'; }
+  if (act.length) { h += '<div style="margin-top:6px;font-weight:700">Your tasks</div>'; act.forEach((t, i) => { h += '<div style="display:flex;gap:8px;align-items:center;padding:2px 0"><span style="flex:1">' + desc(t) + '</span><button class="btn mini" data-pdrop="' + i + '">Drop</button></div>'; }); }
+  return h + '<div style="font-size:12px;color:#707080;margin-top:4px">New tasks every day. Courier crates are delivered when you dock at the island. Bounty ships appear when you sail that sea.</div></div>';
+}
+var _renderMenuBB = renderMenu;
+renderMenu = function () {
+  _renderMenuBB();
+  const mn = $('#menu'); if (!mn || !S) return;
+  if (menuTab === 'board' && world && world.m && seaOf(world.m.id)) {
+    const p = mn.querySelector('.pane'); if (!p || p.querySelector('[data-ptasks]')) return;
+    const d = document.createElement('div'); d.setAttribute('data-ptasks', '1'); d.innerHTML = portTasksHtml(); p.appendChild(d);
+    const offers = portOffers(world.m.id);
+    d.querySelectorAll('[data-ptake]').forEach(b => b.onclick = () => { const t = offers.find(o => o.key === b.dataset.ptake); if (t) acceptTask(t); });
+    d.querySelectorAll('[data-pdrop]').forEach(b => b.onclick = () => { const t = (S.ptasks || [])[+b.dataset.pdrop]; if (t) dropTask(t); });
+  }
+};
+// courier delivery when you arrive
+var _enterMapBB = enterMap;
+enterMap = function (id, x, y) {
+  const r = _enterMapBB(id, x, y);
+  try { if (S && S.ptasks) for (const t of S.ptasks.slice()) if (t.kind === 'courier' && t.to === id) finishTask(t, 'Delivered ' + t.n + ' crate' + (t.n > 1 ? 's' : '') + ' of ' + t.what + ' to ' + nm(id) + '.'); sailMigrate(); sailMirror(); } catch (e) { }
+  return r;
+};
+
+// 5. At sea: bounty ships, shipwrecks to salvage, places to chart, trawling
+var SEAX = {};   // per sea: wrecks and chart points, placed once per session
+var CHARTS = {
+  east: [['Coral Shallows', 1], ['A sunken galleon\'s mast', 5], ['The Shells Town whirlpool', 10], ['Lighthouse Rock', 15], ['Edge of the Calm Belt', 20]],
+  grand: [['The Twin Capes current', 25], ['A Sea King graveyard', 35], ['The giant whirlpool', 45], ['Floating ruins', 55], ['The Florian Triangle fog bank', 65], ['A drifting ghost ship', 75]],
+};
+function seaExtras(sea) {
+  if (SEAX[sea]) return SEAX[sea];
+  const def = SEAS[sea], r = srng('sx' + sea), ok = (x, y) => !def.islands.some(i => Math.hypot(x - i.x, (y - i.y) / .75) < i.r + 70) && (!def.gate || Math.hypot(x - def.gate.x, y - def.gate.y) > 200);
+  const pick = () => { for (let t = 0; t < 200; t++) { const x = 90 + r() * (def.w - 180), y = 90 + r() * (def.h - 180); if (ok(x, y)) return [x, y]; } return [def.w / 2, def.h / 2]; };
+  const base = sea === 'east' ? 15 : 35, wrecks = [0, 1, 2, 3].map(i => { const [x, y] = pick(); return { x, y, i, lvl: base + i * 12 + (i === 3 ? 6 : 0), gid: sea + ':w' + i }; });
+  const charts = (CHARTS[sea] || []).map(([name, lvl], i) => { const [x, y] = pick(); return { x, y, name, lvl, gid: sea + ':c' + i }; });
+  return SEAX[sea] = { wrecks, charts };
+}
+function wreckReady(w) { const t = (S.salv || {})[w.gid]; return t == null || (S.hours || 0) - t >= 3; }
+var SALVAGE_LOOT = [['plank', 6], ['pine_lumber', 5], ['oak_lumber', 4], ['iron_ore', 4], ['iron_bar', 2], ['teak_lumber', 2], ['tmap', 1], ['relic_coin', 1], ['ironwood', 1], ['steel_ore', 1]];
+function salvage(w) {
+  if (!S.shipUp.hook) { toast('You need a salvaging hook. Install one at a shipyard.'); return; }
+  if (w.lvl >= 55 && (S.shipUp.hook || 0) < 2) { toast('This wreck is too deep. You need a heavy salvaging hook.'); return; }
+  if (L('sailing') < w.lvl) { toast('Salvaging this wreck needs Sailing ' + w.lvl + '.'); return; }
+  if (!wreckReady(w)) { toast('Nothing left here yet. The currents bring more in a few hours.'); return; }
+  S.salv = S.salv || {}; S.salv[w.gid] = S.hours || 0;
+  const pulls = 2 + Math.floor(Math.random() * 3) + (S.shipUp.hook >= 2 ? 2 : 0), got = {}, tier = Math.min(SALVAGE_LOOT.length, 4 + w.i * 2);
+  for (let i = 0; i < pulls; i++) { const pool = SALVAGE_LOOT.slice(0, tier), tot = pool.reduce((a, x) => a + x[1], 0); let roll = Math.random() * tot; for (const [id, wt] of pool) { roll -= wt; if (roll <= 0) { got[id] = (got[id] || 0) + 1; break; } } }
+  const cash = Math.round((w.lvl * 40 + 200) * (.8 + Math.random() * .6)); S.berries += cash;
+  for (const id in got) addItem(id, got[id]);
+  gainXP('sailing', Math.round(w.lvl * 4 + 30)); rollRare('sea'); saveGame();
+  feed('Salvaged ' + Object.entries(got).map(([id, n]) => n + ' ' + ITEMS[id].name).join(', ') + ' and ฿' + cash.toLocaleString('en-US'), '#a0d8ff');
+}
+function chartIt(c) {
+  S.charted = S.charted || {}; if (S.charted[c.gid]) { toast('Already charted: ' + c.name + '.'); return; }
+  if (L('sailing') < c.lvl) { toast('Charting this needs Sailing ' + c.lvl + '.'); return; }
+  S.charted[c.gid] = 1; const xp = c.lvl * 30 + 120; gainXP('sailing', xp); saveGame();
+  say(['You chart ' + c.name + ' in your Captain\'s log. (+' + xp + ' Sailing XP)']);
+}
+var _enterSeaBB = enterSea;
+enterSea = function (sea, x, y) {
+  const r = _enterSeaBB.apply(this, arguments);
+  try { sailMigrate(); const bt = (S.ptasks || []).filter(t => t.kind === 'bounty' && t.sea === sea);
+    for (const t of bt) { const s = spawnShip(t.foe), F = FOES[t.foe]; s.F = Object.assign({}, F, { name: t.name.replace(/^the /, 'The ') + ' (bounty)', hull: Math.round(F.hull * 1.4), atk: Math.round(F.atk * 1.2), hostile: () => true }); s.bounty = t.key; seaW.ships.push(s); } } catch (e) { }
+  seaW.trawl = 0; return r;
+};
+var _endBattleBB = endBattle;
+endBattle = function () {
+  const b = battle; _endBattleBB();
+  if (b && b.over === 'win' && b.ship && b.ship.bounty) { const t = (S.ptasks || []).find(x => x.key === b.ship.bounty); if (t) finishTask(t, 'Bounty complete: ' + t.name + ' is sunk.'); b.ship.bounty = null; b.ship.respawn = 1e9; }
+};
+function seaNearExtra() {
+  if (!seaW) return null; const X = seaExtras(seaW.sea);
+  for (const w of X.wrecks) if (Math.hypot(seaW.x - w.x, seaW.y - w.y) < 42) return { kind: 'wreck', o: w };
+  for (const c of X.charts) if (Math.hypot(seaW.x - c.x, seaW.y - c.y) < 46 && !(S.charted || {})[c.gid]) return { kind: 'chart', o: c };
+  return null;
+}
+var _updateSeaBB = updateSea;
+updateSea = function (dt) {
+  if (seaW && mode === 'sea') {
+    const ex = seaNearExtra();
+    if (ex && pressed.act && !seaW.near) { pressed.act = false; if (ex.kind === 'wreck') salvage(ex.o); else chartIt(ex.o); }
+    // trawling: a catch every so often while moving
+    if (S.shipUp.net && (keys.up || keys.down || keys.left || keys.right || keys.mouseL)) { seaW.trawl = (seaW.trawl || 0) + dt; const every = S.shipUp.net >= 2 ? 6 : 10;
+      if (seaW.trawl >= every) { seaW.trawl = 0; const pool = FISH.filter(f => !f[4] && L('fishing') >= f[1]).concat(S.shipUp.net >= 2 ? FISH.filter(f => f[4] && L('fishing') >= f[1]) : []);
+        const f = pool.length ? pool[Math.floor(Math.random() * pool.length)] : FISH[0]; const n = S.shipUp.net >= 2 ? 2 : 1;
+        if (addItem(f[0], n)) { gainXP('sailing', 6 * n); gainXP('fishing', Math.round(f[2] * .4) * n); feed('Your net hauled in ' + n + ' ' + ITEMS[f[0]].name.replace('Raw ', ''), '#a0d8ff'); } } }
+  }
+  return _updateSeaBB(dt);
+};
+var _renderSeaBB = renderSea;
+renderSea = function () {
+  _renderSeaBB();
+  if (!seaW) return; const X = seaExtras(seaW.sea), now = performance.now() / 1000;
+  ctx.save(); ctx.translate(-cam.x, -cam.y);
+  for (const w of X.wrecks) { if (w.x < cam.x - 40 || w.x > cam.x + VW + 40 || w.y < cam.y - 40 || w.y > cam.y + VH + 40) continue;
+    const rd = wreckReady(w); E(ctx, w.x - 14, w.y - 4, w.x + 14, w.y + 6, 'rgba(10,30,60,.35)'); ctx.fillStyle = '#5a3a24'; ctx.save(); ctx.translate(w.x, w.y); ctx.rotate(-.5); ctx.fillRect(-12, -3, 24, 6); ctx.restore(); R(ctx, w.x + 2, w.y - 14, 2, 12, '#3a2a1a'); R(ctx, w.x + 3, w.y - 13, 6, 4, rd ? '#d8d0b8' : '#8a8478');
+    if (rd) for (let i = 0; i < 3; i++) R(ctx, w.x - 10 + i * 8 + Math.sin(now * 2 + i) * 2, w.y + 6, 3, 2, '#c8a050');
+    if (Math.hypot(seaW.x - w.x, seaW.y - w.y) < 170) txt('Shipwreck · Sailing ' + w.lvl + (w.lvl >= 55 ? ' · heavy hook' : ''), w.x, w.y - 20, rd ? '#ffe0a0' : '#b0b0b8', 7); }
+  for (const c of X.charts) { if (c.x < cam.x - 40 || c.x > cam.x + VW + 40 || c.y < cam.y - 40 || c.y > cam.y + VH + 40) continue;
+    const done = (S.charted || {})[c.gid]; ring(c.x, c.y, 10 + Math.sin(now * 2) * 2, done ? 'rgba(160,220,160,.6)' : 'rgba(255,240,170,.8)', 1);
+    txt(done ? '✓' : '?', c.x, c.y + 3, done ? '#a0e0a0' : '#fff0a0', 9);
+    if (Math.hypot(seaW.x - c.x, seaW.y - c.y) < 170) txt(done ? c.name + ' (charted)' : 'Uncharted · Sailing ' + c.lvl, c.x, c.y - 16, done ? '#a0e0a0' : '#fff0a0', 7); }
+  const ex = seaNearExtra(); if (ex && !seaW.near) txt(ex.kind === 'wreck' ? 'E: salvage the wreck' : 'E: chart ' + ex.o.name, seaW.x, seaW.y - 22, '#f8d030', 8);
+  ctx.restore();
+};
+// ship designer labels say Sailing
+var _creatorPaneBB = creatorPane;
+creatorPane = function () { return _creatorPaneBB().replace(/· SW (\d+)/g, '· Sailing $1').replace(/Shipwright (\d+) \(you: (\d+)\)/g, 'Sailing $1 (you: $2)').replace(/Needs Shipwright/g, 'Needs Sailing').replace(/\(you have (\d+)\)\./g, '(you have $1).'); };
+var _sdBlockersBB = sdBlockers;
+sdBlockers = function () { return _sdBlockersBB().map(s => s.replace(/Shipwright/g, 'Sailing')); };
+var _dispTickBB = dispTick; dispTick = function () { _dispTickBB(); if (S && !S.flags.sail2) sailMigrate(); else sailMirror(); };
+var _loadStateBB = loadState; loadState = function (o) { const r = _loadStateBB(o); try { if (S && S.flags && !S.flags.sail2) sailMigrate(); else sailMirror(); } catch (e) { } return r; };
+// ---- v0.53: ruin puzzles (Archaeology), locked ruin chests (Thievery), underwater areas, breath and currents (Swimming) ----
+var dayIdx = () => Math.floor((S.hours || 0) / 24);
+function rLv(id) { const r = ROUTE.find(x => x[0] === id); return r ? r[2] : 1; }
+// ---------- new relics and sea finds ----------
+Object.assign(ITEMS, {
+  tablet_shard: { name: 'Tablet shard', type: 'relic', icon: 'relic', col: [170, 170, 180], price: 1500, desc: 'A broken piece of an engraved stone tablet.' },
+  bronze_idol: { name: 'Bronze idol', type: 'relic', icon: 'relic', col: [190, 130, 60], price: 4000, desc: 'A small idol of a forgotten sea god.' },
+  jade_amulet: { name: 'Jade amulet', type: 'relic', icon: 'relic', col: [80, 190, 120], price: 9000, desc: 'Carved jade on a rotted cord.' },
+  sunken_crown: { name: 'Sunken crown', type: 'relic', icon: 'relic', col: [240, 200, 70], price: 22000, desc: 'The crown of a kingdom the sea swallowed.' },
+  void_fragment: { name: 'Void Century fragment', type: 'relic', icon: 'relic', col: [120, 110, 160], price: 60000, desc: 'Writing from the Void Century. The World Government would kill to keep it hidden.' },
+  pearl: { name: 'Pearl', type: 'relic', icon: 'relic', col: [240, 236, 230], price: 1500, desc: 'A smooth white pearl.' },
+  black_pearl: { name: 'Black pearl', type: 'relic', icon: 'relic', col: [60, 60, 80], price: 12000, desc: 'A rare pearl from the deep.' },
+  shark_tooth: { name: 'Shark tooth', type: 'trophy', icon: 'relic', col: [240, 240, 228], price: 400, desc: 'A hunting trophy.' },
+});
+var RELICS = [[1, 'relic_coin'], [10, 'tablet_shard'], [20, 'shandian_mask'], [25, 'bronze_idol'], [35, 'gold_fragment'], [40, 'jade_amulet'], [55, 'sunken_crown'], [70, 'void_fragment']].filter(r => ITEMS[r[1]]);
+function relicFor(lv) { const pool = RELICS.filter(r => r[0] <= lv); const w = pool.map((r, i) => 1 + i); let t = w.reduce((a, b) => a + b, 0) * Math.random(); for (let i = 0; i < pool.length; i++) { t -= w[i]; if (t <= 0) return pool[i][1]; } return pool[0][1]; }
+
+// ---------- ruin puzzles ----------
+var SYM = { sun: ['Sun', 'what rises in the east', '#f8c030'], moon: ['Moon', 'the lantern of the night', '#d8d8f0'], wave: ['Wave', 'the breath of the sea', '#50a0e8'], star: ['Star', 'the guide of sailors', '#fff080'], flame: ['Flame', 'what devours the forest', '#f06030'], leaf: ['Leaf', 'what the forest sheds', '#60c050'] };
+var SYMK = Object.keys(SYM);
+function ruinPuzzle(site) {
+  const r = srng(site.sid + ':' + dayIdx()), n = site.n, syms = SYMK.slice().sort(() => r() - .5).slice(0, n);
+  if (n >= 4 && r() < .45) { // pattern: which symbol comes next?
+    const kinds = [[0, 1, 0, 1, 0], [0, 1, 2, 0, 1], [0, 0, 1, 0, 0], [0, 1, 1, 0, 1]], ans = [1, 2, 1, 1], k = Math.floor(r() * kinds.length);
+    return { type: 'pattern', syms, seq: kinds[k].map(i => syms[i]), answer: [syms[ans[k]]] };
+  }
+  return { type: 'order', syms, answer: syms.slice().sort(() => r() - .5) };
+}
+function symName(s, req) { return req > 30 ? SYM[s][1] : SYM[s][0]; }
+function ruinState(site) { S.ruins = S.ruins || {}; let st = S.ruins[site.sid]; if (!st || st.day !== dayIdx()) st = S.ruins[site.sid] = { day: dayIdx(), step: [], solved: 0, opened: 0 }; return st; }
+function ruinClue(site) {
+  const p = ruinPuzzle(site), req = site.req;
+  if (p.type === 'pattern') return 'The carvings repeat: ' + p.seq.map(s => req > 30 ? '"' + symName(s, req) + '"' : SYM[s][0]).join(', ') + ', and then a blank space. Touch the pillar that comes next.';
+  const names = p.answer.map(s => req > 30 ? '"' + symName(s, req) + '"' : SYM[s][0]);
+  if (req > 60) return 'The words are written backwards, from the last to the first: ' + names.slice().reverse().join(', then ') + '. Touch the pillars in the true order.';
+  return 'Touch the pillars in order: first ' + names[0] + ', ' + names.slice(1, -1).map(x => 'then ' + x + ', ').join('') + 'last ' + names[names.length - 1] + '.';
+}
+function ruinCanRead(site) {
+  if (!skillOn('archaeology')) return 'Strange symbols cover the tablet. Someone who studies history could read them. (Learn Archaeology from Nico Robin or the stele in Shandora.)';
+  if (L('archaeology') < site.req) return 'You can make out a few symbols, but not enough to understand them. (Archaeology ' + site.req + ')';
+  return '';
+}
+function readTablet(site) { const no = ruinCanRead(site); if (no) { say([no]); return; } const st = ruinState(site); if (st.solved) { say(['The tablet\'s glyphs glow softly. The ruin has given up its secret for today. (A new puzzle appears tomorrow.)']); return; } say([ruinClue(site)]); }
+function pressPillar(site, sym) {
+  const no = ruinCanRead(site); if (no) { toast('Nothing happens. You don\'t understand these ruins yet.'); return; }
+  const st = ruinState(site); if (st.solved) { toast('The pillars are already glowing.'); return; }
+  const p = ruinPuzzle(site); st.step.push(sym); if (typeof sfx === 'function') sfx('pickup', .05);
+  const want = p.answer;
+  if (st.step[st.step.length - 1] !== want[st.step.length - 1]) { st.step = []; toast('The pillars go dark. Wrong order.'); world.fx.push({ type: 'flash', x: site.x, y: site.y - 10, t: 0, dur: .3 }); saveGame(); return; }
+  if (st.step.length === want.length) {
+    st.solved = 1; st.step = want.slice(); const xp = 60 + site.req * 6; gainXP('archaeology', xp); saveGame();
+    world.fx.push({ type: 'boom', x: site.x, y: site.y, t: 0, dur: .5, r: 26 });
+    say(['The pillars blaze with light and the ground rumbles. A stone panel slides open beside the tablet, revealing a locked chest! (+' + xp + ' Archaeology XP)']); return;
+  }
+  saveGame();
+}
+function pickRuinChest(site) {
+  const st = ruinState(site); if (!st.solved || st.opened) return;
+  if (!skillOn('thievery')) { say(['The chest is sealed with an old, intricate lock. You\'d need to know how to pick locks. (Learn Thievery from the fence in Mock Town.)']); return; }
+  const req = site.req; if (L('thievery') < Math.max(1, req - 10)) { say(['The lock is far too intricate for you. (Thievery ' + Math.max(1, req - 10) + ')']); return; }
+  const ch = clamp(.5 + (L('thievery') - req) * .04, .15, .95);
+  if (Math.random() > ch) { const d = Math.max(4, Math.round(maxHP() * .08)); S.hp = Math.max(1, S.hp - d); splat(P.x, P.y - 30, '-' + d, '#ff6060'); gainXP('thievery', 6 + Math.round(req / 4)); toast('A dart trap! The lock holds. Try again.'); saveGame(); return; }
+  st.opened = 1; const got = [], lv = L('archaeology');
+  for (let i = 0; i < 1 + (Math.random() < .5 ? 1 : 0); i++) { const id = relicFor(Math.max(1, Math.min(lv, req + 10))); addItem(id); got.push(ITEMS[id].name); }
+  const cash = Math.round((300 + req * 60) * (.8 + Math.random() * .5)); S.berries += cash;
+  if (Math.random() < .2) { addItem('tmap'); got.push('a treasure map'); }
+  gainXP('thievery', 40 + req * 5); gainXP('archaeology', 20 + req * 2); rollRare('chest'); saveGame();
+  say(['Click. The lock gives way. Inside: ' + got.join(', ') + ' and ฿' + cash.toLocaleString('en-US') + '.']);
+}
+function ruinSitesFor(m, out, ok, r) {
+  const pois = m.pois || []; if (m.under) return;
+  [1, 3].forEach((pi, k) => {
+    const poi = pois[pi]; if (!poi) return;
+    const req = clamp(Math.round(rLv(m.id) * .9 + k * 8), 1, 90), n = req < 20 ? 3 : req < 50 ? 4 : 5;
+    for (let t = 0; t < 300; t++) { const x = poi.x + (r() - .5) * 260, y = poi.y + (r() - .5) * 200; if (ok(x, y, 50) && ok(x - 38, y + 8, 20) && ok(x + 38, y + 8, 20) && ok(x, y + 34, 20)) { addRuin(out, m.id + ':r' + k, x, y, req, n, ok); return; } }
+  });
+}
+function addRuin(out, sid, x, y, req, n, ok) {
+  const site = { sid, x, y, req, n }; out.push({ k: 'tablet', x, y, site });
+  for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i + .5) / n * Math.PI * 2, px = x + Math.cos(a) * 38, py = y + 8 + Math.sin(a) * 26; out.push({ k: 'pillar', x: px, y: py, site, idx: i }); }
+  out.push({ k: 'ruinchest', x: x + 18, y: y + 4, site });
+}
+
+// ---------- underwater areas ----------
+var UNDER = {
+  reef: { name: 'Coral Reef', sub: 'Underwater · East Blue', lvl: 8, req: 1, drain: 1, ruin: 15, pal: { s: [92, 176, 186], s2: [80, 160, 172], t: [44, 84, 110], t2: [36, 70, 96] }, foes: [['reef_crab', 5], ['shark', 2]], clams: 6, chests: 2, vents: 4, black: .02, coral: ['#f07890', '#f8a050', '#c070e0', '#f8e070'] },
+  wreck: { name: 'Ship Graveyard', sub: 'Underwater · Grand Line', lvl: 40, req: 30, drain: 1.2, ruin: 45, pal: { s: [60, 120, 150], s2: [52, 108, 138], t: [32, 56, 80], t2: [26, 46, 68] }, foes: [['shark', 4], ['fishman', 3], ['reef_crab', 2]], clams: 6, chests: 3, vents: 3, black: .06, coral: ['#a06878', '#80a070', '#7080c0'] },
+  trench: { name: 'The Deep Trench', sub: 'Underwater · the deep sea', lvl: 65, req: 60, drain: 1.7, ruin: 75, pal: { s: [34, 66, 104], s2: [28, 56, 92], t: [16, 28, 48], t2: [12, 22, 40] }, foes: [['moray', 4], ['shark', 3], ['fishman', 2]], clams: 5, chests: 3, vents: 3, black: .15, coral: ['#40d0c0', '#6080f0', '#c060f0'] },
+};
+function underFor(id) { const sea = typeof seaOf === 'function' ? seaOf(id) : null; if (!sea || sea === 'sky' || id === 'angel' || id === 'upper') return null; if (sea === 'east') return 'reef'; return ['water7', 'enies', 'thriller'].includes(id) ? 'trench' : 'wreck'; }
+function makeUnder(kind) {
+  const U = UNDER[kind], r = srng('uw' + kind), W = 64, H = 44;
+  const m = { id: 'uw_' + kind, under: kind, name: U.name, sub: U.sub, w: W, h: H, objects: [], npcs: [], signs: [], spawns: [], level: U.lvl, pal: U.pal };
+  const entry = { x: W * TS / 2, y: H * TS - 56 }; m.port = entry; m.entry = entry;
+  const blobs = []; for (let i = 0; i < 18; i++) { let x, y; do { x = 40 + r() * (W * TS - 80); y = 40 + r() * (H * TS - 80); } while (Math.hypot(x - entry.x, y - entry.y) < 120); blobs.push([x, y, 18 + r() * 34]); }
+  m.terrain = (x, y) => (x < 24 || y < 24 || x > W * TS - 24 || y > H * TS - 24 || blobs.some(([bx, by, br]) => Math.hypot(x - bx, (y - by) * 1.2) < br)) ? T.STONE : T.SAND;
+  buildGround(m);
+  for (let ty = 0; ty < H; ty++) for (let tx = 0; tx < W; tx++) if (m.terrain(tx * TS + 8, ty * TS + 8) === T.STONE) m.solid[ty * W + tx] = 1;
+  // paint rocks and seabed details over the ground
+  const g = m.bg.getContext('2d');
+  const sc = 'rgb(' + U.pal.s.join(',') + ')', rk = U.pal.t, rkc = 'rgb(' + rk.join(',') + ')', rkd = 'rgb(' + rk.map(v => Math.round(v * .7)).join(',') + ')', rkl = 'rgb(' + rk.map(v => Math.min(255, v + 34)).join(',') + ')';
+  for (let ty = 0; ty < H; ty++) for (let tx = 0; tx < W; tx++) if (m.solid[ty * W + tx]) { g.fillStyle = sc; g.fillRect(tx * TS, ty * TS, TS, TS); }
+  // sand ripples and shells
+  for (let i = 0; i < 90; i++) { const x = r() * W * TS, y = r() * H * TS; g.fillStyle = 'rgba(255,255,255,.14)'; for (let k = 0; k < 14; k++) g.fillRect(Math.round(x + k), Math.round(y + Math.sin(k * .5) * 1.5), 1, 1); }
+  for (let i = 0; i < 160; i++) { const x = r() * W * TS, y = r() * H * TS; g.fillStyle = r() < .5 ? 'rgba(255,255,255,.22)' : 'rgba(0,0,40,.14)'; g.fillRect(Math.round(x), Math.round(y), 2, 1); }
+  for (let i = 0; i < 24; i++) { const x = r() * W * TS, y = r() * H * TS; g.fillStyle = ['#f0e0d0', '#f0b0a0', '#e8d8f0'][i % 3]; g.fillRect(Math.round(x), Math.round(y), 2, 2); g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(Math.round(x), Math.round(y) + 2, 2, 1); }
+  // rounded rocks: border wall and boulders, drawn as layered ellipses over the collision shapes
+  const rock = (x, y, rx, ry) => { g.fillStyle = rkd; g.beginPath(); g.ellipse(x, y + 2, rx + 2, ry + 2, 0, 0, 7); g.fill(); g.fillStyle = rkc; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); g.fillStyle = rkl; g.beginPath(); g.ellipse(x - rx * .25, y - ry * .35, rx * .5, ry * .35, 0, 0, 7); g.fill(); };
+  for (let x = 0; x < W * TS; x += 18) { rock(x, 10, 18, 16); rock(x + 9, H * TS - 8, 18, 16); }
+  for (let y = 0; y < H * TS; y += 18) { rock(10, y, 16, 18); rock(W * TS - 10, y + 9, 16, 18); }
+  for (const [bx, by, br] of blobs) { rock(bx, by, br, br / 1.2); for (let k = 0; k < 3; k++) rock(bx + (r() - .5) * br, by + (r() - .5) * br * .6, br * .45, br * .38); }
+  const okP = (x, y, d) => m.terrain(x, y) === T.SAND && m.terrain(x - 10, y) === T.SAND && m.terrain(x + 10, y) === T.SAND && m.terrain(x, y - 10) === T.SAND && Math.hypot(x - entry.x, y - entry.y) > (d || 60);
+  const pick = (d) => { for (let t = 0; t < 400; t++) { const x = 40 + r() * (W * TS - 80), y = 40 + r() * (H * TS - 80); if (okP(x, y, d)) return [x, y]; } return [entry.x, entry.y - 80]; };
+  // kelp and coral
+  for (let i = 0; i < 26; i++) { const [x, y] = pick(40), col = U.coral[i % U.coral.length], kelp = i % 3 === 0;
+    addObj(m, { x: x - 10, y: y - 30, w: 20, h: 32, base: y, draw: c => { if (kelp) { for (let s = 0; s < 3; s++) for (let k = 0; k < 26; k += 2) R(c, 4 + s * 5 + Math.round(Math.sin(k * .4 + s) * 2), 30 - k, 2, 2, s % 2 ? '#2e8a50' : '#3aa060'); } else { E(c, 3, 26, 17, 31, 'rgba(0,0,40,.25)'); for (const [bx, h] of [[5, 14], [9, 20], [13, 16], [16, 11]]) { R(c, bx, 30 - h, 2, h, col); E(c, bx - 2, 28 - h, bx + 4, 33 - h, col); R(c, bx, 29 - h, 1, 1, 'rgba(255,255,255,.6)'); } R(c, 6, 18, 6, 2, col); R(c, 11, 14, 5, 2, col); } }, solid: [] }); }
+  if (kind === 'wreck') for (let i = 0; i < 3; i++) { const [x, y] = pick(90);
+    addObj(m, { x: x - 40, y: y - 34, w: 80, h: 40, base: y, draw: c => { c.save(); c.translate(40, 22); c.rotate(-.12 + i * .1); c.fillStyle = '#2a2018'; c.fillRect(-36, -8, 72, 18); c.fillStyle = '#5a3a24'; c.fillRect(-34, -6, 68, 14); for (let k = -30; k < 30; k += 6) { c.fillStyle = '#3a2618'; c.fillRect(k, -6, 1, 14); } c.fillStyle = '#3a2618'; c.fillRect(-4, -26, 4, 22); c.fillStyle = 'rgba(220,210,180,.5)'; c.fillRect(0, -24, 12, 10); c.restore(); }, solid: [[x - 34, y - 10, 68, 12]] }); }
+  // interactables
+  m.uprops = [{ k: 'rope', x: entry.x, y: entry.y }];
+  for (let i = 0; i < U.clams; i++) { const [x, y] = pick(70); m.uprops.push({ k: 'clam', x, y, gid: m.id + ':c' + i }); }
+  for (let i = 0; i < U.vents; i++) { const [x, y] = pick(140); m.uprops.push({ k: 'vent', x, y }); }
+  for (let i = 0; i < U.chests; i++) { const [x, y] = pick(160); m.uprops.push({ k: 'uchest', x, y, gid: m.id + ':k' + i, req: U.ruin - 10 + i * 5 }); }
+  const [rx, ry] = pick(220); addRuin(m.uprops, m.id + ':r', rx, ry, U.ruin, U.ruin < 40 ? 4 : 5);
+  U.foes.forEach(([type, n]) => { for (let i = 0; i < n; i++) { const [x, y] = pick(200); m.spawns.push({ type, x, y }); } });
+  return m;
+}
+Object.keys(UNDER).forEach(k => { ISLANDS['uw_' + k] = () => makeUnder(k); });
+// creatures
+Object.assign(ETYPES, {
+  reef_crab: { name: 'Reef crab', look: 'reef_crab', hp: 70, atk: 7, def: 5, max: 7, speed: 34, range: 16, wind: .5, aggro: 60, hostile: H, bounty: 0, merit: 0, inf: 0, loot: [['pearl', .05]] },
+  shark: { name: 'Shark', look: 'shark', hp: 170, atk: 16, def: 9, max: 16, speed: 64, range: 18, wind: .4, aggro: 120, hostile: H, bounty: 0, merit: 0, inf: 0, loot: [['shark_tooth', .4], ['pearl', .05]] },
+  moray: { name: 'Giant moray', look: 'moray', hp: 320, atk: 28, def: 16, max: 28, speed: 72, range: 22, wind: .35, aggro: 130, hostile: H, bounty: 0, merit: 0, inf: 0, loot: [['shark_tooth', .3], ['black_pearl', .05]] },
+});
+function makeCritter(kind) {
+  const frames = { right: [], left: [], up: [], down: [] };
+  for (let f = 0; f < 4; f++) {
+    const [c, x] = mk(CW, CH), w = Math.sin(f * 1.57);
+    if (kind === 'shark') { E(x, 1, 18, 22, 28, '#16202a'); E(x, 2, 19, 21, 27, '#6a8aa8'); E(x, 4, 23, 19, 27, '#e8eef4'); x.fillStyle = '#6a8aa8'; x.beginPath(); x.moveTo(10, 19); x.lineTo(13, 11); x.lineTo(15, 19); x.fill(); x.beginPath(); x.moveTo(2, 22); x.lineTo(-1 + w, 17); x.lineTo(-1 - w, 29); x.fill(); R(x, 17, 21, 2, 2, '#101010'); R(x, 18, 25, 4, 1, '#ffffff'); }
+    else if (kind === 'moray') { for (let i = 0; i < 9; i++) { const yy = 24 + Math.sin(i * .8 + f) * 3; E(x, i * 2.4, yy - 4, i * 2.4 + 6, yy + 4, '#18301c'); E(x, i * 2.4 + 1, yy - 3, i * 2.4 + 5, yy + 3, '#5a8a40'); } E(x, 16, 18, 24, 27, '#18301c'); E(x, 17, 19, 23, 26, '#6a9a48'); R(x, 20, 20, 2, 2, '#f8e040'); R(x, 21, 24, 3, 1, '#ffffff'); }
+    else { E(x, 4, 18, 20, 30, '#401818'); E(x, 5, 19, 19, 29, '#e05a3a'); R(x, 2 + Math.round(w), 16, 4, 4, '#e05a3a'); R(x, 18 - Math.round(w), 16, 4, 4, '#e05a3a'); R(x, 8, 18, 2, 3, '#101010'); R(x, 14, 18, 2, 3, '#101010'); for (const lx of [5, 8, 15, 18]) R(x, lx, 29, 1, 3, '#a03a28'); }
+    frames.right.push(c); const [c2, x2] = mk(CW, CH); x2.translate(CW, 0); x2.scale(-1, 1); x2.drawImage(c, 0, 0); frames.left.push(c2); frames.up.push(c); frames.down.push(c2);
+  }
+  return frames;
+}
+var _sprBC = spr;
+spr = function (key, look) { if ((key === 'shark' || key === 'moray' || key === 'reef_crab') && !SPR[key]) SPR[key] = makeCritter(key === 'reef_crab' ? 'crab' : key); return _sprBC(key, look); };
+// diving in and out
+function canDive() { if (S.fruit) return 'Devil Fruit users can\'t dive. The sea would drain all your strength. (A bubble coating at Sabaody could change that.)'; return ''; }
+function diveReq(kind) { return Math.max(1, UNDER[kind].req - (S.race === 'fishman' ? 20 : 0)); }
+function dive(p) {
+  const no = canDive(); if (no) { say([no]); return; }
+  const kind = p.under, req = diveReq(kind); if (skillOn('swimming') && L('swimming') < req) { toast('Diving to the ' + UNDER[kind].name + ' needs Swimming ' + req + '.'); return; }
+  S.diveFrom = { map: world.m.id, x: p.x, y: p.y + 4 };
+  fade(() => { const m = getMap('uw_' + kind); enterMap(m.id, m.entry.x, m.entry.y - 20); P.breath = maxBreath(); gainXP('swimming', 10); });
+}
+function surface() { const f = S.diveFrom || { map: 'foosha', x: 0, y: 0 }; fade(() => { const m = getMap(f.map); enterMap(f.map, f.x || m.port.x, f.y || m.port.y); P.breath = maxBreath(); }); }
+function maxBreath() { return 14 + (skillOn('swimming') ? L('swimming') : 1) * .36; }
+function breathes() { return S.race === 'fishman'; }
+// island props: ruins, dive spots, currents
+var _buildPropsBC = buildProps;
+buildProps = function (m) {
+  if (m && m.under) { if (m.props) return m.props; m.props = (m.uprops || []).slice(); return m.props; }
+  const out = _buildPropsBC(m); if (!out || out._bc || !m || m.id === 'ship') return out; out._bc = 1;
+  const r = srng('bc' + m.id), W = m.w * TS, H = m.h * TS;
+  const nearObj = (x, y, d) => (m.objects || []).some(o => x > o.x - d && x < o.x + o.w + d && y > o.y - d && y < (o.base || o.y + o.h) + d);
+  const ok = (x, y, sp) => !nearObj(x, y, 30) && m.terrain && m.terrain(x, y) !== T.WATER && m.terrain(x, y) !== T.DOCK && m.terrain(x + 12, y) !== T.WATER && m.terrain(x - 12, y) !== T.WATER && !solidAtMap(m, x, y) && !solidAtMap(m, x, y - 12) && !out.some(p => Math.hypot(p.x - x, p.y - y) < (sp || 34));
+  try { ruinSitesFor(m, out, ok, r); } catch (e) { }
+  const kind = underFor(m.id);
+  if (kind) {
+    const cx = W / 2, cy = H / 2; let spot = null;
+    for (const a of [Math.PI / 2, 0, Math.PI, -Math.PI / 2, Math.PI / 4, 3 * Math.PI / 4]) { let d = 40; while (d < Math.max(W, H) && m.terrain(cx + Math.cos(a) * d, cy + Math.sin(a) * d) !== T.WATER) d += 8; const x = cx + Math.cos(a) * (d + 70), y = cy + Math.sin(a) * (d + 70);
+      if (x > 40 && y > 40 && x < W - 40 && y < H - 40 && m.terrain(x, y) === T.WATER) { spot = { x, y, a }; break; } }
+    if (spot) { out.push({ k: 'divespot', x: spot.x, y: spot.y, under: kind }); const t = spot.a + Math.PI / 2; out.push({ k: 'current', x: spot.x - Math.cos(spot.a) * 34, y: spot.y - Math.sin(spot.a) * 34, dx: Math.cos(t), dy: Math.sin(t), rw: 70, rh: 26 }); }
+  }
+  return out;
+};
+var _drawPropBC = drawProp;
+drawProp = function (p, now) {
+  const x = p.x, y = p.y;
+  if (p.k === 'tablet') { const st = ruinState(p.site); E(ctx, x - 12, y - 2, x + 12, y + 4, 'rgba(10,20,30,.3)'); BX(ctx, x - 9, y - 22, 18, 22, '#8a8a96'); R(ctx, x - 7, y - 20, 14, 1, '#a8a8b4'); for (let i = 0; i < 4; i++) R(ctx, x - 6, y - 16 + i * 4, 12 - (i % 2) * 4, 1, st.solved ? '#f8d060' : '#5a5a68'); return; }
+  if (p.k === 'pillar') { const st = ruinState(p.site), pz = ruinPuzzle(p.site), sym = pz.syms[p.idx], lit = st.solved || st.step.includes(sym), c = SYM[sym][2];
+    E(ctx, x - 8, y - 2, x + 8, y + 3, 'rgba(10,20,30,.3)'); BX(ctx, x - 6, y - 26, 12, 26, lit ? '#b8b0a0' : '#8a8a96'); R(ctx, x - 7, y - 28, 14, 3, '#9a9aa6');
+    if (lit) ring(x, y - 16, 9 + Math.sin(now * 6), 'rgba(255,220,120,.7)', 1);
+    const g = (dx, dy, w, h) => R(ctx, x + dx, y + dy, w, h, c);
+    if (sym === 'sun') { g(-2, -19, 5, 5); g(-4, -17, 1, 1); g(4, -17, 1, 1); g(0, -21, 1, 1); g(0, -13, 1, 1); } else if (sym === 'moon') { g(-2, -20, 4, 7); R(ctx, x, y - 20, 2, 5, lit ? '#b8b0a0' : '#8a8a96'); } else if (sym === 'wave') { g(-4, -17, 2, 1); g(-2, -18, 2, 1); g(0, -17, 2, 1); g(2, -18, 2, 1); g(-4, -14, 8, 1); }
+    else if (sym === 'star') { g(0, -21, 1, 7); g(-3, -18, 7, 1); g(-2, -19, 1, 1); g(2, -16, 1, 1); } else if (sym === 'flame') { g(-1, -20, 3, 6); g(-2, -17, 5, 3); } else { g(-3, -19, 6, 3); g(-1, -21, 2, 7); }
+    return; }
+  if (p.k === 'ruinchest') { const st = ruinState(p.site); if (!st.solved || st.opened) return; BX(ctx, x - 7, y - 10, 14, 10, '#7a4a28'); R(ctx, x - 7, y - 10, 14, 3, '#9a6438'); R(ctx, x - 1, y - 7, 2, 3, '#f8d060'); if (Math.sin(now * 4) > .6) R(ctx, x + 6, y - 14, 1, 3, '#fff'); return; }
+  if (p.k === 'divespot') { for (let i = 0; i < 4; i++) { const t = (now * .8 + i * .25) % 1; ring(x + Math.sin(i * 2) * 6, y - t * 10, 2 + t * 3, 'rgba(230,245,255,' + (1 - t) + ')', 1); } ring(x, y, 10 + Math.sin(now * 2) * 2, 'rgba(255,255,255,.5)', 1); return; }
+  if (p.k === 'current') { ctx.strokeStyle = 'rgba(230,245,255,.55)'; ctx.lineWidth = 1; for (let i = 0; i < 5; i++) { const t = ((now * .7 + i * .2) % 1) - .5, ox = x + p.dx * t * p.rw * 2 + (-p.dy) * (i - 2) * 9, oy = y + p.dy * t * p.rw * 2 + p.dx * (i - 2) * 9; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + p.dx * 8, oy + p.dy * 8); ctx.stroke(); } return; }
+  if (p.k === 'rope') { R(ctx, x - 1, y - 60, 2, 56, '#c8a868'); for (let i = 0; i < 56; i += 6) R(ctx, x - 1, y - 60 + i, 2, 1, '#8a6a38'); E(ctx, x - 8, y - 6, x + 8, y + 2, '#5a5a66'); R(ctx, x - 6, y - 8, 12, 3, '#707080'); return; }
+  if (p.k === 'clam') { const rd = clamReady(p); E(ctx, x - 9, y - 2, x + 9, y + 3, 'rgba(0,0,30,.25)'); E(ctx, x - 8, y - 8, x + 8, y + 1, '#a07aa8'); if (rd && Math.sin(now * 2 + x) > 0) { E(ctx, x - 6, y - 10, x + 6, y - 4, '#c8a0d0'); R(ctx, x - 1, y - 7, 3, 3, '#ffffff'); } else E(ctx, x - 8, y - 12, x + 8, y - 4, '#b890c0'); return; }
+  if (p.k === 'vent') { E(ctx, x - 6, y - 2, x + 6, y + 2, '#2a3a4a'); for (let i = 0; i < 4; i++) { const t = (now * 1.2 + i * .25) % 1; ring(x + Math.sin(t * 9 + i) * 3, y - t * 40, 1.5 + t * 2, 'rgba(230,245,255,' + (1 - t) + ')', 1); } return; }
+  if (p.k === 'uchest') { const op = uchestOpen(p); BX(ctx, x - 8, y - 11, 16, 11, op ? '#4a3a2a' : '#6a4424'); R(ctx, x - 8, y - 11, 16, 3, '#8a5a34'); R(ctx, x - 8, y - 6, 16, 1, '#b8943c'); if (!op) R(ctx, x - 1, y - 8, 2, 3, '#f8d060'); return; }
+  return _drawPropBC(p, now);
+};
+function clamReady(p) { const t = (S.clams || {})[p.gid]; return t == null || (S.hours || 0) - t >= 2; }
+function openClam(p) {
+  if (!clamReady(p)) { toast('Empty. It\'ll grow another pearl in a couple of hours.'); return; }
+  S.clams = S.clams || {}; S.clams[p.gid] = S.hours || 0; const U = UNDER[world.m.under], black = Math.random() < U.black;
+  addItem(black ? 'black_pearl' : 'pearl'); gainXP('swimming', 15 + U.lvl); feed('You pry open the clam: a ' + (black ? 'black pearl!' : 'pearl.'), black ? '#c0a0ff' : '#f0f0ff'); saveGame();
+}
+function uchestOpen(p) { const t = (S.uchest || {})[p.gid]; return t != null && t === dayIdx(); }
+function openUChest(p) {
+  if (uchestOpen(p)) { toast('Already emptied today.'); return; }
+  if (!skillOn('thievery')) { say(['A barnacle-crusted chest with a rusted lock. You\'d need to know how to pick locks. (Learn Thievery from the fence in Mock Town.)']); return; }
+  if (L('thievery') < Math.max(1, p.req)) { toast('This lock needs Thievery ' + Math.max(1, p.req) + '.'); return; }
+  if (Math.random() > clamp(.55 + (L('thievery') - p.req) * .04, .2, .95)) { gainXP('thievery', 5); toast('The rusted lock won\'t budge. Try again.'); return; }
+  S.uchest = S.uchest || {}; S.uchest[p.gid] = dayIdx(); const U = UNDER[world.m.under], id = relicFor(Math.min(L('archaeology') || 1, U.ruin));
+  addItem(id); const cash = Math.round((200 + U.lvl * 80) * (.8 + Math.random() * .5)); S.berries += cash; gainXP('thievery', 30 + U.lvl * 3); rollRare('chest'); saveGame();
+  say(['The lid creaks open: ' + ITEMS[id].name + ' and ฿' + cash.toLocaleString('en-US') + '. (It refills by tomorrow.)']);
+}
+var _interactablesBC = interactables;
+interactables = function () {
+  const r = _interactablesBC.apply(this, arguments); if (!Array.isArray(r) || !world || !world.m) return r;
+  const props = world.m.under ? buildProps(world.m) : (world.m.props || []);
+  for (const p of props) {
+    if (Math.hypot(P.x - p.x, P.y - p.y) > 40) continue;
+    if (p.k === 'tablet') r.push({ x: p.x, y: p.y - 6, r: 22, label: 'Read the tablet', fn: () => readTablet(p.site) });
+    else if (p.k === 'pillar') { const sym = ruinPuzzle(p.site).syms[p.idx]; r.push({ x: p.x, y: p.y - 6, r: 18, label: ruinCanRead(p.site) ? 'Touch the pillar' : 'Touch the ' + SYM[sym][0] + ' pillar', fn: () => pressPillar(p.site, sym) }); }
+    else if (p.k === 'ruinchest') { const st = ruinState(p.site); if (st.solved && !st.opened) r.push({ x: p.x, y: p.y - 4, r: 18, label: 'Pick the lock', fn: () => pickRuinChest(p.site) }); }
+    else if (p.k === 'divespot' && (P.swim || P.fly)) r.push({ x: p.x, y: p.y, r: 30, label: 'Dive: ' + UNDER[p.under].name + (skillOn('swimming') ? ' (Swimming ' + diveReq(p.under) + ')' : ''), fn: () => dive(p) });
+    else if (p.k === 'rope') r.push({ x: p.x, y: p.y, r: 26, label: 'Swim up to the surface', fn: () => surface() });
+    else if (p.k === 'clam') r.push({ x: p.x, y: p.y - 4, r: 18, label: 'Open the clam', fn: () => openClam(p) });
+    else if (p.k === 'uchest') r.push({ x: p.x, y: p.y - 4, r: 18, label: uchestOpen(p) ? 'Empty chest' : 'Pick the lock (Thievery ' + Math.max(1, p.req) + ')', fn: () => openUChest(p) });
+  }
+  return r;
+};
+// breath, swimming underwater, currents
+var _speedBC = speed;
+speed = function () {
+  let s = _speedBC(); if (!world || !world.m) return s;
+  if (world.m.under) s *= breathes() ? 1.35 : .62 + (skillOn('swimming') ? L('swimming') : 1) * .004;
+  else if (P.swim && breathes()) s *= 1.5;
+  return s;
+};
+var UWT = { last: 0, dist: 0, lx: 0, ly: 0, warn: 0 };
+function underTick() {
+  if (!S || !world || !world.m || mode !== 'play') return;
+  const now = performance.now(), dt = 1 / 60;
+  if (world.m.under) {
+    const U = UNDER[world.m.under]; if (P.breath == null) P.breath = maxBreath();
+    const vent = (world.m.props || []).some(p => p.k === 'vent' && Math.hypot(P.x - p.x, P.y - p.y) < 22);
+    if (breathes()) P.breath = maxBreath();
+    else if (vent) P.breath = Math.min(maxBreath(), P.breath + dt * 10);
+    else { P.breath -= dt * U.drain; if (P.breath < maxBreath() * .3 && now - UWT.warn > 4000) { UWT.warn = now; toast('Running out of air! Find a bubble vent or swim up the rope.'); } }
+    if (P.breath <= 0) { P.breath = 0; S.hp -= maxHP() * .06 * dt; if (S.hp <= 0) { S.hp = 0; die(); } }
+    const d = Math.hypot(P.x - UWT.lx, P.y - UWT.ly); if (d < 30) { UWT.dist += d; while (UWT.dist > 40) { UWT.dist -= 40; if (skillOn('swimming')) gainXP('swimming', 3); } }
+  } else if (P.swim) {
+    for (const p of (world.m.props || [])) if (p.k === 'current') { const lx = P.x - p.x, ly = P.y - p.y, u = lx * p.dx + ly * p.dy, v = lx * -p.dy + ly * p.dx;
+      if (Math.abs(u) < p.rw && Math.abs(v) < p.rh) { const push = Math.max(6, 70 - (skillOn('swimming') ? L('swimming') : 0) * .65) * (breathes() ? .3 : 1) * dt; const nx = P.x + p.dx * push, ny = P.y + p.dy * push; if (pFree(nx, ny)) { P.x = nx; P.y = ny; } } }
+  }
+  UWT.lx = P.x; UWT.ly = P.y;
+}
+var _dispTickBC = dispTick; dispTick = function () { _dispTickBC(); underTick(); };
+var _weatherFxBC = weatherFx;
+weatherFx = function () {
+  _weatherFxBC(); if (!world || !world.m || !world.m.under) return;
+  const now = performance.now() / 1000;
+  ctx.fillStyle = 'rgba(20,70,130,.26)'; ctx.fillRect(0, 0, VW, VH);
+  for (let i = 0; i < 4; i++) { const x = ((i * 137 + now * 6) % (VW + 120)) - 60; ctx.fillStyle = 'rgba(200,240,255,.06)'; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 30, 0); ctx.lineTo(x + 80, VH); ctx.lineTo(x + 40, VH); ctx.fill(); }
+  for (let i = 0; i < 14; i++) { const t = (now * .15 + i * .071) % 1, x = (i * 53) % VW + Math.sin(now + i) * 4, y = VH - t * (VH + 20); ring(x, y, 1.5, 'rgba(230,245,255,.5)', 1); }
+  if (!breathes()) { const mx = maxBreath(), b = Math.max(0, P.breath == null ? mx : P.breath), n = 10, full = Math.ceil(b / mx * n);
+    txt('Air', VW / 2 - 70, VH - 46, '#e0f0ff', 8); for (let i = 0; i < n; i++) ring(VW / 2 - 52 + i * 11, VH - 48, 4, i < full ? (b / mx < .3 ? 'rgba(255,140,140,.95)' : 'rgba(220,240,255,.95)') : 'rgba(120,140,160,.4)', i < full ? 2 : 1); }
+  else txt('You breathe freely underwater', VW / 2, VH - 46, '#a0e0ff', 7);
+};
+
+Object.assign(window.__fl, { brewAll, BOOK, CREW, FRUITS, SEAS, BREW, forgeMenu, smeltAll, forge, RECIPES, excavate, readPG, openBox, steal, knockUp, cloudFall, SPOTS, hurtPlayer, buyPart, J_PRESETS, SHIPPARTS, drawJolly, drawShipCustom, refreshPlayerSprite, defaultLook, customLook, shipCanvas, atYard, setStyleSub: v => { styleSub = v; }, commission, launchShip, setSpec: v => { buildSpec = v; }, getSpec: () => buildSpec, shipMax, shipSpeed, crewCap, shipName, seaHostile, SIZES, WOODS, specMax, specSpeed, dayNow, battleOpts, turn, startBattle, FOES, rollRare, foundRare, offerRare, rareDay, pickRare, RARE, RARE_CH, useTechFx, takeFruit, treeInspect, fruitBagSection, fruitDetail, placeFruit, setFruitSel: v => { fruitSel = v; }, bagEat, bagStore, bagSell, plotMenu, searchChest: () => searchChest(), startFly, stopFly, flyInfo, canFly, pSolidAt, makeIcon, iconMotif, techTile, techPane, lockReason, renderHotbar, ICONS, setTechTab: v => { techTab = v; }, buildProps, spawnTownsfolk, TOWNS, skyWalkSecs, boardPane, waterFx, free, boardShip, leaveShip, galleyMenu, cookMeal, eatMeal, MEALS, assignJob, finishJobs, jobTick, gymMenu, gymBank, offlineGym, ORDERS, currentGoal, logPane, instructorTalk, makeShipMap, buffMul, GL_ORDER, maxHP, reverseMountain, enterSea, fm, fmBuy, fmFree, fmPointsTotal, fmSpent, buildTC, syncFruitBar, useFSlot, sigEditor, sigSave, setSigDraft: v => { sigDraft = v; }, getSigDraft: () => sigDraft, registerSigs, natureFx, fmRespec, VARIANTS, MODS, shapeOf, fruitTreePane2, genJobs, acceptJob, activeJobs, jobReward, turnInHere, jobsPaneHTML, abandonJob, boardIslands, turnInJob, groundsEnsure, GCFG, HFAM, BEAST, sellTrophies, trophyValue, hunterLogHTML, slayerMul, cbLv, makeBeast, killEnemy, txtBegin, hudPeek, toggleHelp, TXT, lotteryRoll, applyLottery, LTIER, NEWF, lotteryScreen, setLOT, fruitElsewhere, refreshUnlocks, fmTrees, fsAdd, fsRemove, fmA, fsTotalCost, fmDerive, fmFree, fmPointsTotal, FSPEC, fmHitMul, fmTick, fmSecondWind, fmReach, fmAggroMul, fmSailMul, fmGatherMul, natureFx, fmHpMul, sigSlots, buildTC, fsAll, fsCanAdd, fsLoc, feedWeapon, registerWeaponFruits, useWeaponFruit, readSlot, slotKey, showSlots, setSlot: i => { SLOT = i; }, getSlot: () => SLOT, barsTick, techReady, saveGame, say, showTitle, ALLF, trueRand, ZFORM, zFullSprite, zHybridSprite, cycleForm, zForm, zoanFx, isZoan, PLAN, themeOf, VFX, VRING, VSLASH, vfxTick, drawVFX, shapeOf, kibiTame, tameable, petsEnter, barMove, barDropTech, syncFruitBar, useSlot, useFSlot, aoe0, markHopefuls, hire, recruits, registerRecruits, recFx, recXP, crewCard, crewCap, talk7, CREW, fmSailMul, hydraSprite, drawHydras, POOLS, BODYF, bodySprite, startBody, fruitDefense, hasHaki, isSharp, isLogiaUser, hurtPlayer, shoot0, speed, NATURE, XPT, spawnEnemy, currentGoal, recFx, saltThrow, nightmare, ruinPuzzle, ruinState, pressPillar, pickRuinChest, readTablet, ruinCanRead, dive, surface, maxBreath, openClam, openUChest, underFor, getMap, underTick, UNDER, ETYPES, spr, loadState, winBattle, startBattle, gainXP, sailMigrate, bestPlank, plankHeal, openCrafting, cargoCap, portOffers, acceptTask, seaOf, seaExtras, salvage, chartIt, makeShipMap, enterMap, endBattle, updateSea, renderSea, SKILLS, basicAttack, swordSet, learnStyle, canLearnStyle, playerOverlay, crewGiveOptions, shipCrewTalk, openCrewFor, crewRec, crewEquip, openShipyard, sdBlockers, YARD, toast, openCraft, craftRecipes, craftMake, craftMax, craftLock, CQ, feed, brewAll, smeltAll, cookAll, reelIn, SUPPLY, gatherPatch, patchReady, fishHere, buildProps, jobYield, forgeMenu, useItem, interactables, RECIPES, BREW, FISH, fate, fateChoice, priceMul, infamy, buyPrice, requisitionMenu, enterSea, LETGO, killEnemy, keptHint, KEEPS_FRUIT, sellPrice, buyN, sellN, shopQty, SQ, shopPane, openShop, parseAmt, moveBerries, depositBag, bankSort, stashCap, vaultCap, rsQty, VQ, mk, BIND, ACT, bindDefaults, bindSave, comboName, keyLabel, DISP, settingsPane, helpText, getBind: () => BIND, setBind: v => { BIND = v; bindSave(); }, plankTick, boardShip, leaveShip, assignJob, auRender, AU, MUS, TRACKS, buildSong, musicFor, sfx, SFX, audioPane, chooserScreen, fruitPicker, showCreate, pickable, getSD: () => SD, setSD: v => { SD = v; }, sdInit, sdQuote, sdCommit, sdIsNew, SHIP_PRESETS, GENERIC_BOATS, buyGenericBoat, issueMarineShip, marineSpec, specMax, specSpeed, specCost, specMats, launchShip, drawShipCustom, creatorPane, useTech, speed, renderMenu, closeMenu, transportMenu, transportDests, takeTransport, marineNoShip, openVault, vaultMove, vaultOf, lunarWings, nekoTick, seaMenu, recruit, flyInfo, flyTick, drawWorldMap, worldPane, SEAS, updateSea, buildSeaBg, expandIsland, isoOf, wildTick, migrateIslandSave, BOULDERS, TERR, ISLANDS, getMap, MAPS, weakText, weakFx, fruitDefense, damageEnemy, KEYSHIFT, moriQ, moriCast, moriTick, moriFx, rootR, uproot, hurtPlayer, zAirborne, wingTick, shadowSprites, pSolidAt, pFree, onWaterTile, kageSteal, kageQ, sunTick, moriaTick, STORY, CREW, isNight, talk, damageEnemy, toggleFollow, crewFollowers, spawnFollowers, crewMaxHP, crewKO, ragnirDown, elbaphTalk, ragnirWorthy, ETYPES, ZFORM, zStats, petsEnter, masteryXP, fsAdd, withWeapon, wfEq, registerWeaponFruits, useWeaponFruit, fmTrees, addPZone, spawnPet, kiloThornMul, kiloLeapStart, feedWeapon, zoanFx, natureFx, kiloW, kiloSet, kiloShift, kiloFx, kiloAbsorb, bondLv, bondHit, bondAdd, bondPoints, livingWeapon, petStance, setPetStance, petGrab, flav, KEYMAP, SHOPS, recFx, crewJobOptions, crewHasFruit, fruitElsewhere, leaveToSea, registerRecruits, crewRec, crewXP, crewPower, crewEquip, feedCrewFruit, promote, promoCost, canPromote, crewReady, crewDies, crewShipwreck, crewJobRisk, crewJobMul, jobHrs, repInfo, repVal, memorialMenu, poseTarget, giveEternal, drawLogPose, crewGearDrop, crewFrame, sigUnlocked, CGEAR, SIG, PAIRS, crewPair, fruitB, crewCard, deathChance, tagY, uiScale, applyUiScale, setFbarCollapsed, fbarCollapsed, bodySprite, pFree, canEat, eatAny, eatSecond, withFruit, toggleBurrow, surfaceUp, earthRoad, zStats, zFruit, wildPick, wildChance, rollRare, oshiCast, wallAt, techReady, fruitTechIds, fm, LTIER });
 }
 
 </script>
