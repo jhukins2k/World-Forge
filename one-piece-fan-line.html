@@ -123,7 +123,7 @@ textarea{width:100%;height:90px;font-family:monospace;font-size:12px;border:2px 
   <h1>One Piece<small>The Fan Line</small></h1>
   <div class="menu" id="tMenu"></div>
   <div class="box legends hide" id="tLegends"></div>
-  <p style="margin:0;font-size:13px;color:#303040">A free, non-commercial fan game · v0.53 · mouse and keyboard</p>
+  <p style="margin:0;font-size:13px;color:#303040">A free, non-commercial fan game · v0.54 · mouse and keyboard</p>
 </div>
 <div id="create" class="screen hide"></div>
 <div id="fade"></div>
@@ -11403,7 +11403,174 @@ weatherFx = function () {
   else txt('You breathe freely underwater', VW / 2, VH - 46, '#a0e0ff', 7);
 };
 
-Object.assign(window.__fl, { brewAll, BOOK, CREW, FRUITS, SEAS, BREW, forgeMenu, smeltAll, forge, RECIPES, excavate, readPG, openBox, steal, knockUp, cloudFall, SPOTS, hurtPlayer, buyPart, J_PRESETS, SHIPPARTS, drawJolly, drawShipCustom, refreshPlayerSprite, defaultLook, customLook, shipCanvas, atYard, setStyleSub: v => { styleSub = v; }, commission, launchShip, setSpec: v => { buildSpec = v; }, getSpec: () => buildSpec, shipMax, shipSpeed, crewCap, shipName, seaHostile, SIZES, WOODS, specMax, specSpeed, dayNow, battleOpts, turn, startBattle, FOES, rollRare, foundRare, offerRare, rareDay, pickRare, RARE, RARE_CH, useTechFx, takeFruit, treeInspect, fruitBagSection, fruitDetail, placeFruit, setFruitSel: v => { fruitSel = v; }, bagEat, bagStore, bagSell, plotMenu, searchChest: () => searchChest(), startFly, stopFly, flyInfo, canFly, pSolidAt, makeIcon, iconMotif, techTile, techPane, lockReason, renderHotbar, ICONS, setTechTab: v => { techTab = v; }, buildProps, spawnTownsfolk, TOWNS, skyWalkSecs, boardPane, waterFx, free, boardShip, leaveShip, galleyMenu, cookMeal, eatMeal, MEALS, assignJob, finishJobs, jobTick, gymMenu, gymBank, offlineGym, ORDERS, currentGoal, logPane, instructorTalk, makeShipMap, buffMul, GL_ORDER, maxHP, reverseMountain, enterSea, fm, fmBuy, fmFree, fmPointsTotal, fmSpent, buildTC, syncFruitBar, useFSlot, sigEditor, sigSave, setSigDraft: v => { sigDraft = v; }, getSigDraft: () => sigDraft, registerSigs, natureFx, fmRespec, VARIANTS, MODS, shapeOf, fruitTreePane2, genJobs, acceptJob, activeJobs, jobReward, turnInHere, jobsPaneHTML, abandonJob, boardIslands, turnInJob, groundsEnsure, GCFG, HFAM, BEAST, sellTrophies, trophyValue, hunterLogHTML, slayerMul, cbLv, makeBeast, killEnemy, txtBegin, hudPeek, toggleHelp, TXT, lotteryRoll, applyLottery, LTIER, NEWF, lotteryScreen, setLOT, fruitElsewhere, refreshUnlocks, fmTrees, fsAdd, fsRemove, fmA, fsTotalCost, fmDerive, fmFree, fmPointsTotal, FSPEC, fmHitMul, fmTick, fmSecondWind, fmReach, fmAggroMul, fmSailMul, fmGatherMul, natureFx, fmHpMul, sigSlots, buildTC, fsAll, fsCanAdd, fsLoc, feedWeapon, registerWeaponFruits, useWeaponFruit, readSlot, slotKey, showSlots, setSlot: i => { SLOT = i; }, getSlot: () => SLOT, barsTick, techReady, saveGame, say, showTitle, ALLF, trueRand, ZFORM, zFullSprite, zHybridSprite, cycleForm, zForm, zoanFx, isZoan, PLAN, themeOf, VFX, VRING, VSLASH, vfxTick, drawVFX, shapeOf, kibiTame, tameable, petsEnter, barMove, barDropTech, syncFruitBar, useSlot, useFSlot, aoe0, markHopefuls, hire, recruits, registerRecruits, recFx, recXP, crewCard, crewCap, talk7, CREW, fmSailMul, hydraSprite, drawHydras, POOLS, BODYF, bodySprite, startBody, fruitDefense, hasHaki, isSharp, isLogiaUser, hurtPlayer, shoot0, speed, NATURE, XPT, spawnEnemy, currentGoal, recFx, saltThrow, nightmare, ruinPuzzle, ruinState, pressPillar, pickRuinChest, readTablet, ruinCanRead, dive, surface, maxBreath, openClam, openUChest, underFor, getMap, underTick, UNDER, ETYPES, spr, loadState, winBattle, startBattle, gainXP, sailMigrate, bestPlank, plankHeal, openCrafting, cargoCap, portOffers, acceptTask, seaOf, seaExtras, salvage, chartIt, makeShipMap, enterMap, endBattle, updateSea, renderSea, SKILLS, basicAttack, swordSet, learnStyle, canLearnStyle, playerOverlay, crewGiveOptions, shipCrewTalk, openCrewFor, crewRec, crewEquip, openShipyard, sdBlockers, YARD, toast, openCraft, craftRecipes, craftMake, craftMax, craftLock, CQ, feed, brewAll, smeltAll, cookAll, reelIn, SUPPLY, gatherPatch, patchReady, fishHere, buildProps, jobYield, forgeMenu, useItem, interactables, RECIPES, BREW, FISH, fate, fateChoice, priceMul, infamy, buyPrice, requisitionMenu, enterSea, LETGO, killEnemy, keptHint, KEEPS_FRUIT, sellPrice, buyN, sellN, shopQty, SQ, shopPane, openShop, parseAmt, moveBerries, depositBag, bankSort, stashCap, vaultCap, rsQty, VQ, mk, BIND, ACT, bindDefaults, bindSave, comboName, keyLabel, DISP, settingsPane, helpText, getBind: () => BIND, setBind: v => { BIND = v; bindSave(); }, plankTick, boardShip, leaveShip, assignJob, auRender, AU, MUS, TRACKS, buildSong, musicFor, sfx, SFX, audioPane, chooserScreen, fruitPicker, showCreate, pickable, getSD: () => SD, setSD: v => { SD = v; }, sdInit, sdQuote, sdCommit, sdIsNew, SHIP_PRESETS, GENERIC_BOATS, buyGenericBoat, issueMarineShip, marineSpec, specMax, specSpeed, specCost, specMats, launchShip, drawShipCustom, creatorPane, useTech, speed, renderMenu, closeMenu, transportMenu, transportDests, takeTransport, marineNoShip, openVault, vaultMove, vaultOf, lunarWings, nekoTick, seaMenu, recruit, flyInfo, flyTick, drawWorldMap, worldPane, SEAS, updateSea, buildSeaBg, expandIsland, isoOf, wildTick, migrateIslandSave, BOULDERS, TERR, ISLANDS, getMap, MAPS, weakText, weakFx, fruitDefense, damageEnemy, KEYSHIFT, moriQ, moriCast, moriTick, moriFx, rootR, uproot, hurtPlayer, zAirborne, wingTick, shadowSprites, pSolidAt, pFree, onWaterTile, kageSteal, kageQ, sunTick, moriaTick, STORY, CREW, isNight, talk, damageEnemy, toggleFollow, crewFollowers, spawnFollowers, crewMaxHP, crewKO, ragnirDown, elbaphTalk, ragnirWorthy, ETYPES, ZFORM, zStats, petsEnter, masteryXP, fsAdd, withWeapon, wfEq, registerWeaponFruits, useWeaponFruit, fmTrees, addPZone, spawnPet, kiloThornMul, kiloLeapStart, feedWeapon, zoanFx, natureFx, kiloW, kiloSet, kiloShift, kiloFx, kiloAbsorb, bondLv, bondHit, bondAdd, bondPoints, livingWeapon, petStance, setPetStance, petGrab, flav, KEYMAP, SHOPS, recFx, crewJobOptions, crewHasFruit, fruitElsewhere, leaveToSea, registerRecruits, crewRec, crewXP, crewPower, crewEquip, feedCrewFruit, promote, promoCost, canPromote, crewReady, crewDies, crewShipwreck, crewJobRisk, crewJobMul, jobHrs, repInfo, repVal, memorialMenu, poseTarget, giveEternal, drawLogPose, crewGearDrop, crewFrame, sigUnlocked, CGEAR, SIG, PAIRS, crewPair, fruitB, crewCard, deathChance, tagY, uiScale, applyUiScale, setFbarCollapsed, fbarCollapsed, bodySprite, pFree, canEat, eatAny, eatSecond, withFruit, toggleBurrow, surfaceUp, earthRoad, zStats, zFruit, wildPick, wildChance, rollRare, oshiCast, wallAt, techReady, fruitTechIds, fm, LTIER });
+// ===================== v0.54: territory income goes straight to storage =====================
+const TIER_MUL = [1, 2.5, 5];
+function terrVaultKey() { return S.faction === 'marine' ? 'bank' : 'stash'; }
+function terrVaultName() { return S.faction === 'marine' ? 'Marine depot' : 'ship storage'; }
+terrRate = function (t, id) {
+  id = id || Object.keys(S.terr || {}).find(k => S.terr[k] === t);
+  const rl = routeLv(id);
+  let r = (300 + rl * rl * 12) * (TIER_MUL[t.lvl - 1] || 1);
+  if (t.guard) r *= 1.25;
+  if (t.raid) r = 0;
+  return Math.round(r);
+};
+// no cap: whatever has built up since the last deposit
+terrPending = function (t) { return Math.max(0, Math.floor((S.hours - t.since) * terrRate(t))); };
+var terrAcc = { amt: 0, since: 0 };
+function terrPayout(force) {
+  if (!S || !S.terr || !S.faction) return 0;
+  if (!S.flags.terrAuto) {
+    // older saves: honor the old 72-hour limit once, then switch to automatic deposits
+    for (const t of Object.values(S.terr)) if (S.hours - t.since > 72) t.since = S.hours - 72;
+    S.flags.terrAuto = 1;
+  }
+  let total = 0;
+  for (const [id, t] of Object.entries(S.terr)) {
+    if (!(t.since <= S.hours)) { t.since = S.hours; continue; }
+    const h = Math.floor(S.hours - t.since);
+    if (h < 1 && !force) continue;
+    const amt = Math.floor((S.hours - t.since) * terrRate(t, id));
+    t.since = S.hours;
+    total += amt;
+  }
+  if (total > 0) {
+    vaultOf(terrVaultKey()).berries += total;
+    if (S.faction === 'rev') S.influence = (S.influence || 0) + Math.floor(total / 3000);
+    terrAcc.amt += total;
+  }
+  if (terrAcc.amt > 0 && (force || S.hours - terrAcc.since >= 12)) {
+    feed('Territory ' + TNAME[S.faction][1] + ': +฿' + terrAcc.amt.toLocaleString('en-US') + ' to your ' + terrVaultName(), '#f8d030');
+    terrAcc.amt = 0; terrAcc.since = S.hours;
+  }
+  return total;
+}
+function terrTotalRate() { return Object.entries(S.terr || {}).reduce((a, [id, t]) => a + terrRate(t, id), 0); }
+var _tdTick = 0;
+var _dispTickBD = dispTick; dispTick = function () { _dispTickBD(); if (++_tdTick % 60 === 0) try { terrPayout(); } catch (e) {} };
+// the flag menu: the old Collect button becomes an income summary
+var _askTerr = null;
+var _flagMenuBD = flagMenu; flagMenu = function (id) {
+  if (S.terr && S.terr[id]) { terrPayout(true); _askTerr = id; }
+  try { _flagMenuBD(id); } finally { _askTerr = null; }
+};
+var _askBD = ask; ask = function (q, opts) {
+  if (_askTerr && Array.isArray(opts)) {
+    const id = _askTerr, t = S.terr[id];
+    opts = opts.map(o => o && /^Collect ฿/.test(o.label) ? { label: 'Income: ฿' + terrRate(t, id).toLocaleString('en-US') + '/hour → ' + terrVaultName(), fn: () => say(['This ' + TNAME[S.faction][0].toLowerCase() + ' sends ฿' + terrRate(t, id).toLocaleString('en-US') + ' every hour straight to your ' + terrVaultName() + '. Upgrading it and posting a crewmate as guard raise that. A raid stops it until you drive them off.']) } : o);
+  }
+  return _askBD(q, opts);
+};
+// the Territory tab shows rates instead of a pile waiting to be picked up
+var _terrPaneMode = false;
+var _terrPendingBD = terrPending; terrPending = function (t) { return _terrPaneMode ? terrRate(t) : _terrPendingBD(t); };
+var _territoryPaneBD = territoryPane; territoryPane = function () {
+  _terrPaneMode = true; let h;
+  try { h = _territoryPaneBD.apply(this, arguments); } finally { _terrPaneMode = false; }
+  if (typeof h === 'string') {
+    h = h.replace(/Shipwright (\d+)/g, 'Sailing $1').replace(/ waiting<\/span>/g, '/hour → ' + terrVaultName() + '</span>');
+    if (S.terr && Object.keys(S.terr).length) h = '<div style="margin-bottom:8px;font-size:13px;color:#605030">All territory income goes straight to your <b>' + terrVaultName() + '</b>: <b>฿' + terrTotalRate().toLocaleString('en-US') + '</b> per hour in total.</div>' + h;
+  }
+  return h;
+};
+
+// ===================== art loader: drop PNGs in an art/ folder =====================
+// File names match the art pack: characters/<look>.png, player/<race>_<faction>.png,
+// items/<id>.png, techniques/<id>.png, props/<name>.png. Anything missing keeps the drawn art.
+var ART = { img: {}, ok: {}, miss: {}, tried: {}, base: 'art/', enabled: true };
+try { const v = localStorage.getItem('fl_art'); if (v === '0') ART.enabled = false; } catch (e) {}
+function artLoad(path) {
+  if (!ART.enabled || ART.tried[path] || typeof Image === 'undefined') return;
+  ART.tried[path] = 1;
+  const im = new Image();
+  im.onload = () => { ART.img[path] = im; ART.ok[path] = 1; artApplied(path); };
+  im.onerror = () => { ART.miss[path] = 1; };
+  try { im.src = ART.base + path; } catch (e) { ART.miss[path] = 1; }
+}
+function artGet(path) { if (ART.ok[path]) return ART.img[path]; artLoad(path); return null; }
+function artCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+// cut a sheet (rows down/left/right/up, 4 walk frames) into the sprite set drawEntity uses
+function artSheet(im) {
+  const fw = Math.floor(im.width / 4), fh = Math.floor(im.height / 4), out = {};
+  ['down', 'left', 'right', 'up'].forEach((d, r) => { out[d] = []; for (let i = 0; i < 4; i++) { const c = artCanvas(fw, fh); c.getContext('2d').drawImage(im, i * fw, r * fh, fw, fh, 0, 0, fw, fh); out[d].push(c); } });
+  return out;
+}
+var ART_SHEET = {};
+function artSprites(path) { if (ART_SHEET[path]) return ART_SHEET[path]; const im = artGet(path); if (!im) return null; return (ART_SHEET[path] = artSheet(im)); }
+function artApplied(path) {
+  if (path.startsWith('player/')) { try { if (S && path === artPlayerPath()) SPR.player = artSprites(path) || SPR.player; } catch (e) {} }
+  if (path.startsWith('characters/')) { const k = path.slice(11, -4); try { if (SPR[k]) delete SPR[k]; } catch (e) {} }
+  if (path.startsWith('items/') || path.startsWith('techniques/')) { try { ICON_ART_CACHE = {}; } catch (e) {} }
+}
+function artPlayerPath() { return 'player/' + S.race + '_' + S.faction + '.png'; }
+// characters
+var _sprBD = spr; spr = function (key, look) {
+  if (typeof key === 'string' && ART.enabled && !key.includes(':')) { const s = artSprites('characters/' + key + '.png'); if (s) return s; }
+  return _sprBD.apply(this, arguments);
+};
+// player: swap in after the coded look is built (custom looks from the creator keep coded art)
+var _artPlayerTick = 0;
+var _dispTickArt = dispTick; dispTick = function () {
+  _dispTickArt();
+  if (ART.enabled && S && S.race && S.faction && ++_artPlayerTick % 30 === 0) {
+    const s = artSprites(artPlayerPath()); if (s && SPR.player !== s) SPR.player = s;
+  }
+};
+// item and technique icons
+var ICON_ART_CACHE = {};
+var _drawIconBD = drawIcon; drawIcon = function (c, id, s) {
+  if (ART.enabled) { const im = artGet('items/' + id + '.png'); if (im) { c.imageSmoothingEnabled = false; c.drawImage(im, 0, 0, 16 * (s || 1), 16 * (s || 1)); return; } }
+  return _drawIconBD.apply(this, arguments);
+};
+var _makeIconBD = makeIcon; makeIcon = function (id) {
+  if (ART.enabled) { const im = artGet('techniques/' + id + '.png'); if (im) { if (ICON_ART_CACHE[id]) return ICON_ART_CACHE[id]; const c = artCanvas(16, 16); c.getContext('2d').drawImage(im, 0, 0, 16, 16); return (ICON_ART_CACHE[id] = c); } }
+  return _makeIconBD.apply(this, arguments);
+};
+// shared props
+const ART_PROP = { drawTree: ['tree', 0, 0], drawBush: ['bush', 0, 0], drawSign: ['sign', 0, 0] };
+for (const [fn, [nm2, ox, oy]] of Object.entries(ART_PROP)) {
+  const orig = window[fn] || (typeof eval(fn) === 'function' ? eval(fn) : null); if (!orig) continue;
+  const wrapped = function (c, x, y) { if (ART.enabled) { const im = artGet('props/' + nm2 + '.png'); if (im) { c.drawImage(im, x + ox, y + oy); return; } } return orig.apply(this, arguments); };
+  try { eval(fn + ' = wrapped'); } catch (e) {}
+}
+// ask for every known file once so the check screen can list what was found
+function artScan() {
+  if (typeof Image === 'undefined') return;
+  try { Object.keys(LOOKS).forEach(k => artLoad('characters/' + k + '.png')); } catch (e) {}
+  try { for (const r of Object.keys(RACES)) for (const f of ['pirate', 'marine', 'rev']) artLoad('player/' + r + '_' + f + '.png'); } catch (e) {}
+  try { Object.keys(ITEMS).forEach(k => artLoad('items/' + k + '.png')); } catch (e) {}
+  try { Object.keys(ABIL).forEach(k => artLoad('techniques/' + k + '.png')); } catch (e) {}
+  ['tree', 'bush', 'sign'].forEach(k => artLoad('props/' + k + '.png'));
+}
+try { if (typeof location !== 'undefined' && /^https?:/.test(location.protocol)) setTimeout(artScan, 1500); } catch (e) {}
+// Settings > Art
+function artPane() {
+  const found = Object.keys(ART.ok).sort(), groups = {};
+  found.forEach(p => { const g = p.split('/')[0]; (groups[g] = groups[g] || []).push(p); });
+  const fileMode = typeof location !== 'undefined' && location.protocol === 'file:';
+  let h = '<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" data-artonoff' + (ART.enabled ? ' checked' : '') + '> <b>Use my art files</b></label>';
+  h += '<p style="font-size:13px;color:#505060;margin:4px 0 8px">Put PNGs in a folder called <b>art</b> next to the game file, using the same names and folders as the art pack (for example <b>art/characters/zoro.png</b>, <b>art/items/herb.png</b>, <b>art/props/tree.png</b>). Character sheets are 4 columns by 4 rows (down, left, right, up). Anything without a file keeps the drawn art.</p>';
+  if (fileMode) h += '<p style="font-size:13px;color:#a04040">The game was opened straight from a file, so the browser may block the art folder. It works on GitHub Pages or any web server.</p>';
+  h += '<button class="btn mini" data-artscan>Check the art folder again</button>';
+  h += '<div style="margin-top:10px;font-size:13px"><b>' + found.length + '</b> file' + (found.length === 1 ? '' : 's') + ' in use' + (found.length ? ':' : '.') + '</div>';
+  for (const [g, list] of Object.entries(groups)) h += '<div style="margin-top:6px;font-size:13px"><b>' + esc(g) + '</b> (' + list.length + '): ' + list.map(p => esc(p.slice(g.length + 1))).join(', ') + '</div>';
+  return h;
+}
+var _settingsPaneBD = settingsPane; settingsPane = function () {
+  let h = _settingsPaneBD();
+  h = h.replace(/(<\/div>)/, function (m) { return sgOpt('Art', setSub === 'art', 'data-setsub="art"') + m; });
+  if (setSub === 'art') { const i = h.indexOf('</div>') + 6; h = h.slice(0, i) + artPane(); }
+  return h;
+};
+var _bindSettingsBD = bindSettings; bindSettings = function (mn) {
+  _bindSettingsBD(mn);
+  const cb = mn.querySelector('[data-artonoff]');
+  if (cb) cb.onchange = () => { ART.enabled = cb.checked; try { localStorage.setItem('fl_art', cb.checked ? '1' : '0'); } catch (e) {} for (const k in ART_SHEET) delete ART_SHEET[k]; ICON_ART_CACHE = {}; for (const k of Object.keys(SPR)) if (k !== 'player') delete SPR[k]; try { SPR.player = makeSprites(playerLook(S.race, S.faction)); } catch (e) {} if (ART.enabled) { ART.tried = {}; artScan(); } setTimeout(renderMenu, 300); };
+  const sc = mn.querySelector('[data-artscan]');
+  if (sc) sc.onclick = () => { ART.tried = {}; ART.miss = {}; ART.ok = {}; ART.img = {}; for (const k in ART_SHEET) delete ART_SHEET[k]; artScan(); setTimeout(renderMenu, 1200); };
+};
+
+Object.assign(window.__fl, { brewAll, BOOK, CREW, FRUITS, SEAS, BREW, forgeMenu, smeltAll, forge, RECIPES, excavate, readPG, openBox, steal, knockUp, cloudFall, SPOTS, hurtPlayer, buyPart, J_PRESETS, SHIPPARTS, drawJolly, drawShipCustom, refreshPlayerSprite, defaultLook, customLook, shipCanvas, atYard, setStyleSub: v => { styleSub = v; }, commission, launchShip, setSpec: v => { buildSpec = v; }, getSpec: () => buildSpec, shipMax, shipSpeed, crewCap, shipName, seaHostile, SIZES, WOODS, specMax, specSpeed, dayNow, battleOpts, turn, startBattle, FOES, rollRare, foundRare, offerRare, rareDay, pickRare, RARE, RARE_CH, useTechFx, takeFruit, treeInspect, fruitBagSection, fruitDetail, placeFruit, setFruitSel: v => { fruitSel = v; }, bagEat, bagStore, bagSell, plotMenu, searchChest: () => searchChest(), startFly, stopFly, flyInfo, canFly, pSolidAt, makeIcon, iconMotif, techTile, techPane, lockReason, renderHotbar, ICONS, setTechTab: v => { techTab = v; }, buildProps, spawnTownsfolk, TOWNS, skyWalkSecs, boardPane, waterFx, free, boardShip, leaveShip, galleyMenu, cookMeal, eatMeal, MEALS, assignJob, finishJobs, jobTick, gymMenu, gymBank, offlineGym, ORDERS, currentGoal, logPane, instructorTalk, makeShipMap, buffMul, GL_ORDER, maxHP, reverseMountain, enterSea, fm, fmBuy, fmFree, fmPointsTotal, fmSpent, buildTC, syncFruitBar, useFSlot, sigEditor, sigSave, setSigDraft: v => { sigDraft = v; }, getSigDraft: () => sigDraft, registerSigs, natureFx, fmRespec, VARIANTS, MODS, shapeOf, fruitTreePane2, genJobs, acceptJob, activeJobs, jobReward, turnInHere, jobsPaneHTML, abandonJob, boardIslands, turnInJob, groundsEnsure, GCFG, HFAM, BEAST, sellTrophies, trophyValue, hunterLogHTML, slayerMul, cbLv, makeBeast, killEnemy, txtBegin, hudPeek, toggleHelp, TXT, lotteryRoll, applyLottery, LTIER, NEWF, lotteryScreen, setLOT, fruitElsewhere, refreshUnlocks, fmTrees, fsAdd, fsRemove, fmA, fsTotalCost, fmDerive, fmFree, fmPointsTotal, FSPEC, fmHitMul, fmTick, fmSecondWind, fmReach, fmAggroMul, fmSailMul, fmGatherMul, natureFx, fmHpMul, sigSlots, buildTC, fsAll, fsCanAdd, fsLoc, feedWeapon, registerWeaponFruits, useWeaponFruit, readSlot, slotKey, showSlots, setSlot: i => { SLOT = i; }, getSlot: () => SLOT, barsTick, techReady, saveGame, say, showTitle, ALLF, trueRand, ZFORM, zFullSprite, zHybridSprite, cycleForm, zForm, zoanFx, isZoan, PLAN, themeOf, VFX, VRING, VSLASH, vfxTick, drawVFX, shapeOf, kibiTame, tameable, petsEnter, barMove, barDropTech, syncFruitBar, useSlot, useFSlot, aoe0, markHopefuls, hire, recruits, registerRecruits, recFx, recXP, crewCard, crewCap, talk7, CREW, fmSailMul, hydraSprite, drawHydras, POOLS, BODYF, bodySprite, startBody, fruitDefense, hasHaki, isSharp, isLogiaUser, hurtPlayer, shoot0, speed, NATURE, XPT, spawnEnemy, currentGoal, recFx, saltThrow, nightmare, terrRate, terrPending, terrPayout, flagMenu, terrTotalRate, artPane, ART, artSheet, ruinPuzzle, ruinState, pressPillar, pickRuinChest, readTablet, ruinCanRead, dive, surface, maxBreath, openClam, openUChest, underFor, getMap, underTick, UNDER, ETYPES, spr, loadState, winBattle, startBattle, gainXP, sailMigrate, bestPlank, plankHeal, openCrafting, cargoCap, portOffers, acceptTask, seaOf, seaExtras, salvage, chartIt, makeShipMap, enterMap, endBattle, updateSea, renderSea, SKILLS, basicAttack, swordSet, learnStyle, canLearnStyle, playerOverlay, crewGiveOptions, shipCrewTalk, openCrewFor, crewRec, crewEquip, openShipyard, sdBlockers, YARD, toast, openCraft, craftRecipes, craftMake, craftMax, craftLock, CQ, feed, brewAll, smeltAll, cookAll, reelIn, SUPPLY, gatherPatch, patchReady, fishHere, buildProps, jobYield, forgeMenu, useItem, interactables, RECIPES, BREW, FISH, fate, fateChoice, priceMul, infamy, buyPrice, requisitionMenu, enterSea, LETGO, killEnemy, keptHint, KEEPS_FRUIT, sellPrice, buyN, sellN, shopQty, SQ, shopPane, openShop, parseAmt, moveBerries, depositBag, bankSort, stashCap, vaultCap, rsQty, VQ, mk, BIND, ACT, bindDefaults, bindSave, comboName, keyLabel, DISP, settingsPane, helpText, getBind: () => BIND, setBind: v => { BIND = v; bindSave(); }, plankTick, boardShip, leaveShip, assignJob, auRender, AU, MUS, TRACKS, buildSong, musicFor, sfx, SFX, audioPane, chooserScreen, fruitPicker, showCreate, pickable, getSD: () => SD, setSD: v => { SD = v; }, sdInit, sdQuote, sdCommit, sdIsNew, SHIP_PRESETS, GENERIC_BOATS, buyGenericBoat, issueMarineShip, marineSpec, specMax, specSpeed, specCost, specMats, launchShip, drawShipCustom, creatorPane, useTech, speed, renderMenu, closeMenu, transportMenu, transportDests, takeTransport, marineNoShip, openVault, vaultMove, vaultOf, lunarWings, nekoTick, seaMenu, recruit, flyInfo, flyTick, drawWorldMap, worldPane, SEAS, updateSea, buildSeaBg, expandIsland, isoOf, wildTick, migrateIslandSave, BOULDERS, TERR, ISLANDS, getMap, MAPS, weakText, weakFx, fruitDefense, damageEnemy, KEYSHIFT, moriQ, moriCast, moriTick, moriFx, rootR, uproot, hurtPlayer, zAirborne, wingTick, shadowSprites, pSolidAt, pFree, onWaterTile, kageSteal, kageQ, sunTick, moriaTick, STORY, CREW, isNight, talk, damageEnemy, toggleFollow, crewFollowers, spawnFollowers, crewMaxHP, crewKO, ragnirDown, elbaphTalk, ragnirWorthy, ETYPES, ZFORM, zStats, petsEnter, masteryXP, fsAdd, withWeapon, wfEq, registerWeaponFruits, useWeaponFruit, fmTrees, addPZone, spawnPet, kiloThornMul, kiloLeapStart, feedWeapon, zoanFx, natureFx, kiloW, kiloSet, kiloShift, kiloFx, kiloAbsorb, bondLv, bondHit, bondAdd, bondPoints, livingWeapon, petStance, setPetStance, petGrab, flav, KEYMAP, SHOPS, recFx, crewJobOptions, crewHasFruit, fruitElsewhere, leaveToSea, registerRecruits, crewRec, crewXP, crewPower, crewEquip, feedCrewFruit, promote, promoCost, canPromote, crewReady, crewDies, crewShipwreck, crewJobRisk, crewJobMul, jobHrs, repInfo, repVal, memorialMenu, poseTarget, giveEternal, drawLogPose, crewGearDrop, crewFrame, sigUnlocked, CGEAR, SIG, PAIRS, crewPair, fruitB, crewCard, deathChance, tagY, uiScale, applyUiScale, setFbarCollapsed, fbarCollapsed, bodySprite, pFree, canEat, eatAny, eatSecond, withFruit, toggleBurrow, surfaceUp, earthRoad, zStats, zFruit, wildPick, wildChance, rollRare, oshiCast, wallAt, techReady, fruitTechIds, fm, LTIER });
 }
 
 </script>
